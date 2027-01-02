@@ -1,17 +1,15 @@
 import { digest, compareStrings } from "../snapshot-data.js";
 import { RUBRIC } from "../protocol.js";
 import { CONDITIONS, validateComparison } from "./comparison-freeze.js";
-import type {
-  ComparisonItem, ComparisonPlan, Condition, PlannedSession, ReviewerPacket, WrittenComparison,
-} from "./comparison-model.js";
-
-/** One place in a participant's plan, with the items that could fill it, best first. */
-interface Slot { condition: Condition; stratum: string; candidates: ComparisonItem[] }
+import type { ComparisonItem, ComparisonPlan, WrittenComparison } from "./comparison-model.js";
 
 const range = (length: number) => Array.from({ length }, (_, index) => index);
 
-/** Neighbouring participants see the two conditions of each pair in opposite orders. Less used items come first. */
-function slotsFor({ registration, items }: WrittenComparison, participantIndex: number, uses: Map<string, number>): Slot[] {
+/**
+ * The places in a participant's plan, each with the items that could fill it, best first. Neighbouring participants see the two conditions of each pair in
+ * opposite orders. Less used items come first.
+ */
+function slotsFor({ registration, items }: WrittenComparison, participantIndex: number, uses: Map<string, number>) {
   const participant = registration.participant_slots[participantIndex];
   return registration.strata.flatMap(({ id: stratum }, stratumIndex) => range(registration.pairs_per_stratum).flatMap(pair => {
     const reversed = (participantIndex + stratumIndex + pair) % 2 === 1;
@@ -32,7 +30,7 @@ function slotsFor({ registration, items }: WrittenComparison, participantIndex: 
  * Gives every slot its own spelling. A later slot may move an earlier one to another spelling: taking the first
  * free one can use up a condition when the same spelling belongs to several pools.
  */
-function matchSpellings(slots: Slot[]): ComparisonItem[] {
+function matchSpellings(slots: ReturnType<typeof slotsFor>): ComparisonItem[] {
   const holder = new Map<string, number>();
   const choices: ComparisonItem[] = [];
   function assign(index: number, visited: Set<string>): boolean {
@@ -53,13 +51,13 @@ function matchSpellings(slots: Slot[]): ComparisonItem[] {
   return choices;
 }
 
-export function allocateComparison(comparison: WrittenComparison): ComparisonPlan {
+export function allocateComparison(comparison: WrittenComparison) {
   validateComparison(comparison);
   const { strata, pairs_per_stratum, participant_slots, session_length } = comparison.registration;
   if (2 * strata.length * pairs_per_stratum > new Set(comparison.items.map(item => item.spelling)).size)
     throw new Error("Insufficient distinct spellings for the registered participant quota.");
   const uses = new Map<string, number>();
-  const sessions = participant_slots.flatMap((participant_slot, index): PlannedSession[] => {
+  const sessions = participant_slots.flatMap((participant_slot, index) => {
     const ids = matchSpellings(slotsFor(comparison, index, uses)).map(item => item.id);
     for (const id of ids) uses.set(id, (uses.get(id) ?? 0) + 1);
     return range(Math.ceil(ids.length / session_length)).map(ordinal => ({
@@ -77,8 +75,8 @@ export function validatePlan(comparison: WrittenComparison, plan: ComparisonPlan
   if (digest(plan) !== digest(allocateComparison(comparison))) throw new Error("Comparison allocation changed.");
 }
 
-/** What a reviewer may see of a session: the rubric, opaque IDs and spellings. Check the plan first with `validatePlan`. */
-export function packetFor({ items }: WrittenComparison, { sessions }: ComparisonPlan, session_id: string): ReviewerPacket {
+/** All that a reviewer may see of a session. Slot, condition, stratum and traces stay with the owner. Check the plan first. */
+export function packetFor({ items }: WrittenComparison, { sessions }: ComparisonPlan, session_id: string) {
   const session = sessions.find(({ id }) => id === session_id);
   if (!session) throw new Error("Unknown comparison session.");
   const spellings = new Map(items.map(item => [item.id, item.spelling]));

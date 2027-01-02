@@ -2,7 +2,7 @@ import type { ResponseRow, ReviewExport } from "../model.js";
 import { groupBy, histogram, sum, tableRow, validateExport } from "../report.js";
 import { digest } from "../snapshot-data.js";
 import { sha256 } from "./model.js";
-import { METRICS, type Component, type Metric, type Metrics } from "./score.js";
+import { METRICS, type Metric, type Metrics } from "./score.js";
 import { validateMachineArtifact, type MachineArtifact, type MachineRow } from "./artifact.js";
 
 /** Ties receive their average one-based rank. */
@@ -176,7 +176,7 @@ type Evaluation = ReturnType<typeof evaluate>;
 type Comparison = Evaluation["views"][number]["comparisons"][number];
 
 const format = (value: number | null) => value === null ? "missing/undefined" : value.toFixed(3);
-const rarest = <T extends Component>(components: T[]) =>
+const rarest = <T extends { probability: number | null }>(components: T[]) =>
   [...components].sort((a, b) => (a.probability ?? 0) - (b.probability ?? 0)).slice(0, 3);
 
 function traceEvidence({ spelling, machine_rows, trace_evidence }: Item): string[] {

@@ -92,7 +92,7 @@ const belongsTo = (sample: Sample, stratum: WrittenStratum) =>
   && stratum.morphology.includes(morphology(sample));
 
 /** Groups every draw of both conditions by spelling and stratum. A draw outside the declared strata is an error. */
-export function freezeComparison(registration: ComparisonRegistration, conditions: Record<Condition, Snapshot>): WrittenComparison {
+export function freezeComparison(registration: ComparisonRegistration, conditions: Record<Condition, Snapshot>) {
   validateRegistration(registration);
   const draws = CONDITIONS.flatMap(condition => {
     validateCondition(conditions[condition], registration.purpose);

@@ -22,8 +22,6 @@ export interface PreparedInference {
   identity_basis: "development-fixture" | "owner-attested-enrollment";
 }
 
-const indexed = (values: string[]) => new Map(values.map((value, index) => [value, index]));
-
 function frozenProtocol({ comparison }: ComparisonExport): WrittenInferenceProtocol {
   const { inference } = comparison.registration;
   if (!inference) throw new Error("Freeze an inference protocol before collecting observations.");
@@ -35,26 +33,23 @@ export function prepareInference(data: ComparisonExport, roster?: EnrollmentRost
   validateComparisonExport(data);
   validateEnrollment(data.comparison, roster);
   const { items, registration } = data.comparison;
-  const people = new Map(roster
-    ? roster.entries.map(entry => [entry.participant_slot, entry.person_key])
-    : registration.participant_slots.map(slot => [slot, slot]));
-  const participants = [...people.values()].sort(compareStrings);
+  const people = new Map(roster?.entries.map(entry => [entry.participant_slot, entry.person_key]));
+  const personIn = (slot: string) => people.get(slot) ?? slot;
+  const participants = registration.participant_slots.map(personIn).sort(compareStrings);
   const spellings = [...new Set(items.map(item => item.spelling))].sort(compareStrings);
-  const personIndex = indexed(participants), spellingIndex = indexed(spellings);
-  const sessionPerson = new Map(data.plan.sessions.map(session =>
-    [session.id, personIndex.get(people.get(session.participant_slot) ?? "") ?? -1]));
-  const ratings = groupBy(data.responses.flatMap(({ session_id, item_id, answer }) => {
+  const sessions = groupBy(data.plan.sessions, session => session.id);
+  const responses = groupBy(data.responses, response => response.item_id);
+  const ratingsOf = (item: string) => (responses.get(item) ?? []).flatMap(({ session_id, answer }) => {
     if (answer.status !== "rated" || (cohort === "unfamiliar-only" && answer.familiar)) return [];
+    const [session] = sessions.get(session_id) ?? [];
     const favorable: 0 | 1 = answer.rating >= 4 ? 1 : 0;
-    return [{ item_id, rating: { participant: sessionPerson.get(session_id) ?? -1, favorable } }];
-  }), ({ item_id }) => item_id);
+    return [{ participant: participants.indexOf(personIn(session.participant_slot)), favorable }];
+  });
   return {
     factors: { participants, spellings },
     identity_basis: roster ? "owner-attested-enrollment" : "development-fixture",
-    items: items.map(({ id, condition, stratum, spelling, draws }) => ({
-      id, condition, stratum, spelling: spellingIndex.get(spelling) ?? -1, draws: draws.length,
-      ratings: (ratings.get(id) ?? []).map(({ rating }) => rating),
-    })),
+    items: items.map(({ id, condition, stratum, spelling, draws }) =>
+      ({ id, condition, stratum, spelling: spellings.indexOf(spelling), draws: draws.length, ratings: ratingsOf(id) })),
   };
 }
 

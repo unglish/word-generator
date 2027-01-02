@@ -69,25 +69,27 @@ async function replay(path: readonly Step[]): Promise<void> {
     const { batch, phase } = STAGES[stage];
     const { id, token } = batches[batch];
     assert.equal(saved.id, id, "Continuing must retain the completed batch identity until its reply arrives");
-    assert.equal(saved.token, token);
     assert.equal(phaseOf(saved).kind, phase);
-    assert.deepEqual(saved.assignment, phase === "starting" ? null : batches[batch].assignment);
-    assert.equal(saved.next, phase === "starting" || phase === "reviewing" ? 0 : 1);
-    assert.deepEqual(saved.outbox, phase === "sending" ? [answers[batch]] : []);
+    assert.deepEqual({ token: saved.token, assignment: saved.assignment, next: saved.next, outbox: saved.outbox }, {
+      token,
+      assignment: phase === "starting" ? null : batches[batch].assignment,
+      next: phase === "starting" || phase === "reviewing" ? 0 : 1,
+      outbox: phase === "sending" ? [answers[batch]] : [],
+    });
     const kind = REQUESTS[phase];
     assert.deepEqual(pendingReviewRequest(saved), kind && { kind, id, token });
+    assert.deepEqual(latestSession(saved, previous), saved, "An earlier snapshot must not rewind the rendered session");
+    previous = saved;
   }
 
-  async function take({ action, batch, rejected }: Step): Promise<void> {
+  async function take({ action, batch, rejected }: Step): Promise<unknown> {
     const { id: sessionId, token } = batches[batch];
     switch (action) {
     case "reload":
       firstTab.close();
-      firstTab = await ReviewStore.open();
-      return;
+      return firstTab = await ReviewStore.open();
     case "assignment reply":
-      await secondTab.receive(key, { kind: "start", sessionId, assignment: batches[0].assignment });
-      return;
+      return secondTab.receive(key, { kind: "start", sessionId, assignment: batches[0].assignment });
     case "answer": {
       const attempt = firstTab.enqueue(key, { sessionId, position: 0 }, ANSWER);
       if (rejected) return assert.rejects(attempt, StalePositionError);
@@ -96,22 +98,18 @@ async function replay(path: readonly Step[]): Promise<void> {
       assert.match(response_id, /^[0-9a-f-]{36}$/);
       assert.notEqual(response_id, answers[0]?.response_id);
       assert.deepEqual(answer, { session_id: sessionId, submission_token: token, response_id, position: 0, ...ANSWER });
-      answers[batch] = answer;
-      return;
+      return answers[batch] = answer;
     }
     case "server stores answer":
       return;
     case "answer reply":
-      await secondTab.acknowledge(key, answers[batch].response_id);
-      return;
+      return secondTab.acknowledge(key, answers[batch].response_id);
     case "request next batch": {
       const attempt = firstTab.nextBatch(key, sessionId);
-      if (rejected) return assert.rejects(attempt, /Wait until all responses are received/);
-      await attempt;
-      return;
+      return rejected ? assert.rejects(attempt, /Wait until all responses are received/) : attempt;
     }
     case "continuation reply":
-      await secondTab.receive(key, { kind: "continue", sessionId, result: CONTINUATIONS[batch] });
+      return secondTab.receive(key, { kind: "continue", sessionId, result: CONTINUATIONS[batch] });
     }
   }
 
@@ -121,8 +119,6 @@ async function replay(path: readonly Step[]): Promise<void> {
       const saved = await firstTab.get(key);
       assert(saved);
       compare(saved, step.after);
-      assert.deepEqual(latestSession(saved, previous), saved, "An earlier snapshot must not rewind the rendered session");
-      previous = saved;
     } catch (cause) {
       const history = path.slice(0, index + 1).map(({ action, batch }) => `${action} [batch ${batch + 1}]`).join(" → ");
       throw new Error(`Review continuation counterexample: ${history}`, { cause });

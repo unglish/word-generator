@@ -2,15 +2,7 @@ import type { Word } from "../../../src/types.js";
 import { ipaToArpabet } from "../../../src/phonotactic/ipa-to-arpabet.js";
 import { scoreArpabetWords } from "../../../src/phonotactic/score.js";
 import { CONSONANTS, VOWELS, contextKey, contexts, keyOf, normalizeSpelling } from "./model.js";
-import type { Context, Counts, ReferenceModel, SoundSyllable } from "./model.js";
-
-export interface Component {
-  index: number; context: string; token: string; count: number; total: number;
-  probability: number | null; log_probability: number | null; diagnostic: string | null;
-}
-export interface SoundComponent extends Component { prosody: Context }
-export interface SoundScore { total: number | null; typicality: number | null; components: SoundComponent[]; diagnostics: string[] }
-export interface SpellingScore { total: number | null; normalized: number | null; components: Component[]; diagnostics: string[] }
+import type { Counts, ReferenceModel, SoundSyllable } from "./model.js";
 
 /** How often the model saw a token in its context. */
 function observed(table: Record<string, Counts>, context: string, token: string) {
@@ -27,7 +19,7 @@ function unsupportedParts(syllables: SoundSyllable[]): string[] {
 }
 
 /** Multiplies the probabilities of each onset and rime. One unseen part leaves the word without a score. */
-export function scoreSound(syllables: SoundSyllable[], model: ReferenceModel, problems: string[] = []): SoundScore {
+export function scoreSound(syllables: SoundSyllable[], model: ReferenceModel, problems: string[] = []) {
   const unsupported = [...problems, ...unsupportedParts(syllables)];
   if (unsupported.length) return { total: null, typicality: null, components: [], diagnostics: unsupported };
   const components = syllables.flatMap((syllable, index) => contexts(index, syllables.length, syllable.stressed).map(prosody => {
@@ -51,7 +43,7 @@ export function scoreSound(syllables: SoundSyllable[], model: ReferenceModel, pr
 }
 
 /** Multiplies the smoothed probabilities of each letter after the two before it, and of the end of the word. */
-export function scoreSpelling(spelling: string, model: ReferenceModel): SpellingScore {
+export function scoreSpelling(spelling: string, model: ReferenceModel) {
   const normalized = normalizeSpelling(spelling);
   if (!normalized) return {
     total: null, normalized: null, components: [],

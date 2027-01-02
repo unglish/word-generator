@@ -8,23 +8,8 @@ import type {
   ComparisonExport, ComparisonPlan, ComparisonResponse, EnrollmentRoster, WrittenComparison,
 } from "../comparison-model.js";
 
-/** Everything fixed before the first answer. Holds only hashes of the access tokens. */
-export interface CollectorManifest {
-  version: "written-collector-v1";
-  comparison: WrittenComparison;
-  plan: ComparisonPlan;
-  roster: EnrollmentRoster | null;
-  created_at: string;
-  owner_token_sha256: string;
-  participant_credentials: { participant_slot: string; token_sha256: string }[];
-  digest: string;
-}
-export interface CollectorCredentials {
-  version: "written-collector-credentials-v1";
-  manifest_digest: string;
-  owner_token: string;
-  participants: { participant_slot: string; token: string }[];
-}
+export type CollectorManifest = ReturnType<typeof createCollector>["manifest"];
+export type CollectorCredentials = ReturnType<typeof createCollector>["credentials"];
 export interface CollectorSubmission { session_id: string; position: number; answer: Answer }
 /** A saved answer. Each one holds the hash of the one before it, so a lost or changed line shows. */
 export interface CollectorEvent {
@@ -45,9 +30,10 @@ export class CollectorError extends Error {
 
 const hashToken = (token: string) => createHash("sha256").update(token).digest("hex");
 
+/** Fixes everything before the first answer. The manifest holds only hashes of the access tokens. */
 export function createCollector(
   comparison: WrittenComparison, plan: ComparisonPlan, roster: EnrollmentRoster | null, created_at = new Date().toISOString(),
-): { manifest: CollectorManifest; credentials: CollectorCredentials } {
+) {
   const owner_token = randomBytes(32).toString("hex");
   const participants = comparison.registration.participant_slots.map(participant_slot =>
     ({ participant_slot, token: randomBytes(32).toString("hex") }));
@@ -62,7 +48,8 @@ export function createCollector(
   };
   const manifest = { ...content, digest: digest(content) };
   validateCollector(manifest);
-  return { manifest, credentials: { version: "written-collector-credentials-v1", manifest_digest: manifest.digest, owner_token, participants } };
+  const credentials = { version: "written-collector-credentials-v1", manifest_digest: manifest.digest, owner_token, participants };
+  return { manifest, credentials };
 }
 
 export function validateCollector({ digest: hash, ...content }: CollectorManifest): void {
