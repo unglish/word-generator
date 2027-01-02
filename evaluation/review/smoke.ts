@@ -49,7 +49,7 @@ async function smoke(): Promise<void> {
       await page.getByRole("button", { name: "Start reviewing" }).click();
       for (let position = 0; position < 20; position++) {
         await expect(page.locator("#progress")).toHaveText(`Word ${position + 1} of 20`);
-        seen.add((await page.locator("#word").textContent())!);
+        seen.add(await page.locator("#word").textContent() ?? "");
         if (position < 2) await page.getByLabel("Comment (optional)").fill(`Test comment ${index}/${position}`);
         if (position === 1) await page.getByRole("button", { name: "Skip — I can’t judge this" }).click();
         else {
@@ -80,7 +80,7 @@ async function smoke(): Promise<void> {
       const remaining = distinctSpellings - 20;
       for (let position = 0; position < remaining; position++) {
         await expect(page.locator("#progress")).toHaveText(`Word ${position + 1} of ${remaining}`);
-        const spelling = (await page.locator("#word").textContent())!;
+        const spelling = await page.locator("#word").textContent() ?? "";
         if (committedSpellings) expect(spelling).toBe(committedSpellings[position]);
         expect(seen.has(spelling)).toBe(false);
         seen.add(spelling);

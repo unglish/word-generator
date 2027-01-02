@@ -27,7 +27,9 @@ export async function readShard(directory: string, file: string): Promise<Draw[]
 /** Write new bytes and pin them in `manifest`; `saveManifest` stores the change. */
 export async function replaceArtifact(directory: string, manifest: Manifest, file: string, bytes: Buffer): Promise<void> {
   await writeFile(join(directory, file), bytes);
-  Object.assign(manifest.artifacts.find(item => item.file === file)!, {
+  const artifact = manifest.artifacts.find(item => item.file === file);
+  if (!artifact) throw new Error(`The manifest does not list ${file}.`);
+  Object.assign(artifact, {
     sha256: createHash("sha256").update(bytes).digest("hex"), bytes: bytes.length,
   });
 }

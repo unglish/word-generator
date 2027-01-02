@@ -58,6 +58,9 @@ Rules for people and coding agents who work on `@unglish/word-generator`.
 | Test files share loaded modules. | The test suites set `isolate: false`. ESLint rejects `vi.mock`, which cannot replace a module that an earlier file loaded. A test that reloads modules with `vi.resetModules()` calls it again when it finishes. |
 | A late review reply belongs to its original batch. | The request and receipt carry the batch identity. `npm run test:review:model`, `test:review:db` and `test:review:smoke` check recovery. |
 | The Stats tab shows ready-made counts only for the same build and settings. | `npm run build` writes them with the page's own counting code. `src/tools/demo-stats-run.test.ts` checks which file the page accepts and compares the counts with one pass over the words. |
+| Every case of a union is handled, and no type is hidden. | In `src/`, `scripts/` and `evaluation/`, ESLint rejects a `switch` that misses a case or adds a `default` to hide one, `any`, `!`, casts that change nothing and promises nobody waits for. In `src/` it also rejects every use of an `any` value. Tests are exempt. |
+| A function in the engine stays small. | ESLint limits each function in `src/` to 20 branches, 6 parameters and 4 nested blocks, and each file to 300 lines of code. Split the function instead of raising a limit. |
+| No unused names and no missing returns. | The TypeScript settings reject them. |
 | Dependencies and local task notes stay out of the Git index. | `npm run lint` checks the tracked paths, including symlinks. |
 
 ## Pull requests

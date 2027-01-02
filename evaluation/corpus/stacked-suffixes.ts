@@ -52,6 +52,7 @@ export function countStackedSuffixes(
         if (form?.suffix) return { first: form.suffix, second, syllables: form.syllables };
       }
     }
+    return undefined;
   };
 
   /** The root syllables of each word, by its first and then its second suffix. */
