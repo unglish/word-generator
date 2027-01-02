@@ -15,18 +15,16 @@ function addRuns(counts, word, n) {
 // Generates words `start` to `end - 1` and sends back only counts. The page adds them up.
 onmessage = function(e) {
   const { start, end, seedStart, morphology, diagnostics } = e.data;
-  const traceStride = diagnostics.traceSamplePercent > 0 ? Math.max(1, Math.round(100 / diagnostics.traceSamplePercent)) : Infinity;
+  const traceStride = Math.max(1, Math.round(100 / diagnostics.traceSamplePercent)); // Infinity for 0%
   const counts = {
     letters: {}, bigrams: {}, trigrams: {}, sounds: {}, letterLengths: {}, soundLengths: {},
     traced: { words: 0 }, structuralEvents: {}, repairRules: {}, morphologyTemplates: {},
   };
 
   for (let i = start; i < end; i++) {
-    const shouldTrace = diagnostics.enabled && (i % traceStride === 0);
-    const options = { morphology };
-    if (seedStart !== null) options.seed = seedStart + i;
-    if (shouldTrace) options.trace = true;
-    const w = self.unglish.generateWord(options);
+    const shouldTrace = diagnostics.enabled && i % traceStride === 0;
+    const seed = seedStart === null ? undefined : seedStart + i;
+    const w = self.unglish.generateWord({ seed, morphology, trace: shouldTrace });
 
     const written = w.written.clean;
     const lower = written.toLowerCase();
@@ -39,11 +37,12 @@ onmessage = function(e) {
     add(counts.soundLengths, sounds.length);
     for (const p of sounds) add(counts.sounds, p.sound);
 
-    if (shouldTrace && w.trace) {
+    if (shouldTrace) {
+      const { structural, repairs, morphology } = w.trace;
       counts.traced.words++;
-      for (const evt of w.trace.structural || []) add(counts.structuralEvents, evt.event);
-      for (const rep of w.trace.repairs || []) add(counts.repairRules, rep.rule);
-      if (w.trace.morphology && w.trace.morphology.template) add(counts.morphologyTemplates, w.trace.morphology.template);
+      for (const { event } of structural) add(counts.structuralEvents, event);
+      for (const { rule } of repairs) add(counts.repairRules, rule);
+      if (morphology) add(counts.morphologyTemplates, morphology.template);
     }
   }
 

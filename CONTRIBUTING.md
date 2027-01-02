@@ -33,7 +33,7 @@ test suites.
 **It is the pre-merge test gate:** CI does not run tests on pull requests, only
 lint, typecheck and build. Tests run after merge, on `main`, before the demo
 deploys. A PR that skips `check` can turn `main` red for everyone. Also run
-`npm run test:diagnostics` (the analyzer-sampling checks under `scripts/lib/`)
+`npm run test:diagnostics` (the tests of the analyzers and the calibration)
 if you touch `scripts/`. Expect one to two minutes; nearly all of it is
 `npm test`. While iterating, use `npm run test:watch` or
 `npx vitest run <file>`, and run the full `check` before pushing.

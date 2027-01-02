@@ -1,110 +1,77 @@
-#!/usr/bin/env tsx
+/**
+ * Counts how often the generator makes each of the 100 common words that the demo's race looks for.
+ *
+ *   npm run analyze:common-words -- [--seed 85] [--min-count 2000000] [--max-count 10000000] [--morphology true]
+ *
+ * Draws the minimum, and then goes on to the maximum while a word is missing.
+ * Writes memory/common-word-coverage.json and memory/common-word-coverage.md.
+ */
+import { readFileSync } from "node:fs";
+import { parseArgs } from "node:util";
+import { createSeededRng } from "../src/index.js";
+import { createWordPool } from "../src/parallel.js";
+import { isMain, wholeNumber } from "./lib/cli.js";
+import { loadCommonWordsFromDemoWorker } from "./lib/common-word-coverage-core.mjs";
+import { saveReport, table } from "./lib/report.js";
 
-import fs from "fs";
-import path from "path";
-import { createSeededRng, generateWord } from "../src/index.js";
-import {
-  buildGapSpellingCatalog,
-  buildCoverageReport,
-  loadCommonWordsFromDemoWorker,
-  parseCommonWordCoverageArgs,
-  renderCoverageCsv,
-  renderCoverageMarkdown,
-  runCoverage,
-  summarizeNearMissBuckets,
-  traceMissingWords,
-} from "./lib/common-word-coverage-core.mjs";
+const WORDS_PER_CALL = 50_000;
 
-const TRACE_SAMPLE_LIMIT = 250_000;
+interface Target { word: string; hits: number; firstDraw: number | null }
 
-function main() {
-  const options = parseCommonWordCoverageArgs(process.argv.slice(2));
-  const workerPath = path.join(process.cwd(), "demo", "commonWordsWorker.js");
-  const workerSource = fs.readFileSync(workerPath, "utf8");
-  const targetWords = loadCommonWordsFromDemoWorker(workerSource);
-  const gapSpellingCatalog = buildGapSpellingCatalog([]);
-
-  const coverageRand = createSeededRng(options.seed);
-  const coverageRun = runCoverage({
-    targetWords,
-    minCount: options.minCount,
-    maxCount: options.maxCount,
-    trackUnique: options.trackUnique,
-    nextWord: () =>
-      generateWord({
-        rand: coverageRand,
-        morphology: options.morphology,
-      }),
-  });
-
-  let nearMisses = [];
-  let nearMissBuckets = [];
-  let traceMissDiagnostics;
-  if (options.traceMisses > 0 && coverageRun.tracker.foundCount < targetWords.length) {
-    const traceRand = createSeededRng(options.seed);
-    const traceRun = traceMissingWords({
-      missingWords: coverageRun.tracker.rows.filter((row) => row.firstSeenGeneration === null).map((row) => row.word),
-      maxIterations: Math.min(options.maxCount, TRACE_SAMPLE_LIMIT),
-      maxCandidatesPerWord: options.traceMisses,
-      gapSpellingCatalog,
-      nextWord: () =>
-        generateWord({
-          rand: traceRand,
-          morphology: options.morphology,
-          trace: true,
-        }),
-    });
-    nearMisses = traceRun.analyses;
-    nearMissBuckets = summarizeNearMissBuckets(traceRun.analyses);
-    traceMissDiagnostics = {
-      sampledIterations: traceRun.sampledIterations,
-      maxCandidatesPerWord: options.traceMisses,
-      seed: options.seed,
-    };
+/** `drawWords` continues one stream of words, so the counts do not depend on how many it is asked for at once. */
+export async function countCommonWords(
+  words: readonly string[],
+  { minCount, maxCount }: { minCount: number; maxCount: number },
+  drawWords: (count: number) => Promise<string[]>,
+) {
+  const targets = new Map(words.map((word): [string, Target] => [word, { word, hits: 0, firstDraw: null }]));
+  let missing = targets.size;
+  let draws = 0;
+  const done = () => draws >= maxCount || (draws >= minCount && missing === 0);
+  while (!done()) {
+    for (const word of await drawWords(Math.min(WORDS_PER_CALL, maxCount - draws))) {
+      if (done()) break;
+      draws++;
+      const target = targets.get(word.toLowerCase());
+      if (!target) continue;
+      if (target.hits++ === 0) missing--;
+      target.firstDraw ??= draws;
+    }
   }
-
-  const report = buildCoverageReport({
-    tracker: coverageRun.tracker,
-    totalIterations: coverageRun.totalIterations,
-    trackedUniqueCount: coverageRun.trackedUniqueCount,
-    uniqueGeneratedCount: coverageRun.uniqueGeneratedCount,
-    stopReason: coverageRun.stopReason,
-    config: {
-      seed: options.seed,
-      minCount: options.minCount,
-      maxCount: options.maxCount,
-      morphology: options.morphology,
-      trackUnique: options.trackUnique,
-    },
-    targetSource: "demo/commonWordsWorker.js",
-    gapSpellingCatalog,
-    nearMisses,
-    nearMissBuckets,
-    traceMissDiagnostics,
-  });
-
-  const outputDir = path.join(process.cwd(), "memory");
-  fs.mkdirSync(outputDir, { recursive: true });
-  const jsonPath = path.join(outputDir, "common-word-coverage.json");
-  const csvPath = path.join(outputDir, "common-word-coverage.csv");
-  const markdownPath = path.join(outputDir, "common-word-coverage.md");
-
-  fs.writeFileSync(jsonPath, JSON.stringify(report, null, 2));
-  fs.writeFileSync(csvPath, renderCoverageCsv(report));
-  fs.writeFileSync(markdownPath, renderCoverageMarkdown(report));
-
-  console.log("common-word-coverage");
-  console.log(`- Target source: demo/commonWordsWorker.js (${targetWords.length} words)`);
-  console.log(`- Stop reason: ${report.summary.stopReason}`);
-  console.log(`- Total iterations: ${report.summary.totalIterations.toLocaleString()}`);
-  console.log(`- Unique generated words: ${report.summary.trackedUniqueCount ? report.summary.uniqueGeneratedCount.toLocaleString() : "not tracked (bounded-memory mode)"}`);
-  console.log(`- Found: ${report.summary.foundCount}/${report.summary.targetCount}`);
-  console.log(`- Missing: ${report.summary.missingCount}`);
-  console.log(`- Gap-spelling targets: ${report.summary.gapManagedTargetCount}`);
-  console.log(`- Productive targets: ${report.summary.productiveTargetCount}`);
-  console.log(`- JSON: ${jsonPath}`);
-  console.log(`- CSV: ${csvPath}`);
-  console.log(`- Markdown: ${markdownPath}`);
+  return { draws, targets: [...targets.values()] };
 }
 
-main();
+async function main() {
+  const { values } = parseArgs({
+    options: {
+      seed: { type: "string", default: "85" },
+      "min-count": { type: "string", default: "2000000" },
+      "max-count": { type: "string", default: "10000000" },
+      morphology: { type: "string", default: "true" },
+    },
+  });
+  const seed = Number(values.seed);
+  const morphology = values.morphology === "true";
+  const limits = {
+    minCount: wholeNumber(values["min-count"], "--min-count"),
+    maxCount: wholeNumber(values["max-count"], "--max-count"),
+  };
+  const worker = readFileSync(new URL("../demo/commonWordsWorker.js", import.meta.url), "utf8");
+  const pool = createWordPool({ unref: true });
+  const rand = createSeededRng(seed);
+  const { draws, targets } = await countCommonWords(loadCommonWordsFromDemoWorker(worker), limits, count =>
+    pool.generateStrings(count, { rand, morphology }));
+  const missing = targets.filter(({ hits }) => hits === 0).map(({ word }) => word);
+  const summary = [
+    `- Draws: ${draws.toLocaleString()} (seed ${seed}, morphology ${morphology})`,
+    `- Found: ${targets.length - missing.length} of ${targets.length}`,
+    `- Missing: ${missing.join(", ") || "none"}`,
+  ];
+  console.log(summary.join("\n"));
+  saveReport("common-word-coverage", { config: { seed, morphology, ...limits }, draws, missing, targets }, [
+    "# Common Word Coverage", "", ...summary, "",
+    ...table(["Word", "Hits", "First draw"], targets.map(({ word, hits, firstDraw }) => [word, hits, firstDraw ?? "-"])),
+  ]);
+}
+
+if (isMain(import.meta.url)) await main();

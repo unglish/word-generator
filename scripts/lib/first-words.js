@@ -14,3 +14,11 @@ export function canGreet(word) {
   const text = word.written.clean.toLowerCase();
   return !isRealWord(text) && !looksRude(text) && !isRude(toForm(word));
 }
+
+/** Puts `data` into the empty JSON script that a built page has for it. */
+export function injectJson(html, id, data) {
+  const [before, after, ...others] = html.split(`<script type="application/json" id="${id}"></script>`);
+  if (after === undefined || others.length) throw new Error(`The page needs exactly one empty script with the id ${id}`);
+  const json = JSON.stringify(data).replaceAll('<', '\\u003c');
+  return `${before}<script type="application/json" id="${id}">${json}</script>${after}`;
+}

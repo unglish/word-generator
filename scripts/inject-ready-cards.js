@@ -5,11 +5,10 @@ import { fileURLToPath } from 'url';
 
 import { haikuCard, paragraphCard, sentenceCard, singleCard, sloganCard, wordListOptions } from '../demo/cards.js';
 import { english, lexiconInSteps, write } from '../demo/wordList.js';
-import { canGreet, looksRude } from './lib/first-words.js';
+import { canGreet, injectJson, looksRude } from './lib/first-words.js';
 
 // The page with these cards still fits in the first 14 KB a server sends without waiting for an answer.
 const COUNTS = { singles: 100, slogans: 100, sets: 16 };
-const EMPTY = '<script type="application/json" id="ready-cards"></script>';
 
 /** What the page's own code would show with Include affixes on, if its random numbers started from `seed`. */
 function withSeed({ createSeededRng }, seed, makeCard) {
@@ -68,11 +67,8 @@ export function makeReadyCards(generator, counts = COUNTS) {
 
 /** Puts the cards into the page, as one list for each button and one with the seeds of the sets. */
 export function injectReadyCards(html, { singles, slogans, sets }) {
-  if (html.split(EMPTY).length !== 2) throw new Error(`The home page needs exactly one ${EMPTY}`);
-  const lists = { single: singles, slogan: slogans };
-  for (const name of ['seed', 'haiku', 'sentence', 'paragraph']) lists[name] = sets.map(set => set[name]);
-  const json = JSON.stringify(lists).replaceAll('<', '\\u003c');
-  return html.replace(EMPTY, () => EMPTY.replace('><', () => `>${json}<`));
+  const fromSets = ['seed', 'haiku', 'sentence', 'paragraph'].map(name => [name, sets.map(set => set[name])]);
+  return injectJson(html, 'ready-cards', { single: singles, slogan: slogans, ...Object.fromEntries(fromSets) });
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

@@ -16,14 +16,13 @@ export default defineConfig({
     isolate: false,
     include: [
       "src/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}",
-      "scripts/lib/phoneme-calibration.test.ts",
+      "scripts/**/*.test.ts",
       "evaluation/quality/**/*.test.ts",
       "demo/vocal/*.test.ts",
       "demo/yule/**/*.test.ts",
       "demo/nye/**/*.test.ts",
     ],
     exclude: ["src/**/*.perf.test.ts", "**/node_modules/**"],
-    environment: "node",
     // Files run in parallel on CI too. CI used to be forced to one worker to
     // dodge a worker-RPC timeout ("onTaskUpdate"). Re-checked 2026-11-10 (#377):
     // 10 parallel runs on ubuntu-latest (4 vCPU), 5 of them set to

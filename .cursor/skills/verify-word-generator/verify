@@ -1,57 +1,42 @@
 #!/usr/bin/env bash
+# Runs the package smoke test with features of drive.mjs, and keeps the evidence. Usage: verify [replay|morphology|trace|doctor ...]
 set -euo pipefail
-
 cd "$(dirname "$0")/../../.."
-skill=.cursor/skills/verify-word-generator
-if [[ $# -eq 0 ]]; then
-  set -- replay morphology trace
-fi
-scenarios=(doctor)
-for feature in "$@"; do
-  case "$feature" in
-    doctor) ;;
-    replay|morphology|trace) scenarios+=("$feature") ;;
-    *) echo "Unknown feature '$feature'. Choose doctor, replay, morphology, or trace." >&2; exit 2 ;;
-  esac
+
+features=("$@")
+if [[ $# -eq 0 ]]; then features=(replay morphology trace); fi
+for feature in "${features[@]}"; do
+  if [[ ! $feature =~ ^(doctor|replay|morphology|trace)$ ]]; then
+    echo "Unknown feature '$feature'. Choose doctor, replay, morphology, or trace." >&2
+    exit 2
+  fi
 done
 
 mkdir -p tmp/verify-word-generator
 proof=$(mktemp -d "$PWD/tmp/verify-word-generator/run.XXXXXX")
 echo "Evidence: $proof"
-command=(node scripts/package-engine-smoke.mjs --probe "$skill/drive.mjs" "${scenarios[@]}")
 {
   git rev-parse HEAD
   changes=$(git status --porcelain=v1 --untracked-files=all)
   printf 'Working tree (git status --porcelain):\n%s\n' "${changes:-clean}"
-  printf 'Command:'
-  printf ' %q' "${command[@]}"
-  printf '\n'
 } > "$proof/run.log"
 
-smoke_pid=
-interrupted=0
-interrupt() {
-  interrupted=$1
-  if [[ -n $smoke_pid ]]; then
-    kill -TERM "$smoke_pid" 2>/dev/null || :
-  fi
+# The smoke test makes its consumer here, so nothing is left of it even after an interrupt.
+TMPDIR=$(mktemp -d)
+export TMPDIR
+finish() {
+  status=$?
+  trap - EXIT
+  rm -rf "$TMPDIR"
+  echo "$status" > "$proof/exit-code"
+  cat "$proof/run.log"
+  exit "$status"
 }
-trap 'interrupt 130' INT
-trap 'interrupt 143' TERM
-
-"${command[@]}" >> "$proof/run.log" 2>&1 &
-smoke_pid=$!
-if (( interrupted )); then
-  interrupt "$interrupted"
-fi
-status=0
-wait "$smoke_pid" || status=$?
-if (( interrupted )); then
-  # A trapped signal can wake wait before the smoke test finishes its cleanup.
-  trap '' INT TERM
-  wait "$smoke_pid" || :
-  status=$interrupted
-fi
-echo "$status" > "$proof/exit-code"
-cat "$proof/run.log"
-exit "$status"
+# Job control gives the smoke test a process group of its own, so that a signal reaches whatever npm started.
+set -m
+node scripts/package-engine-smoke.mjs doctor "${features[@]}" >> "$proof/run.log" 2>&1 &
+smoke=$!
+trap finish EXIT
+trap 'kill -TERM -- "-$smoke"; wait "$smoke" || :; exit 130' INT
+trap 'kill -TERM -- "-$smoke"; wait "$smoke" || :; exit 143' TERM
+wait "$smoke"

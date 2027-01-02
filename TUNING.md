@@ -18,7 +18,7 @@ Baseline → Analyze (phonemes first) → Diagnose → Fix → Verify → Guardr
 - SSP Rule-1 detection scans the full coda (`hasRisingCodaTowardBoundary`).
 - Structural tracing includes `risingCodaBoundaryDrop` plus enriched
   `sspBoundaryDrop` payloads (`violation`, `preDropCoda`).
-- `scripts/trace-audit.mjs` reports SSP drops by violation and per-boundary
+- `npm run audit:trace` reports SSP drops by violation and per-boundary
   rates.
 
 ## Phoneme-First Policy (active)
@@ -56,12 +56,12 @@ Use this default profile unless a specific experiment needs otherwise:
 - **Total sample size:** 2,000,000 words
 - **Seed policy:** `42, 123, 456, 789, 1337` (400k words per seed)
 - **Morphology:** `false`
-- **Primary analyzer:** `node scripts/analyze-cmu-trigrams.mjs`
+- **Primary analyzer:** `npm run analyze:trigrams`
 - **Canonical outputs:** `memory/trigram-2m-analysis.json` and `memory/trigram-2m-analysis.md`
 
 For the phoneme-first track, add:
 
-- **Primary analyzer:** `node scripts/analyze-cmu-phonemes.mjs`
+- **Primary analyzer:** `npm run analyze:phonemes`
 - **Canonical outputs:** `memory/phoneme-2m-analysis.json` and `memory/phoneme-2m-analysis.md`
 - **Normalization source of truth:** `data/cmu/phoneme-normalization.json`
 
@@ -70,7 +70,7 @@ For the phoneme-first track, add:
 The generator can emit phoneme symbols that are not present in the CMU-mapped baseline.
 Handle them explicitly; do not silently drop them.
 
-- Compute and report `generatedOnlyPhonemes` (symbol + generated frequency)
+- Compute and report `generatedOnly` (symbol + generated frequency)
 - Shared-key Pearson uses only `shared` keys by definition
 - Always report:
   - `nonCmuMassPct` (total generated mass on generated-only phonemes)
@@ -78,7 +78,8 @@ Handle them explicitly; do not silently drop them.
 - Escalation rule:
   - if `nonCmuMassPct > 1.5%`, prioritize generated-only contributors before other gaps
 - Bucketed reporting is mandatory:
-  - `shared`, `generatedOnly`, `cmuOnly`
+  - shared, generated-only and CMU-only. The report's `units` lists every phoneme
+    with both shares, and a share of 0 puts it in one of the last two.
 
 ## Phase 1: Baseline
 
@@ -90,8 +91,8 @@ Handle them explicitly; do not silently drop them.
 - Generated reports stored in `memory/`
 - Regenerate baselines if the reference dictionary changes
 - Keep demo baseline parity with:
-  - `node scripts/sync-demo-cmu-baselines.mjs --check` (verify)
-  - `node scripts/sync-demo-cmu-baselines.mjs` (update)
+  - `npm run demo:check-cmu-baselines` (verify)
+  - `npm run demo:sync-cmu-baselines` (update)
 
 **Lesson learned:** We initially used prose-based baselines and got misleading results (e.g., "of" appearing under-represented because it's a function word, not a word-internal pattern). Switching to CMU lexicon baselines made outlier analysis meaningful.
 
@@ -109,7 +110,7 @@ Handle them explicitly; do not silently drop them.
 4. Rank by ratio and absolute gap
 5. Track generated-only mass and coverage-adjusted Pearson
 
-**Tools:** `scripts/analyze-cmu-phonemes.mjs` (canonical 2M phoneme analysis)
+**Tools:** `npm run analyze:phonemes` (canonical 2M phoneme analysis)
 
 **Output:** Saved to `memory/phoneme-2m-analysis.{json,md}`
 
@@ -230,7 +231,6 @@ Normal verification:
 Acceptance thresholds for `scripts/phoneme-length-dist.ts`:
 
 - all phoneme-length buckets within `1.0pp` of the configured lexicon target
-- 6-phoneme bucket within `1.5pp`
 - `morphology=false`
 
 ### Improvement opportunities
@@ -296,10 +296,10 @@ A typical tuning session:
 
 | Script | Purpose |
 |--------|---------|
-| `scripts/analyze-cmu-phonemes.mjs` | Canonical 2M phoneme analysis and report generation |
+| `npm run analyze:phonemes` (`scripts/analyze-corpus.ts`) | Canonical 2M phoneme analysis and report generation |
 | `scripts/phoneme-length-dist.ts` | Manual acceptance check for top-down phoneme-length targeting |
-| `scripts/analyze-cmu-trigrams.mjs` | Trigram monitoring report (non-blocking for phoneme-first cycle) |
-| `scripts/sync-demo-cmu-baselines.mjs` | Sync/check `demo/cmuBaselines.js` against `memory` baselines |
+| `npm run analyze:trigrams` (`scripts/analyze-corpus.ts`) | Trigram monitoring report (non-blocking for phoneme-first cycle) |
+| `scripts/sync-demo-cmu-baselines.ts` | Sync/check `demo/cmuBaselines.js` against `memory` baselines |
 | `src/core/phoneme-quality.test.ts` | Phoneme guardrail test gates |
 
 ## CMU Tooling Audit (2026-03-07)
