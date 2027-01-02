@@ -1,7 +1,7 @@
 /**
  * The fitted root stress table, built from the aligned audited
  * roots by `npm run fit:stress-table`
- * (`evaluation/corpus/build-fitted-stress-data.ts`). It holds raw counts only;
+ * (`evaluation/corpus/stress-fit.ts`). It holds raw counts only;
  * `fitted-stress.ts` derives shares and the estimate from them.
  */
 export const FITTED_STRESS_TABLE_VERSION = "fitted-stress-v1" as const;
@@ -9,6 +9,7 @@ export const FITTED_STRESS_TABLE_VERSION = "fitted-stress-v1" as const;
 /** Stress levels in table order. A pattern writes one letter per syllable: `P`, `S` or `U`. */
 export const STRESS_LEVELS = ["primary", "secondary", "unstressed"] as const;
 export const STRESS_LEVEL_LETTERS = "PSU";
+export type StressLevelLetter = "P" | "S" | "U";
 
 /** Where a syllable sits in a root of two or more syllables. */
 export type StressPosition = "initial" | "medial" | "final";
@@ -47,11 +48,11 @@ export interface FittedStressTable {
   /** By position, then nucleus, its sounds joined by one space. */
   readonly nuclei: Readonly<Record<StressPosition, Readonly<Record<string, NucleusStressCounts>>>>;
   /** Stress counts for final syllables with exactly one onset phone, keyed by that phone. */
-  readonly finalSingleOnsets?: Readonly<Record<string, StressLevelCounts>>;
+  readonly finalSingleOnsets: Readonly<Record<string, StressLevelCounts>>;
   /** Unstressed final single onsets by preceding phone, then onset phone, split by coda length. */
-  readonly finalOnsetsByContext?: Readonly<Record<string, Readonly<Record<string, CodaLengthCounts>>>>;
+  readonly finalOnsetsByContext: Readonly<Record<string, Readonly<Record<string, CodaLengthCounts>>>>;
   /** Unstressed root-final CəC counts, keyed by the single onset and then the single coda. */
-  readonly finalSchwaCodas?: Readonly<Record<string, Readonly<Record<string, number>>>>;
+  readonly finalSchwaCodas: Readonly<Record<string, Readonly<Record<string, number>>>>;
 }
 
 /** A rule that kept aligned roots out of the fit, and how many it kept out. */

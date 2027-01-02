@@ -1,7 +1,6 @@
 /** Finds where two traces of one draw part. This locates a difference without saying what caused it. */
 import { isDeepStrictEqual } from "node:util";
 import type { StageSnapshot, SyllableSnapshot, WordTrace } from "../../../src/core/trace.js";
-import { renderPhone } from "../../../src/utils/pronunciation.js";
 
 /** The first place where the recorded stages differ: another stage, or one syllable of the same stage. */
 export type StageDifference =
@@ -14,7 +13,7 @@ function renderSyllable(syllable: SyllableSnapshot | undefined): string | null {
   const { stress = "", aspirated = [], reducedNuclei = [] } = syllable;
   const slots = (["onset", "nucleus", "coda"] as const).map(slot => syllable[slot].map((sound, index) => {
     const isAspirated = aspirated.some(mark => mark.segment === slot && mark.index === index);
-    return renderPhone(sound, isAspirated) + (slot === "nucleus" && reducedNuclei.includes(index) ? "(reduced)" : "");
+    return sound + (isAspirated && !sound.endsWith("ʰ") ? "ʰ" : "") + (slot === "nucleus" && reducedNuclei.includes(index) ? "(reduced)" : "");
   }).join(""));
   return stress + slots.join(".");
 }

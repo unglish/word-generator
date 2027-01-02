@@ -128,10 +128,11 @@ test("Debug follows 40 seeds and links only the letters a root choice wrote", as
   for (let seed = 43; seed <= 82; seed++) {
     await page.getByRole("button", { name: "Seed +1" }).click();
     const word = debugTabWord(seed);
-    const { graphemeSelections, baseSpelling, morphology } = traceOf(word);
+    const { graphemeSelections, morphology } = traceOf(word);
+    const spelled = graphemeSelections.map(({ emitted }) => emitted).join("");
     const { letters } = await expectInspected(page, seed, word);
 
-    const parts = morphology?.realization?.emittedParts ?? [{ role: "root", text: word.written.clean }];
+    const parts = morphology?.parts ?? [{ role: "root", text: word.written.clean }];
     if (parts.some((part) => part.role !== "root" && part.text)) affixed++;
     let start = 0;
     for (const { role, text } of parts) {
@@ -139,7 +140,7 @@ test("Debug follows 40 seeds and links only the letters a root choice wrote", as
       start += text.length;
       if (role !== "root") {
         expect(own.map((letter) => letter.selection), `${role} letters of seed ${seed}`).toEqual(own.map(() => null));
-      } else if (text === baseSpelling?.surface) {
+      } else if (text === spelled) {
         unchangedRoots++;
         expect(lettersLinkedToEachChoice(own, graphemeSelections.length), `root letters of seed ${seed}`)
           .toEqual(graphemeSelections.map((choice) => choice.emitted));

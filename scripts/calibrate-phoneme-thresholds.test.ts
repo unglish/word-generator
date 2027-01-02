@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { evenlySpacedSeeds, overlappingSeeds, proposeLimits, type SeedResult } from "./calibrate-phoneme-thresholds.js";
 
+const unit = { unit: "a", generatedPct: 1, baselinePct: 1, ratio: 1, gapPct: 0 };
 const sample: SeedResult[] = [1, 2, 3].map((seed, i) => ({
   seed,
-  rejected: 0,
   measured: {
     maxTotalVariationPct: 1 + i * 0.1,
     maxOverRepresentation: 1.5,
@@ -13,7 +13,7 @@ const sample: SeedResult[] = [1, 2, 3].map((seed, i) => ({
     maxCmuOnlyKeyCount: 0,
   },
   sharedPearsonR: 0.99,
-  phonemes: [],
+  worst: { over: unit, under: unit, gap: unit },
 }));
 const withMeasured = (result: SeedResult, measured: SeedResult["measured"]): SeedResult =>
   ({ ...result, measured: { ...result.measured, ...measured } });
@@ -52,11 +52,6 @@ describe("phoneme calibration coverage policy", () => {
     expect(() => proposeLimits(results, 3)).toThrow(
       "seed 2: 1 missing CMU phonemes (required: 0)\nseed 3: non-CMU generated mass 0.000001% (required: 0%)",
     );
-  });
-
-  it("rejects normalization losses before proposing limits", () => {
-    const results = sample.slice(0, 2).map(result => ({ ...result, rejected: 1 }));
-    expect(() => proposeLimits(results, 3)).toThrow("seed 1: 1 rejected phoneme tokens");
   });
 
   it("proposes the length limits that the stage measured, and no others", () => {

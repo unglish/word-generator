@@ -1,215 +1,25 @@
 import type { Phoneme } from "../types.js";
-import { englishInventory } from "./english-inventory.js";
+import { englishConsonants, vowel } from "./english-inventory.js";
 
-export { sonorityToMannerOfArticulation, sonorityToPlaceOfArticulation } from "./english-inventory.js";
-
-/** Full vowels whose single-letter spellings read short in closed syllables. */
-export const FULL_SHORT_NUCLEI = ["ɪ", "ɛ", "æ", "ʌ", "ʊ", "ɑ", "ɔ", "ɜ"] as const;
-
-const americanVowels: readonly Phoneme[] = [
-  // High Vowels
-  {
-    sound: "i:",
-    mannerOfArticulation: "highVowel",
-    tense: true,
-    nucleus: 133,
-    startWord: 3,
-    midWord: 1,
-    endWord: 9,
-    voiced: true,
-    placeOfArticulation: "front",
-  }, // sheep
-  {
-    sound: "ɪ",
-    mannerOfArticulation: "highVowel",
-    tense: false,
-    nucleus: 330,
-    startWord: 3,
-    midWord: 15,
-    endWord: 1,
-    voiced: true,
-    placeOfArticulation: "front",
-  }, // sit — open final edge banned via checked-vowel contract
-
-  // Mid Vowels
-  {
-    sound: "ɛ",
-    mannerOfArticulation: "midVowel",
-    tense: false,
-    nucleus: 331,
-    startWord: 4,
-    midWord: 3,
-    endWord: 1,
-    voiced: true,
-    placeOfArticulation: "front",
-  }, // let — open final edge banned via checked-vowel contract
-  // Weight 560 (was 457): primary-stressed schwa, including every standalone
-  // monosyllable, is re-picked, so lexical schwa survives only in unstressed
-  // syllables of polysyllables. See docs/lexical-realization.md, "Schwa weight".
-  {
-    sound: "ə",
-    mannerOfArticulation: "midVowel",
-    tense: false,
-    nucleus: 560,
-    startWord: 5,
-    midWord: 11,
-    endWord: 1,
-    voiced: true,
-    placeOfArticulation: "central",
-  }, // sofa
-  {
-    sound: "ɜ",
-    mannerOfArticulation: "midVowel",
-    tense: false,
-    nucleus: 41,
-    startWord: 4,
-    midWord: 1,
-    endWord: 1,
-    voiced: true,
-    placeOfArticulation: "central",
-  }, // bed, said, execute
-  {
-    sound: "ɚ",
-    mannerOfArticulation: "midVowel",
-    tense: false,
-    nucleus: 131,
-    startWord: 1,
-    midWord: 2,
-    endWord: 6,
-    voiced: true,
-    placeOfArticulation: "central",
-  }, // her, letter
-
-  // Low Vowels
-  {
-    sound: "æ",
-    mannerOfArticulation: "lowVowel",
-    tense: false,
-    nucleus: 121,
-    startWord: 11,
-    midWord: 6,
-    endWord: 1,
-    voiced: true,
-    placeOfArticulation: "front",
-  }, // apple, hat, map — open final edge banned via checked-vowel contract
-  {
-    sound: "ɑ",
-    mannerOfArticulation: "lowVowel",
-    tense: true,
-    nucleus: 187,
-    startWord: 7,
-    midWord: 3,
-    endWord: 1,
-    voiced: true,
-    placeOfArticulation: "back",
-  }, // father
-  {
-    sound: "ɔ",
-    mannerOfArticulation: "lowVowel",
-    tense: true,
-    nucleus: 97,
-    startWord: 6,
-    midWord: 2,
-    endWord: 1,
-    voiced: true,
-    placeOfArticulation: "back",
-  }, // ball
-  {
-    sound: "ʊ",
-    mannerOfArticulation: "highVowel",
-    tense: true,
-    nucleus: 57,
-    startWord: 2,
-    midWord: 2,
-    endWord: 0,
-    // English words almost never open with /ʊ/ (#500).
-    nucleusWordPosition: { initial: 0, medial: 2, final: 0 },
-    voiced: true,
-    placeOfArticulation: "back",
-  }, // book — forbidden only at the literal open base-word edges
-  {
-    sound: "u",
-    mannerOfArticulation: "highVowel",
-    tense: true,
-    nucleus: 80,
-    startWord: 4,
-    midWord: 2,
-    endWord: 2,
-    voiced: true,
-    placeOfArticulation: "back",
-  }, // blue
-  {
-    sound: "ʌ",
-    mannerOfArticulation: "midVowel",
-    tense: false,
-    nucleus: 150,
-    startWord: 5,
-    midWord: 2,
-    endWord: 1,
-    voiced: true,
-    placeOfArticulation: "central",
-  }, // cup — open final edge banned via checked-vowel contract
-
-  // Diphthongs (typically treated as mid or low vowels)
-  {
-    sound: "eɪ",
-    mannerOfArticulation: "midVowel",
-    tense: true,
-    nucleus: 139,
-    startWord: 4,
-    midWord: 2,
-    endWord: 1,
-    voiced: true,
-    placeOfArticulation: "front",
-  }, // day, late, gate
-  {
-    sound: "aɪ",
-    mannerOfArticulation: "midVowel",
-    tense: true,
-    nucleus: 127,
-    startWord: 3,
-    midWord: 2,
-    endWord: 1,
-    voiced: true,
-    placeOfArticulation: "front",
-  }, // fly, time, rhyme
-  {
-    sound: "əʊ",
-    mannerOfArticulation: "midVowel",
-    tense: true,
-    nucleus: 90,
-    startWord: 2,
-    midWord: 2,
-    endWord: 8,
-    voiced: true,
-    placeOfArticulation: "back",
-  }, // globe, show, blow
-  {
-    sound: "ɔɪ",
-    mannerOfArticulation: "midVowel",
-    tense: true,
-    nucleus: 12,
-    startWord: 2,
-    midWord: 2,
-    endWord: 2,
-    voiced: true,
-    placeOfArticulation: "front",
-  }, // boy, join, coin
-  {
-    sound: "aʊ",
-    mannerOfArticulation: "midVowel",
-    tense: true,
-    nucleus: 18,
-    startWord: 1,
-    midWord: 1,
-    endWord: 6,
-    voiced: true,
-    placeOfArticulation: "back",
-  }, // cow (/kaʊ/) or how (/haʊ/)
-
-  // Triphthongs
-  // Triphthongs removed — they decompose naturally into diphthong + /ə/
-  // across syllable boundaries (e.g. "fire" = /faɪ.ə/, "hour" = /aʊ.ə/).
+/** The sounds of American English. */
+export const phonemes: readonly Phoneme[] = [
+  vowel("i:", "highVowel", "front", true, 133, [3, 1, 9]), // sheep
+  vowel("ɪ", "highVowel", "front", false, 330, [3, 15, 1]), // sit
+  vowel("ɛ", "midVowel", "front", false, 331, [4, 3, 1]), // let
+  vowel("ə", "midVowel", "central", false, 560, [5, 11, 1]), // sofa
+  vowel("ɜ", "midVowel", "central", false, 41, [4, 1, 1]), // no dictionary root has it
+  vowel("ɚ", "midVowel", "central", false, 131, [1, 2, 6]), // her, letter
+  vowel("æ", "lowVowel", "front", false, 121, [11, 6, 1]), // hat
+  vowel("ɑ", "lowVowel", "back", true, 187, [7, 3, 1]), // father
+  vowel("ɔ", "lowVowel", "back", true, 97, [6, 2, 1]), // ball
+  // Almost no English word opens with the vowel of *book*, and none ends with it (#500).
+  { ...vowel("ʊ", "highVowel", "back", true, 57, [2, 2, 0]), nucleusWordPosition: { initial: 0, medial: 2, final: 0 } },
+  vowel("u", "highVowel", "back", true, 80, [4, 2, 2]), // blue
+  vowel("ʌ", "midVowel", "central", false, 150, [5, 2, 1]), // cup
+  vowel("eɪ", "midVowel", "front", true, 139, [4, 2, 1]), // day
+  vowel("aɪ", "midVowel", "front", true, 127, [3, 2, 1]), // fly
+  vowel("əʊ", "midVowel", "back", true, 90, [2, 2, 8]), // show
+  vowel("ɔɪ", "midVowel", "front", true, 12, [2, 2, 2]), // boy
+  vowel("aʊ", "midVowel", "back", true, 18, [1, 1, 6]), // cow
+  ...englishConsonants,
 ];
-
-export const { phonemes, phonemeMaps } = englishInventory(americanVowels);

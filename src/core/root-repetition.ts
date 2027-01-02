@@ -1,81 +1,49 @@
-import type { RootRepetitionPolicy } from "../config/language.js";
-import type { ClusterContext, Phoneme, Syllable } from "../types.js";
+/** Makes longer roots repeat a sound less often. */
+import type { RootRepetitionPolicy, Weights } from "../config/language.js";
+import type { Phoneme, Syllable } from "../types.js";
 
-/** Reweight the matching coda start and keep the protected starts' original probability. */
-export function weightMatchingCoda<T>(
-  options: [T, number][],
-  firstSound: (option: T) => string,
-  { sound, multiplier }: NonNullable<ClusterContext["repetitionPenalty"]>,
-  preserved: ReadonlySet<string> | undefined,
-): [T, number][] {
-  let matchingWeight = 0;
-  let movableWeight = 0;
-  for (const [option, weight] of options) {
-    const first = firstSound(option);
-    if (first === sound) {
-      matchingWeight += weight;
-      movableWeight += weight;
-    } else if (!preserved?.has(first)) {
-      movableWeight += weight;
-    }
-  }
-  if (matchingWeight === 0 || matchingWeight === movableWeight) return options;
-
-  // Reduce protected weights in step with the movable pool's total weight,
-  // so reducing the match cannot transfer probability to a protected start.
-  const protectedScale = 1 - matchingWeight * (1 - multiplier) / movableWeight;
-  return options.map(([option, weight]) => {
-    const first = firstSound(option);
-    if (first === sound) return [option, weight * multiplier];
-    if (preserved?.has(first)) return [option, weight * protectedScale];
-    return [option, weight];
-  });
+export interface RepetitionPenalty {
+  readonly sound: string;
+  readonly multiplier: number;
 }
 
-export function completesRootNucleusTriple(
-  syllables: readonly Syllable[],
-  syllableIndex: number,
-  target: string,
-  root: { start: number; end: number },
-): boolean {
-  if (syllableIndex < root.start || syllableIndex >= root.end) return false;
-  const matches = (index: number) =>
-    index >= root.start && index < root.end && syllables[index].nucleus[0]?.sound === target;
-  const previous = matches(syllableIndex - 1);
-  const next = matches(syllableIndex + 1);
-  return (previous && matches(syllableIndex - 2))
-    || (previous && next)
-    || (next && matches(syllableIndex + 2));
+/** Roots shorter than this may repeat a vowel freely. */
+const MIN_SYLLABLES = 3;
+
+/** For a vowel that would follow two syllables with that same vowel. */
+export function tripleVowelPenalty(
+  policy: RootRepetitionPolicy | undefined, previous: readonly Syllable[], syllableCount: number,
+): RepetitionPenalty | undefined {
+  const sound = previous.at(-1)?.nucleus[0].sound;
+  if (!policy || syllableCount < MIN_SYLLABLES || sound === undefined || sound !== previous.at(-2)?.nucleus[0].sound) return undefined;
+  return { sound, multiplier: policy.tripleNucleusMultiplier };
 }
 
-export function tripleNucleusPenalty(
-  context: {
-    syllables: readonly Syllable[];
-    currSyllableIndex: number;
-    syllableCount: number;
-    rootRepetition?: RootRepetitionPolicy;
-  },
-): ClusterContext["repetitionPenalty"] {
-  const policy = context.rootRepetition;
-  const multiplier = policy?.tripleNucleusMultiplier;
-  if (multiplier === undefined || multiplier === 1 || context.currSyllableIndex < 2
-    || context.syllableCount < (policy?.minimumNucleusSyllables ?? 3)) return;
-  const { syllables } = context;
-  const sound = syllables[context.currSyllableIndex - 1].nucleus[0]?.sound;
-  if (sound && sound === syllables[context.currSyllableIndex - 2].nucleus[0]?.sound) {
-    return { sound, multiplier };
-  }
-}
-
-export function matchingCodaPenalty(
-  policy: RootRepetitionPolicy | undefined,
-  onset: readonly Phoneme[],
-): ClusterContext["repetitionPenalty"] {
+/** For a coda that would start with the onset's last sound. */
+export function matchingCodaPenalty(policy: RootRepetitionPolicy | undefined, onset: readonly Phoneme[]): RepetitionPenalty | undefined {
   const sound = onset.at(-1)?.sound;
-  if (!policy || !sound) return;
-  const overrides = policy.matchingCodaOverrides;
-  const multiplier = overrides && Object.hasOwn(overrides, sound)
-    ? overrides[sound]
-    : policy.matchingCodaMultiplier;
-  if (multiplier !== undefined && multiplier !== 1) return { sound, multiplier };
+  if (!policy || sound === undefined) return undefined;
+  const multiplier = policy.matchingCodaOverrides[sound] ?? policy.matchingCodaMultiplier;
+  return multiplier === 1 ? undefined : { sound, multiplier };
+}
+
+/** Hold back the matching codas. The codas that `preserve` lists keep their share of the whole. */
+export function penalizeCodas<T>(
+  options: Weights<T>, firstSound: (option: T) => string | undefined, { sound, multiplier }: RepetitionPenalty, preserve: readonly string[],
+): Weights<T> {
+  const isKept = (option: T) => preserve.includes(firstSound(option) ?? "") && firstSound(option) !== sound;
+  const total = (rows: Weights<T>) => rows.reduce((sum, [, weight]) => sum + weight, 0);
+  const matching = total(options.filter(([option]) => firstSound(option) === sound));
+  const movable = total(options.filter(([option]) => !isKept(option)));
+  if (matching === 0 || matching === movable) return options;
+  const keptScale = 1 - matching * (1 - multiplier) / movable;
+  return options.map(([option, weight]) =>
+    [option, weight * (firstSound(option) === sound ? multiplier : isKept(option) ? keptScale : 1)]);
+}
+
+/** Whether changing this syllable's vowel to `target` would put the same vowel in three root syllables in a row. */
+export function completesVowelTriple(root: readonly Syllable[], index: number, target: string): boolean {
+  if (root.length < MIN_SYLLABLES) return false;
+  const matches = (i: number) => root[i]?.nucleus[0].sound === target;
+  return (matches(index - 1) && (matches(index - 2) || matches(index + 1))) || (matches(index + 1) && matches(index + 2));
 }

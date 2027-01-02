@@ -1,19 +1,10 @@
 import type { Phoneme } from "../types.js";
-
-/** `nucleus` is how many of every thousand vowels in the British roots are this one. */
-function vowel(
-  sound: string,
-  mannerOfArticulation: "highVowel" | "midVowel" | "lowVowel",
-  placeOfArticulation: "front" | "central" | "back",
-  tense: boolean,
-  nucleus: number,
-): Phoneme {
-  return { sound, mannerOfArticulation, placeOfArticulation, tense, nucleus, voiced: true, startWord: 1, midWord: 1, endWord: 1 };
-}
+import { vowel } from "./english-inventory.js";
 
 /** Of the British roots only *oomph* begins with the vowel of *book* or *cure*, and none ends with one. */
 const INSIDE_ONLY: Pick<Phoneme, "nucleusWordPosition"> = { nucleusWordPosition: { initial: 0, medial: 1, final: 0 } };
 
+/** Weighted by how many of every thousand vowels in the British roots are this one. */
 export const britishVowels: readonly Phoneme[] = [
   vowel("i:", "highVowel", "front", true, 91), // sheep
   vowel("ɪ", "highVowel", "front", false, 194), // sit

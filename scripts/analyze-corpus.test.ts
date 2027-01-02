@@ -1,7 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync, rmSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { computePhonemeQualityMetrics } from "../src/core/phoneme-quality.js";
 import { createSeededRng, generateWord } from "../src/index.js";
 import type { Word } from "../src/types.js";
 import { ANALYSES, compare, lettersInRuns, replay } from "./analyze-corpus.js";
@@ -38,37 +37,26 @@ it("replays any word of a seed's stream with its full trace", () => {
 });
 
 describe("the comparison with the reference", () => {
-  it("scores phonemes as the core gate does, and ranks one that is never generated", () => {
-    const counts = { a: 60, b: 39 };
-    const reference = { a: 60, b: 39, c: 1 };
-    const { topOverRepresented, topUnderRepresented, topAbsoluteGap, generatedOnlyPhonemes, ...scores } =
-      computePhonemeQualityMetrics(counts, reference, 0.5);
-    const result = compare(counts, { ...ANALYSES.phonemes, reference });
-    expect(result).toMatchObject(scores);
-    for (const [ranking, expected] of [
-      [result.topOverRepresented, topOverRepresented],
-      [result.topUnderRepresented, topUnderRepresented],
-      [result.topAbsoluteGap, topAbsoluteGap],
-    ] as const) {
-      expect(ranking.map(({ unit, ratio }) => [unit, ratio]))
-        .toEqual(expected.map(({ phoneme, ratio }) => [phoneme, ratio]));
-    }
-    expect(generatedOnlyPhonemes).toEqual([]);
-    expect(result.topUnderRepresented[0].unit).toBe("c");
-    expect(result.jensenShannonBits).toBeGreaterThan(0);
+  const reference = { a: 60, b: 39, c: 1 };
+
+  it("ranks the units furthest from their share, a missing one included", () => {
+    const result = compare({ a: 60, b: 39 }, { ...ANALYSES.phonemes, reference });
+    const ratios = (ranking: typeof result.units) => ranking.map(({ unit, ratio }) => [unit, ratio?.toFixed(4)]);
+    expect(ratios(result.topOverRepresented)).toEqual([["a", "1.0101"], ["b", "1.0101"], ["c", "0.0000"]]);
+    expect(ratios(result.topUnderRepresented)[0]).toEqual(["c", "0.0000"]);
+    expect(ratios(result.topAbsoluteGap).map(([unit]) => unit)).toEqual(["c", "a", "b"]);
+    expect(result).toMatchObject({ missing: ["c"], generatedOnly: [], extraPct: 0 });
+    expect(result.sharedPearsonR).toBeCloseTo(1);
   });
 
-  it("includes missing and generated-only trigrams in the gaps", () => {
-    const cutoffPct = { over: 0, under: 0.01, gap: 0 };
-    const result = compare({ aaa: 60, bbb: 39, zzz: 20 }, { reference: { aaa: 60, bbb: 39, ccc: 1 }, cutoffPct });
-    expect(result.topUnderRepresented[0].unit).toBe("ccc");
-    expect(result.topAbsoluteGap).toContainEqual(expect.objectContaining({ unit: "zzz", ratio: null }));
-    expect(result.topAbsoluteGap).toContainEqual(expect.objectContaining({ unit: "ccc", generatedPct: 0 }));
-    expect(result.missingReferenceMassPct).toBeCloseTo(1);
-    expect(result.nonReferenceMassPct).toBeGreaterThan(0);
-    const empty = compare({}, { reference: { aaa: 1 }, cutoffPct });
-    expect(empty.jensenShannonBits).toBeNull();
-    expect(empty.topUnderRepresented[0].ratio).toBe(0);
+  it("leaves units that the reference rarely has out of a ranking, but never one it lacks out of the gaps", () => {
+    const counts = { a: 60, b: 39, extra: 20 };
+    const result = compare(counts, { reference, cutoffPct: { over: 2, under: 0.01, gap: 0 } });
+    expect(result.topOverRepresented.map(({ unit }) => unit)).toEqual(["a", "b"]);
+    expect(result.topUnderRepresented[0].unit).toBe("c");
+    expect(result.topAbsoluteGap).toContainEqual(expect.objectContaining({ unit: "extra", ratio: null }));
+    expect(result.topAbsoluteGap).toContainEqual(expect.objectContaining({ unit: "c", generatedPct: 0 }));
+    expect(result.generatedOnly.map(({ unit }) => unit)).toEqual(["extra"]);
   });
 });
 
@@ -83,10 +71,9 @@ it.each(["phonemes", "trigrams"] as const)("the %s command saves its sample size
     expect(readFileSync(`memory/${output}.md`, "utf8")).toMatch(/Analysis — 6 words/);
     const witnesses = Object.entries(report.traceWitnesses);
     expect(witnesses.length).toBeGreaterThan(0);
-    const { read, normalize } = ANALYSES[kind];
     for (const [unit, { word }] of witnesses) {
       expect(word.trace?.stages.length).toBeGreaterThan(0);
-      expect(read(word).map(normalize)).toContain(unit);
+      expect(ANALYSES[kind].read(word)).toContain(unit);
     }
   } finally {
     for (const suffix of ["json", "md"]) rmSync(`memory/${output}.${suffix}`, { force: true });

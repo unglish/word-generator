@@ -36,13 +36,10 @@ const words = ({ profiles }: RunSummary): string =>
 async function run(): Promise<string> {
   switch (command) {
   case "capture": {
-    const values = parse({ id: text, out: text, ...schedule, "generator-root": text, "root-engine": text });
+    const values = parse({ id: text, out: text, ...schedule, "generator-root": text });
     const out = path(values.out, "out");
     const generatorRoot = values["generator-root"] && resolve(values["generator-root"]);
-    const summary = await captureRun({
-      root, generatorRoot, out, id: required(values.id, "id"), ...await readSchedule(values),
-      rootEngine: values["root-engine"], progress,
-    });
+    const summary = await captureRun({ root, generatorRoot, out, id: required(values.id, "id"), ...await readSchedule(values), progress });
     return `Captured ${words(summary)} traced outputs: ${out}`;
   }
   case "rescore": {

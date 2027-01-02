@@ -1,289 +1,109 @@
-import { MorphologyConfig, Affix } from "../../config/language.js";
-import { optionalSetting } from "../../config/optional-setting.js";
-import { MorphologyTemplate, type Syllable } from "../../types.js";
+/** Picks a word's affixes, first from how common they are and then to suit the root. */
+import type { Affix, MorphologyConfig, SyllableCondition } from "../../config/language.js";
+import type { MorphologyTemplate, Phoneme, Syllable } from "../../types.js";
 import getWeightedOption from "../../utils/getWeightedOption.js";
+import { matchesPhoneme } from "../../utils/phonemes.js";
 import type { RNG } from "../../utils/random.js";
-import type { HostRedrawTrace, InflectionTrace, SuffixChoiceTrace } from "../trace.js";
-import { matchesAffixHost } from "./attach.js";
-import { chooseInflection, isFittedInflection, rootInflectionContexts } from "./inflections.js";
-import { chooseSuffix, suffixShares, type SuffixShares } from "./suffix-choice.js";
+import { stressLevel } from "../nucleus-repair.js";
+import type { WordStreams } from "../stage-streams.js";
+import type { MorphologyTrace } from "../trace.js";
+import { chooseSuffix, suffixContexts, suffixShares, type FittedSuffixes, type SuffixShares } from "./suffix-choice.js";
 
-// ---------------------------------------------------------------------------
-// Types
-// ---------------------------------------------------------------------------
-
-export interface MorphologyPlan {
-  template: MorphologyTemplate;
-  prefix?: Affix;
-  suffix?: Affix;
-  /** Fixed across attempts, consumed only by a fitted suffix choice. */
-  suffixRoll?: number;
+export interface AffixPlan {
+  readonly template: MorphologyTemplate;
+  readonly prefix?: Affix;
+  readonly suffix?: Affix;
+  /** Decides how the root changes the suffix. Fixed for all of the word's roots. */
+  readonly suffixRoll: number;
   /** Decides whether the suffix takes a second one, and which. */
-  secondRoll?: number;
+  readonly secondRoll: number;
 }
 
-export type NonBareMorphologyPlan = MorphologyPlan & {
-  template: Exclude<MorphologyTemplate, "bare">;
-};
-type GeneratedMorphologyPlan =
-  | { template: "bare"; prefix?: undefined; suffix?: undefined }
-  | { template: "prefixed"; prefix: Affix; suffix?: undefined }
-  | { template: "suffixed"; prefix?: undefined; suffix: Affix }
-  | { template: "both"; prefix: Affix; suffix: Affix };
-
-export interface PlannedMorphologySelection {
-  plan: MorphologyPlan;
-  /** Legacy field: baseline affix syllables, never deducted from the root. */
-  syllableReduction: number;
+export function matchesSyllable({ stress, nucleus, coda }: SyllableCondition, syllable: Syllable): boolean {
+  const last: Phoneme | undefined = syllable.coda.at(-1);
+  return (stress?.includes(stressLevel(syllable)) ?? true)
+    && (!nucleus || matchesPhoneme(syllable.nucleus[0], nucleus))
+    && (!coda || (last !== undefined && matchesPhoneme(last, coda)));
 }
 
-/** A word plan with each affix checked against the generated root's `hostCondition`. */
-export interface ResolvedMorphologyPlan {
-  plan: NonBareMorphologyPlan;
-  /** Legacy field: baseline affix syllables of the resolved affixes. */
-  syllableReduction: number;
-  hostRedraws: HostRedrawTrace[];
-  inflection?: InflectionTrace;
-  suffixChoice?: SuffixChoiceTrace;
+const canHost = (syllable: Syllable, { hostCondition }: Affix): boolean =>
+  hostCondition?.some((condition) => matchesSyllable(condition, syllable)) ?? true;
+
+const pickAffix = (affixes: readonly Affix[], rand: RNG): Affix => getWeightedOption(affixes.map((affix) => [affix, affix.frequency]), rand);
+
+/** Draw the template and the affixes before there is a root. */
+export function planAffixes(config: MorphologyConfig, rootSyllables: number, streams: WordStreams): AffixPlan {
+  const rand = streams("plan_morphology");
+  const { bare, suffixed, prefixed, both } = config.templateWeightsByRootSyllables?.[rootSyllables] ?? config.templateWeights;
+  const template = getWeightedOption<MorphologyTemplate>([["bare", bare], ["suffixed", suffixed], ["prefixed", prefixed], ["both", both]], rand);
+  const prefix = template === "prefixed" || template === "both" ? pickAffix(config.prefixes, rand) : undefined;
+  const suffix = template === "suffixed" || template === "both" ? pickAffix(config.suffixes, rand) : undefined;
+  return { template, prefix, suffix, suffixRoll: suffix ? rand() : 0, secondRoll: suffix ? streams("plan_second_suffix")() : 0 };
 }
 
-interface ResolvedAffixChoice {
-  affix: Affix;
-  redraw?: HostRedrawTrace;
-}
-
-// ---------------------------------------------------------------------------
-// Helpers
-// ---------------------------------------------------------------------------
-
-function pickAffix(affixes: readonly Affix[], rand: RNG): Affix {
-  return getWeightedOption(affixes.map((affix) => [affix, affix.frequency]), rand);
-}
-
-function planSuffix(config: MorphologyConfig, rand: RNG) {
-  const suffix = pickAffix(config.suffixes, rand);
-  const model = optionalSetting(config, "fittedInflections");
-  if (optionalSetting(config, "fittedSuffixes") || (model && isFittedInflection(model, suffix))) {
-    return { suffix, suffixRoll: rand() };
-  }
-  return { suffix };
-}
-
-function pickTemplate(
-  config: MorphologyConfig,
-  rand: RNG,
-  rootSyllables?: number,
-): MorphologyTemplate {
-  const weights = config.templateWeights;
-  const w = rootSyllables === undefined
-    ? weights
-    : weights.byRootSyllables?.[rootSyllables] ?? weights;
-  return getWeightedOption([["bare", w.bare], ["suffixed", w.suffixed], ["prefixed", w.prefixed], ["both", w.both]], rand);
-}
-
-/** Whether any root length can take a suffix. */
-export function drawsSuffixes({ enabled, suffixes, templateWeights }: MorphologyConfig): boolean {
-  return enabled && suffixes.length > 0
-    && [templateWeights, ...Object.values(templateWeights.byRootSyllables ?? {})].some(({ suffixed, both }) => suffixed > 0 || both > 0);
-}
-
-function hasPositiveWeight(affix: Affix): boolean {
-  return Number.isFinite(affix.frequency) && affix.frequency > 0;
-}
-
-/** The affixes that can replace one whose host check fails: its own group first, then any that fit. */
-function redrawPool(affix: Affix, pool: readonly Affix[], boundarySyllable: Syllable | undefined): readonly Affix[] {
-  const fitting = pool.filter(
-    (candidate) => hasPositiveWeight(candidate) && matchesAffixHost(candidate, boundarySyllable),
-  );
-  const related = affix.hostGroup ? fitting.filter(candidate => candidate.hostGroup === affix.hostGroup) : [];
+/** The affixes that can replace one the root can't host: those of its own group first, then any that fit. */
+function substitutes(affix: Affix, pool: readonly Affix[], syllable: Syllable): readonly Affix[] {
+  const fitting = pool.filter((option) => option.frequency > 0 && canHost(syllable, option));
+  const related = fitting.filter(({ hostGroup }) => hostGroup !== undefined && hostGroup === affix.hostGroup);
   return related.length ? related : fitting;
 }
 
-/** Draws only when the planned affix fails its host and two or more affixes fit. */
-function resolveCompatibleAffix(
-  affix: Affix,
-  pool: readonly Affix[],
-  boundary: HostRedrawTrace["boundary"],
-  boundarySyllable: Syllable | undefined,
-  rand: RNG,
-): ResolvedAffixChoice {
-  if (matchesAffixHost(affix, boundarySyllable)) return { affix };
-  const compatible = redrawPool(affix, pool, boundarySyllable);
-  if (compatible.length === 0) {
-    return {
-      affix,
-      redraw: {
-        boundary,
-        planned: affix.written,
-        selected: affix.written,
-        compatibleCount: 0,
-        outcome: "fallback",
-      },
-    };
-  }
-  const selected = compatible.length === 1
-    ? compatible[0]
-    : pickAffix(compatible, rand);
-  return {
-    affix: selected,
-    redraw: {
-      boundary,
-      planned: affix.written,
-      selected: selected.written,
-      compatibleCount: compatible.length,
-      outcome: "redrawn",
-    },
-  };
+/** Draws only when the root can't host the planned affix and can host two others or more. */
+function replaceUnhosted(affix: Affix | undefined, pool: readonly Affix[], syllable: Syllable, rand: RNG, trace: MorphologyTrace | undefined): Affix | undefined {
+  if (!affix || canHost(syllable, affix)) return affix;
+  const options = substitutes(affix, pool, syllable);
+  const selected = options.length > 1 ? pickAffix(options, rand) : options[0] ?? affix;
+  (trace && (trace.hostRedraws ??= []))?.push({ planned: affix.written, selected: selected.written, compatibleCount: options.length });
+  return selected;
 }
 
-/** The relative chance of each hosted suffix after the plan and any host redraw. */
-function drawnWeights(suffixes: readonly Affix[], hosted: readonly Affix[], last: Syllable): number[] {
-  const weights = new Map(hosted.map(affix => [affix, affix.frequency]));
+/** The relative chance of each hosted suffix after the plan and any replacement. */
+function plannedWeights(suffixes: readonly Affix[], hosted: readonly Affix[], syllable: Syllable): number[] {
+  const weights = new Map(hosted.map((affix) => [affix, affix.frequency]));
   for (const affix of suffixes) {
-    if (!hasPositiveWeight(affix) || hosted.includes(affix)) continue;
-    const pool = redrawPool(affix, suffixes, last);
-    const total = pool.reduce((sum, candidate) => sum + candidate.frequency, 0);
-    for (const candidate of pool) {
-      weights.set(candidate, weights.get(candidate)! + affix.frequency * candidate.frequency / total);
-    }
+    if (hosted.includes(affix)) continue;
+    const pool = substitutes(affix, suffixes, syllable);
+    const total = pool.reduce((sum, { frequency }) => sum + frequency, 0);
+    for (const option of pool) weights.set(option, (weights.get(option) ?? 0) + affix.frequency * option.frequency / total);
   }
-  return hosted.map(affix => weights.get(affix)!);
+  return [...weights.values()];
 }
 
-interface HostedShares {
-  hosted: readonly Affix[];
-  shares: SuffixShares;
-}
+export type AffixFitter = ReturnType<typeof createAffixFitter>;
 
-/** The shares depend only on the config, the root's contexts and which suffixes it can host. */
-const shareCache = new WeakMap<MorphologyConfig, Map<string, HostedShares>>();
+/** Fit a word's affixes to the root it got. */
+export function createAffixFitter(config: MorphologyConfig) {
+  const { prefixes, suffixes, fittedSuffixes, secondSuffixes } = config;
+  /** The shares depend only on the root's contexts and on which suffixes it can host. */
+  const known = new Map<string, SuffixShares>();
 
-/** Refit the suffix to the root, unless no suffix can attach to it. */
-function refitSuffix(config: MorphologyConfig, suffix: Affix, syllables: readonly Syllable[], roll: number) {
-  const model = optionalSetting(config, "fittedSuffixes");
-  const last = syllables.at(-1);
-  if (!model || !last) return;
-  const canHost = (affix: Affix) => hasPositiveWeight(affix) && matchesAffixHost(affix, last);
-  if (!canHost(suffix)) return;
-  let key = "";
-  for (const affix of config.suffixes) key += canHost(affix) ? "1" : "0";
-  // Contexts without a row do not change the shares, so leave them out.
-  const contexts = rootInflectionContexts(syllables, true).filter(context => Object.hasOwn(model.contexts, context));
-  for (const context of contexts) key += `|${context}`;
-  let cache = shareCache.get(config);
-  if (!cache) shareCache.set(config, cache = new Map());
-  let entry = cache.get(key);
-  if (!entry) {
-    const hosted = config.suffixes.filter(canHost);
-    entry = { hosted, shares: suffixShares(model, hosted, drawnWeights(config.suffixes, hosted, last), contexts) };
-    cache.set(key, entry);
-  }
-  return chooseSuffix(entry.hosted, entry.shares, suffix, roll);
-}
-
-// ---------------------------------------------------------------------------
-// Main API
-// ---------------------------------------------------------------------------
-
-/** The suffix that follows `first`, if the roll gives it one that its last syllable can host. */
-export function chooseSecondSuffix(
-  config: MorphologyConfig,
-  first: Affix,
-  last: Syllable | undefined,
-  roll: number,
-): Affix | undefined {
-  const chances = optionalSetting(config, "secondSuffixes")?.[first.written];
-  if (!chances) return undefined;
-  let cumulative = 0;
-  for (const [written, chance] of Object.entries(chances)) {
-    cumulative += chance;
-    if (roll >= cumulative) continue;
-    const second = config.suffixes.find((affix) => affix.written === written);
-    return second && matchesAffixHost(second, last) ? second : undefined;
-  }
-  return undefined;
-}
-
-/**
- * Plan morphology BEFORE root generation — picks template and affixes,
- * returns the plan and baseline affix syllable metadata. The template can
- * depend on the planned root length, and its affixes never consume that budget.
- */
-export function planMorphology(
-  config: MorphologyConfig,
-  rand: RNG,
-  rootSyllables?: number,
-): PlannedMorphologySelection & { plan: GeneratedMorphologyPlan } {
-  const template = pickTemplate(config, rand, rootSyllables);
-
-  if (template === "bare") {
-    return { plan: { template }, syllableReduction: 0 };
+  function refitSuffix(model: FittedSuffixes, suffix: Affix, root: readonly Syllable[], roll: number, trace: MorphologyTrace | undefined): Affix {
+    const last = root[root.length - 1];
+    const sounds = (phonemes: readonly Phoneme[]) => phonemes.map(({ sound }) => sound);
+    const contexts = suffixContexts(root.length, { onset: sounds(last.onset), nucleus: sounds(last.nucleus), coda: sounds(last.coda), stress: last.stress })
+      .filter((context) => Object.hasOwn(model.contexts, context));
+    const hosted = suffixes.filter((affix) => affix.frequency > 0 && canHost(last, affix));
+    if (!hosted.includes(suffix)) return suffix;
+    const key = [...hosted.map(({ written }) => written), ...contexts].join("|");
+    let shares = known.get(key);
+    if (!shares) known.set(key, shares = suffixShares(model, hosted, plannedWeights(suffixes, hosted, last), contexts));
+    const { affix, ...choice } = chooseSuffix(shares, suffix, roll);
+    if (trace) trace.suffixChoice = { ...choice, contexts };
+    return affix;
   }
 
-  // Keep the former zero-initialized accumulator arithmetic, including coercion
-  // for untyped custom affix counts, rather than changing deep-import behavior.
-  if (template === "prefixed") {
-    const prefix = pickAffix(config.prefixes, rand);
-    return {
-      plan: { template, prefix },
-      syllableReduction: 0 + prefix.syllableCount,
-    };
-  }
-  if (template === "suffixed") {
-    const planned = planSuffix(config, rand);
-    return {
-      plan: { template, ...planned },
-      syllableReduction: 0 + planned.suffix.syllableCount,
-    };
-  }
-  const prefix = pickAffix(config.prefixes, rand);
-  const planned = planSuffix(config, rand);
   return {
-    plan: { template, prefix, ...planned },
-    syllableReduction: 0 + prefix.syllableCount + planned.suffix.syllableCount,
-  };
-}
-
-/**
- * Check a word plan's affixes against the generated root: the prefix against
- * the root's first syllable, the suffix against its last. An affix whose
- * `hostCondition` the root fails is redrawn from its pool among the affixes
- * the root does meet. `fittedSuffixes` then refits any suffix to the root.
- * `fittedInflections` applies only to an originally compatible suffix.
- */
-export function resolvePlanForRoot(
-  config: MorphologyConfig,
-  plan: NonBareMorphologyPlan,
-  syllables: readonly Syllable[],
-  rand: RNG,
-): ResolvedMorphologyPlan {
-  const prefix = plan.prefix
-    ? resolveCompatibleAffix(plan.prefix, config.prefixes, "prefix-root", syllables[0], rand)
-    : undefined;
-  const suffix = plan.suffix
-    ? resolveCompatibleAffix(plan.suffix, config.suffixes, "root-suffix", syllables.at(-1), rand)
-    : undefined;
-  const hostRedraws = [prefix?.redraw, suffix?.redraw].filter(
-    (redraw): redraw is HostRedrawTrace => redraw !== undefined,
-  );
-  const roll = plan.suffixRoll;
-  const chosen = roll !== undefined && suffix ? refitSuffix(config, suffix.affix, syllables, roll) : undefined;
-  const fitted = roll !== undefined && suffix && !suffix.redraw && config.fittedInflections
-    ? chooseInflection(config.fittedInflections, config.suffixes, suffix.affix, syllables, roll)
-    : undefined;
-  const activeSuffix = chosen?.affix ?? fitted?.affix ?? suffix?.affix;
-  const syllableReduction =
-    0 + (prefix?.affix.syllableCount ?? 0) + (activeSuffix?.syllableCount ?? 0);
-  if (!hostRedraws.length && !fitted && !chosen) return { plan, syllableReduction, hostRedraws };
-  const nextPlan: NonBareMorphologyPlan = { template: plan.template };
-  if (prefix) nextPlan.prefix = prefix.affix;
-  if (activeSuffix) nextPlan.suffix = activeSuffix;
-  return {
-    plan: nextPlan,
-    syllableReduction,
-    hostRedraws,
-    ...(fitted && { inflection: fitted.trace }),
-    ...(chosen && { suffixChoice: chosen.trace }),
+    fit({ prefix, suffix, suffixRoll }: AffixPlan, root: readonly Syllable[], rand: RNG, trace: MorphologyTrace | undefined) {
+      const hostedPrefix = replaceUnhosted(prefix, prefixes, root[0], rand, trace);
+      const hostedSuffix = replaceUnhosted(suffix, suffixes, root[root.length - 1], rand, trace);
+      return { prefix: hostedPrefix, suffix: hostedSuffix && fittedSuffixes ? refitSuffix(fittedSuffixes, hostedSuffix, root, suffixRoll, trace) : hostedSuffix };
+    },
+    /** The suffix that follows `first`, if the roll gives it one that its last syllable can host. */
+    second(first: Affix, last: Syllable, roll: number): Affix | undefined {
+      let chance = 0;
+      const chosen = Object.entries(secondSuffixes?.[first.written] ?? {}).find(([, share]) => roll < (chance += share))?.[0];
+      const second = suffixes.find(({ written }) => written === chosen);
+      return second && canHost(last, second) ? second : undefined;
+    },
   };
 }

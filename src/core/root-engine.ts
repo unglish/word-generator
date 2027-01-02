@@ -1,134 +1,50 @@
-/**
- * Root engine contract. Built from its own config plus the shared
- * {@link RootPhonology}; engines never see the LanguageConfig.
- */
-import type { RootRepairId, RootRepetitionPolicy, UnstressedRootNuclei } from "../config/language.js";
-import type { PhonologySection } from "./config-sections.js";
-import type { PlannedStress } from "./fitted-stress.js";
-import type { Syllable, SyllableShapePlan, Word, WordGenerationContext } from "../types.js";
+/** What a root engine gives the generator, and the steps every root goes through after its sounds are drawn. */
+import type { RootRules } from "../config/language.js";
+import type { Syllable } from "../types.js";
+import { alternateFinalVowel, clearBannedSecondaryStress, repairRootVowels, repairStressedVowels } from "./nucleus-repair.js";
+import type { Phonology } from "./phonology.js";
+import type { RootEdges } from "./shape-planner.js";
+import type { AttemptStreams } from "./stage-streams.js";
+import { traceStage, type RootSize, type WordTrace } from "./trace.js";
+import { WordHarmony } from "./vowel-harmony.js";
 import type { RNG } from "../utils/random.js";
-import type { NonBareMorphologyPlan } from "./morphology/plan.js";
-import { alternateUnstressedRootNuclei, repairRootNuclei, repairStressedNuclei, type NucleusRepairPolicy } from "./nucleus-repair.js";
-import {
-  buildPhonotacticTables,
-  type PhonotacticTables,
-} from "./phonotactic-tables.js";
-import type { RootEdgeLengths } from "./shape-planner.js";
-import { applyStress, prepareRootStress, type RootStress } from "./root-stress.js";
-import { runRootRepairs } from "./repair.js";
-import { clearBannedSecondaryStress } from "./stress-repair.js";
-import { traceStage, type TraceCollector } from "./trace.js";
 
-export interface RootLengths {
-  syllables: number;
-  phonemes: number;
+export interface RootPlan extends RootSize {
+  readonly edges: RootEdges;
+  /** Whether a suffix will follow, and whether it leaves the root's stress alone. */
+  readonly suffixed: "no" | "neutral" | "other";
 }
 
-export interface RootTargets extends RootLengths {
-  edges: RootEdgeLengths;
-  /** Root syllables that must also be able to bear stress after affixation. */
-  stressable?: ReadonlySet<number>;
+export interface RootDraft {
+  syllables: Syllable[];
 }
 
-/** The configured sounds and weights allow no root with these targets. */
-export class NoLegalRoot extends Error {}
-
-export type EngineStage =
-  | "select_segments"
-  | "adjust_boundary"
-  | "repair_vowel_hiatus"
-  | "assign_stress"
-  | "post_stress_repair";
-
-export interface RootPhonology {
-  tables: PhonotacticTables;
-  stress: RootStress;
-  nucleusRepair: NucleusRepairPolicy;
+export interface RootEngine {
+  /** Lengths that hold for every attempt at one word's root. */
+  readonly drawEdges: (size: RootSize, rand: RNG) => RootEdges;
+  readonly buildRoot: (plan: RootPlan, streams: AttemptStreams, trace: WordTrace | undefined) => Syllable[];
 }
 
-export function buildRootPhonology(phonology: PhonologySection): RootPhonology {
-  const tables = buildPhonotacticTables(phonology);
-  const stress = prepareRootStress(phonology.stress);
-  return {
-    tables,
-    stress,
-    nucleusRepair: {
-      phonemes: tables.positionPhonemes.nucleus,
-      requireNucleusWeights: phonology.requireNucleusWeights,
-      stress,
-      vowelHarmony: tables.vowelHarmony,
-      ...tables.rimePolicy,
-    },
+export const copySyllable = ({ onset, nucleus, coda, stress }: Syllable): Syllable => ({ onset: [...onset], nucleus: [...nucleus], coda: [...coda], stress });
+
+/** Each syllable's stress as a letter: primary, secondary or unstressed. */
+const STRESS_MARKS: Readonly<Record<string, Syllable["stress"]>> = { P: "ˈ", S: "ˌ" };
+
+/** Stress the root and replace the vowels that its stress or its joins rule out. */
+export const createRootFinisher = ({ unstressedFinalNuclei }: RootRules, phonology: Phonology) =>
+  (draft: RootDraft, stress: string, { suffixed }: RootPlan, streams: AttemptStreams, trace: WordTrace | undefined): void => {
+    const { syllables } = draft;
+    traceStage(trace, "applyStress", draft, () => {
+      syllables.forEach((syllable, i) => { syllable.stress = STRESS_MARKS[stress[i]]; });
+    });
+    const root = { syllables, start: 0, harmony: new WordHarmony(phonology.vowelHarmony, syllables) };
+    const stage = { rand: streams("post_stress_repair"), trace };
+    traceStage(trace, "repairStressedNuclei", draft, () => repairStressedVowels(phonology, syllables, root, "repairStressedNuclei", stage));
+    traceStage(trace, "repairNucleusWordPositions", draft, () => {
+      repairRootVowels(phonology, syllables, root, stage);
+      clearBannedSecondaryStress(phonology, syllables, trace);
+    });
+    if (!unstressedFinalNuclei) return;
+    traceStage(trace, "alternateUnstressedRootNuclei", draft, () =>
+      alternateFinalVowel(unstressedFinalNuclei, phonology, syllables, suffixed, stage));
   };
-}
-
-export interface RootRulesConfig {
-  repairs: readonly RootRepairId[];
-  unstressedRootNuclei?: UnstressedRootNuclei;
-  rootRepetition?: RootRepetitionPolicy;
-}
-
-export interface RootRules extends RootPhonology, RootRulesConfig {}
-
-export function rootRules(config: RootRulesConfig, phonology: RootPhonology): RootRules {
-  return {
-    ...phonology,
-    repairs: [...config.repairs],
-    unstressedRootNuclei: config.unstressedRootNuclei,
-    rootRepetition: config.rootRepetition,
-  };
-}
-
-export interface RootBuildInput {
-  targets: RootTargets;
-  affixes?: NonBareMorphologyPlan;
-  streams(stage: EngineStage): RNG;
-  wordStream(): RNG;
-  trace?: TraceCollector;
-}
-
-export interface SyllableRootEngine {
-  readonly id: string;
-  sampleEdges(lengths: RootLengths, rand: RNG): RootEdgeLengths;
-  planShape(targets: RootTargets, rand: RNG): readonly SyllableShapePlan[];
-  buildRoot(plans: readonly SyllableShapePlan[], input: RootBuildInput): Syllable[];
-}
-
-export type RootEngine = SyllableRootEngine;
-
-/** Apply the shared repairs and stress rules after either engine draws the sounds. */
-export function finishLexicalRoot(
-  word: Word,
-  plans: readonly SyllableShapePlan[],
-  input: RootBuildInput,
-  rules: RootRules,
-  planned?: PlannedStress,
-): Syllable[] {
-  const t = input.trace;
-  runRootRepairs(word, rules.repairs, rules.tables, t);
-  const context: WordGenerationContext = {
-    rand: input.streams("assign_stress"),
-    word,
-    syllableCount: word.syllables.length,
-    currSyllableIndex: word.syllables.length,
-    targetPhonemeCount: input.targets.phonemes,
-    syllablePlans: [...plans],
-    trace: t,
-  };
-  traceStage(t, "applyStress", word, () => applyStress(context, rules.stress, planned));
-  context.rand = input.streams("post_stress_repair");
-  traceStage(t, "repairStressedNuclei", word, () =>
-    repairStressedNuclei(context, rules.nucleusRepair),
-  );
-  traceStage(t, "repairNucleusWordPositions", word, () => {
-    repairRootNuclei(context, rules.nucleusRepair);
-    clearBannedSecondaryStress(context, rules.stress.nucleus);
-  });
-  const alternations = rules.unstressedRootNuclei;
-  if (alternations && word.syllables.length > 1) {
-    traceStage(t, "alternateUnstressedRootNuclei", word, () =>
-      alternateUnstressedRootNuclei(context, rules.nucleusRepair, alternations, input.affixes),
-    );
-  }
-  return word.syllables;
-}

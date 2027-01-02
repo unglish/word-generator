@@ -1,6 +1,5 @@
 import type { RNG } from "./utils/random.js";
-import type { TraceCollector, WordTrace } from "./core/trace.js";
-import type { PronunciationConfig } from "./config/language.js";
+import type { WordTrace } from "./core/trace.js";
 
 export type MorphologyTemplate = "bare" | "suffixed" | "prefixed" | "both";
 
@@ -115,14 +114,9 @@ export interface Phoneme {
   nucleusWordPosition?: NucleusWordPositionWeights;
 }
 
-/** Type-safe accessor for a phoneme's positional weight (onset / nucleus / coda). */
-export function getPhonemePositionWeight(p: Phoneme, position: "onset" | "nucleus" | "coda"): number | undefined {
-  switch (position) {
-  case "onset": return p.onset;
-  case "nucleus": return p.nucleus;
-  case "coda": return p.coda;
-  }
-}
+/** The three parts of a syllable, in the order they are said. */
+export const SEGMENTS = ["onset", "nucleus", "coda"] as const;
+export type Segment = typeof SEGMENTS[number];
 
 /**
  * Both strings are empty for a language without a written form.
@@ -130,7 +124,7 @@ export function getPhonemePositionWeight(p: Phoneme, position: "onset" | "nucleu
 export interface WrittenForm {
   /** The plain written form (e.g. `"brintle"`). */
   clean: string;
-  /** The hyphenated form showing syllable breaks (e.g. `"brin-tle"`). */
+  /** The same with a soft hyphen entity at each syllable break (`"brin&shy;tle"`). A word with affixes has none. */
   hyphenated: string;
 }
 
@@ -217,8 +211,7 @@ export interface WordGenerationOptions {
   rand?: RNG;
   /**
    * Whether to apply morphological affixation (prefixes/suffixes) to the
-   * generated root word. Requires `morphology.enabled` in the language config.
-   * Defaults to `true` when the active config enables morphology.
+   * generated root word. Defaults to `true` for a language with `morphology`.
    */
   morphology?: boolean;
   /**
@@ -226,72 +219,4 @@ export interface WordGenerationOptions {
    * Purely observational — does not affect generation behavior.
    */
   trace?: boolean;
-}
-
-/**
- * Internal context threaded through the generation pipeline.
- * @internal
- */
-export interface WordGenerationContext {
-  /**
-   * The running stage's random stream. Generation points it at each stage's
-   * own stream in turn (see `src/core/stage-streams.ts`).
-   */
-  rand: RNG;
-  /** The word being built. */
-  word: Word;
-  /** Target number of syllables. */
-  syllableCount: number;
-  /** Index of the syllable currently being generated. */
-  currSyllableIndex: number;
-  rootRepetition?: PronunciationConfig["rootRepetition"];
-  /** Target total phoneme count for top-down generation. */
-  targetPhonemeCount?: number;
-  /** Per-syllable onset/coda length targets for top-down generation. */
-  syllablePlans?: SyllableShapePlan[];
-  /** Trace collector (only present when tracing is enabled). */
-  trace?: TraceCollector;
-}
-
-/**
- * Planned shape for a generated syllable in top-down mode.
- *
- * Values represent consonant counts; each syllable always receives one nucleus
- * phoneme separately.
- */
-export interface SyllableShapePlan {
-  onsetLength: number;
-  codaLength: number;
-}
-
-/**
- * Internal context for building a consonant/vowel cluster.
- * @internal
- */
-export interface ClusterContext {
-  /** Per-cluster RNG instance (inherited from the word context). */
-  rand: RNG;
-  /** Syllable position this cluster occupies. */
-  position: "onset" | "coda" | "nucleus";
-  /** Phonemes accumulated so far in this cluster. */
-  cluster: Phoneme[];
-  /** Cached sound strings parallel to cluster[] — avoids repeated .map(ph => ph.sound). */
-  clusterSounds: string[];
-  /** Phoneme sounds to exclude from candidate selection (Set for O(1) lookup). */
-  ignoreSet: ReadonlySet<string>;
-  /** Legacy first-syllable flag, set for onsets and nuclei. */
-  isStartOfWord: boolean;
-  /** Legacy last-syllable flag, set for codas and nuclei. */
-  isEndOfWord: boolean;
-  /** Maximum phonemes allowed in this cluster. */
-  maxLength: number;
-  /** Total syllable count of the word being generated. */
-  syllableCount: number;
-  /**
-   * Nucleus phonemes of the syllable being built (for nucleus-aware coda filtering).
-   * Only populated when position === "coda".
-   */
-  nucleus?: Phoneme[];
-  /** A sound whose selection completes a root repetition pattern. */
-  repetitionPenalty?: { sound: string; multiplier: number };
 }

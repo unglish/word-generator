@@ -4,6 +4,7 @@
  *   npm run analyze:phoneme-length -- [--sample 200000] [--seed 42]
  */
 import { parseArgs } from "node:util";
+import { sumOf, toPercentMap } from "../src/core/phoneme-quality.js";
 import { createSeededRng, englishConfig, generateWord } from "../src/index.js";
 import { wholeNumber } from "./lib/cli.js";
 
@@ -16,19 +17,21 @@ const { values } = parseArgs({
 const sample = wholeNumber(values.sample, "--sample");
 const rand = createSeededRng(Number(values.seed));
 
-const counts = new Map<number, number>();
+const counts: Record<string, number> = {};
 for (let i = 0; i < sample; i++) {
   const { syllables } = generateWord({ rand, morphology: false });
   const sounds = syllables.flatMap(({ onset, nucleus, coda }) => [...onset, ...nucleus, ...coda]).length;
-  counts.set(sounds, (counts.get(sounds) ?? 0) + 1);
+  counts[sounds] = (counts[sounds] ?? 0) + 1;
 }
 
 console.log("phonemes | generated% | target%   | delta");
 console.log("---------|------------|-----------|------");
-const failed = englishConfig.targets.phonemeLengthWeights.filter(([phonemes, target]) => {
-  const generated = (counts.get(phonemes) ?? 0) / sample * 100;
+const planned = Object.entries(englishConfig.rootLengths)
+  .map(([phonemes, syllables]) => [phonemes, sumOf(Object.values(syllables))] as const);
+const failed = Object.entries(toPercentMap(Object.fromEntries(planned))).filter(([phonemes, target]) => {
+  const generated = (counts[phonemes] ?? 0) / sample * 100;
   const gap = generated - target;
-  const cells = [String(phonemes).padEnd(8), generated.toFixed(2).padEnd(10), target.toFixed(2).padEnd(9)];
+  const cells = [phonemes.padEnd(8), generated.toFixed(2).padEnd(10), target.toFixed(2).padEnd(9)];
   console.log(`${cells.join(" | ")} | ${gap >= 0 ? "+" : ""}${gap.toFixed(2)}`);
   return Math.abs(gap) > MAX_GAP;
 });

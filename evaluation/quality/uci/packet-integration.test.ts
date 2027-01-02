@@ -8,55 +8,52 @@ import type { Protocol } from "../model.js";
 import { writePacket, type DrawPair, type Packet } from "./packet.js";
 import { loadReference, ROOT } from "./reference.js";
 
-// Hand-picked draws use the default `joint-rime-onset` engine.
-// Optional `baseSetup` lets a fixture pin a compact valid config derived from `original`.
-async function captureFixture(protocol: Protocol, configOverrides: string, baseSetup = "") {
+const schedule = (id: string, wordsPerReplicate: number, development: number[], morphology: boolean): Protocol => ({
+  schemaVersion: 1, id, wordsPerReplicate, reviewDrawsPerReplicate: 1,
+  profiles: [{ id: "lexicon-default", options: { morphology }, seeds: { development, validation: [44, 45] } }],
+});
+
+/** Compares two generators whose configs are the values of these expressions. Both can use `english`. */
+async function comparePackets(protocol: Protocol, configs: { before: string; after: string }) {
   const directory = await mkdtemp(join(tmpdir(), "unglish-uci-packet-"));
-  const baseline = join(directory, "baseline"), generator = join(directory, "generator");
-  const before = join(directory, "before"), after = join(directory, "after"), out = join(directory, "packet");
   // One file over this tree's own source, so that no test has to load a second copy of the generator.
   const source = (path: string) => JSON.stringify(join(ROOT, "src", path));
-  async function writeGenerator(checkout: string, overrides: string): Promise<void> {
-    await mkdir(join(checkout, "src"), { recursive: true });
-    await writeFile(join(checkout, "package.json"), JSON.stringify({ type: "module" }));
-    await writeFile(join(checkout, "src/index.ts"), `
-import { englishConfig as original } from ${source("config/english.ts")};
+  async function capture(arm: keyof typeof configs): Promise<string> {
+    const generatorRoot = join(directory, `${arm}-generator`), out = join(directory, arm);
+    await mkdir(join(generatorRoot, "src"), { recursive: true });
+    await writeFile(join(generatorRoot, "package.json"), JSON.stringify({ type: "module" }));
+    await writeFile(join(generatorRoot, "src/index.ts"), `
+import { englishConfig as english } from ${source("config/english.ts")};
 import { createGenerator } from ${source("core/generate.ts")};
-export { createGenerator };
 export { createSeededRng } from ${source("utils/random.ts")};
-const settings = ${baseSetup || "original"};
-const baseConfig = { ...settings, root: { ...settings.root, engine: "joint-rime-onset" } };
-export const englishConfig = { ...baseConfig, ${overrides} };
+export const englishConfig = ${configs[arm]};
 export const { generateWord } = createGenerator(englishConfig);
 `);
-    git(checkout, "init", "-q");
-    git(checkout, "add", "src", "package.json");
-    git(checkout, "-c", "user.name=Quality Test", "-c", "user.email=quality@example.invalid", "-c", "commit.gpgsign=false",
+    git(generatorRoot, "init", "-q");
+    git(generatorRoot, "add", "src", "package.json");
+    git(generatorRoot, "-c", "user.name=Quality Test", "-c", "user.email=quality@example.invalid", "-c", "commit.gpgsign=false",
       "commit", "--no-verify", "-qm", protocol.id);
+    await captureRun({ root: ROOT, protocol, cohort: "development", generatorRoot, out, id: `fixture-${arm}` });
+    return out;
   }
   try {
-    await writeGenerator(baseline, "");
-    await writeGenerator(generator, configOverrides);
-    await captureRun({ root: ROOT, protocol, cohort: "development", generatorRoot: baseline, out: before, id: "fixture-before", rootEngine: "joint-rime-onset" });
-    await captureRun({ root: ROOT, protocol, cohort: "development", generatorRoot: generator, out: after, id: "fixture-after" });
-    await writePacket({ before, after, cohort: "development" }, out);
+    const out = join(directory, "packet");
+    await writePacket({ before: await capture("before"), after: await capture("after"), cohort: "development" }, out);
     const packet: Packet = JSON.parse(await readFile(join(out, "packet.json"), "utf8"));
-    const markdown = await readFile(join(out, "packet.md"), "utf8");
-    return { packet, markdown };
+    return { packet, markdown: await readFile(join(out, "packet.md"), "utf8") };
   } finally {
     await rm(directory, { recursive: true, force: true });
   }
 }
 
+const pairKey = ({ profile, seed, drawIndex, random }: Pick<DrawPair, "profile" | "seed" | "drawIndex" | "random">) =>
+  ({ profile, seed, drawIndex, random });
+
 it("carries an aspiration-only change from public generator captures through both packet formats", async () => {
-  const protocol: Protocol = {
-    schemaVersion: 1, id: "aspiration-fixture", wordsPerReplicate: 12, reviewDrawsPerReplicate: 1,
-    profiles: [{ id: "lexicon-default", options: { morphology: true },
-      seeds: { development: [69212153, 43], validation: [44, 45] } }],
-  };
-  const { packet, markdown } = await captureFixture(protocol, `
-    pronunciation: { ...original.pronunciation, aspiration: { ...original.pronunciation.aspiration, fallbackProbability: 0,
-      rules: original.pronunciation.aspiration.rules.map(rule => ({ ...rule, probability: 0 })) } }`);
+  const silent = "{ afterS: 0, wordInitial: 0, stressed: 0, postStressed: 0, otherwise: 0 }";
+  const { packet, markdown } = await comparePackets(schedule("aspiration-fixture", 12, [69212153, 43], true), {
+    before: "english", after: `{ ...english, pronunciation: { ...english.pronunciation, aspiration: ${silent} } }`,
+  });
   const ipaChanges = packet.draws.filter(draw => draw.before.ipa !== draw.after.ipa);
   expect(pairKey(packet.draws[1])).toEqual({
     profile: "lexicon-default", seed: 69212153, drawIndex: 1, random: { scheme: "stage-streams/1", key: "3af246b906060881" },
@@ -81,118 +78,66 @@ it("carries an aspiration-only change from public generator captures through bot
   expect([packet.captures.before.rootEngine, packet.captures.after.rootEngine]).toEqual(["joint-rime-onset", "joint-rime-onset"]);
 });
 
-type PairKey = Pick<DrawPair, "profile" | "seed" | "drawIndex" | "random">;
-function pairKey({ profile, seed, drawIndex, random }: PairKey): PairKey {
-  return { profile, seed, drawIndex, random };
-}
+/**
+ * Roots of two syllables and five sounds. Where two stops of one level meet, the first drops out with this chance, which
+ * leaves the root a sound short, so the search goes on to another root.
+ */
+const stopLanguage = (equalSonorityDrop: number) => `{
+  id: "stops", name: "Stops",
+  phonology: {
+    phonemes: english.phonology.phonemes.filter(({ sound }) => ["t", "k", "æ"].includes(sound)),
+    clusterLimits: { maxOnset: 1, maxCoda: 1 },
+    sonority: {
+      mannerOfArticulation: { stop: 1, highVowel: 9, lowVowel: 8, midVowel: 8 }, placeOfArticulation: {}, voicedBonus: 0, tenseBonus: 0,
+      exempt: [], equalSonorityDrop: ${equalSonorityDrop}, risingCodaDrop: 0,
+    },
+  },
+  root: {
+    engine: "phonotactics", stress: "first",
+    generationWeights: {
+      onsetLength: { monosyllabic: [[1, 1]], followingNucleus: [[1, 1]], default: [[1, 1]] },
+      codaLength: {
+        monosyllabic: {}, monosyllabicDefault: [[0, 1]], polysyllabicNonzero: [[1, 1]], zeroWeightEndOfWord: 1, zeroWeightMidWord: 1,
+      },
+    },
+  },
+  rootLengths: { 5: { 2: 1 } },
+  spelling: { writer: "direct", mapping: { t: "t", k: "k", æ: "a" } },
+}`;
 
-it("distinguishes different winning attempts and explains scored movers through both packet formats", async () => {
-  // Removing root repairs alters winning attempts while stream keys stay fixed.
-  const seeds = [80, 152, 19];
-  const protocol: Protocol = {
-    schemaVersion: 1, id: "acceptance-fixture", wordsPerReplicate: 1, reviewDrawsPerReplicate: 1,
-    profiles: [{ id: "lexicon-default", options: { morphology: false, syllableCount: 2 },
-      seeds: { development: seeds, validation: [44, 45] } }],
-  };
-  const compactBase = `(() => {
-    const keep = new Set(["b", "t", "s", "k", "n", "æ", "ɪ", "ə", "ɑ", "u"]);
-    const consonants = ["b", "t", "s", "k", "n"];
-    const filterMap = (map: Map<string, any[]>) => new Map([...map].filter(([k]) => keep.has(k)).map(([k, v]) => [k, v.filter(p => keep.has(p.sound))]));
-    const { rootInitial: _ri, ...onsetLength } = original.root.generationWeights.onsetLength;
-    const { rootFinal: _rf, ...codaLength } = original.root.generationWeights.codaLength;
-    const banned = consonants.flatMap(a => consonants.filter(b => b !== a).map(b => [a, b] as [string, string]));
-    return {
-      ...original,
-      morphology: undefined,
-      phonology: {
-        ...original.phonology,
-        phonemes: original.phonology.phonemes.filter(p => keep.has(p.sound)),
-        phonemeMaps: {
-          onset: filterMap(original.phonology.phonemeMaps.onset),
-          nucleus: filterMap(original.phonology.phonemeMaps.nucleus),
-          coda: filterMap(original.phonology.phonemeMaps.coda),
-        },
-        clusterConstraint: { banned, repair: "drop-coda" as const },
-        medialOnsetDrops: undefined,
-        bannedWordFinalCodas: undefined,
-        codaConstraints: { allowedFinal: ["t", "s", "k", "n"] },
-        checkedVowels: ["ɪ", "æ"],
-      },
-      root: {
-        ...original.root,
-        generationWeights: { ...original.root.generationWeights, onsetLength, codaLength },
-        // Keep the English planning probability for these draws. The reduced inventory has no /h/ bridge.
-        hiatusPolicy: { planGuardProbability: 98, postVowelGlideMultiplier: 1, fallbackBridgeOnsets: [] },
-        rootRepetition: undefined,
-        unstressedRootNuclei: undefined,
-        medialCodaDrops: undefined,
-        medialOnsetAlternations: undefined,
-      },
-      targets: {
-        ...original.targets,
-        phonemeLengthWeights: [[3, 1]] as [number, number][],
-        phonemeToSyllableWeights: { 3: [[2, 1]] as [number, number][] },
-      },
-      spelling: {
-        ...original.spelling,
-        writtenFormConstraints: { ...original.spelling.writtenFormConstraints, hardLetters: undefined, letterContexts: undefined, oneLetterWords: undefined, wordStartOnly: undefined, initialSpellings: undefined },
-      },
-      pronunciation: { ...original.pronunciation, rootRepetition: undefined, stressedRootOpening: undefined, aspiration: { enabled: false, targets: [{ segment: "onset" as const }], rules: [{ id: "off", when: {}, probability: 0 }], fallbackProbability: 0 } },
-    };
-  })()`;
-  const { packet, markdown } = await captureFixture(protocol, "root: { ...baseConfig.root, rootRepairs: [] }", compactBase);
-  const keys = ["c8eaf05eb61d786e", "7c091611249d6704", "0efcc10353aef26a"].map((key, i) => ({
-    profile: "lexicon-default", seed: seeds[i], drawIndex: 0, random: { scheme: "stage-streams/1", key },
-  }));
-  expect(packet.summaries.bySeed.map(({ seed }) => seed)).toEqual(seeds);
+it("tells another winning attempt from another word, and explains what moved a word, in both packet formats", async () => {
+  const { packet, markdown } = await comparePackets(schedule("attempt-fixture", 60, [80, 82], false), { before: stopLanguage(0), after: stopLanguage(50) });
   expect(packet.metric.rarePair.reference).toEqual({ numerator: 488, denominator: 45904, rate: 488 / 45904 });
   expect(markdown).toContain("## Guide metrics");
-  for (const draw of packet.draws) {
-    for (const side of [draw.before, draw.after]) {
-      if (side.surface.kind !== "scored") throw new Error("Fixture draws should project.");
-      expect(markdown).toContain(`T ${side.surface.score.trigram.raw.toFixed(3)} / `);
-    }
-  }
-  expect(packet.draws.map(pairKey)).toEqual(keys);
-  expect(packet.examples.map(pairKey)).toEqual(keys);
-  expect(packet.changedDraws.map(pairKey)).toEqual(keys);
+  expect(packet.examples).toHaveLength(8);
   for (const change of packet.changedDraws) expect(pairKey(packet.draws[change.rowIndex])).toEqual(pairKey(change));
 
-  const winnerOnly = packet.changedDraws.find(change => change.fields.join() === "selectedAttempt");
-  if (!winnerOnly) throw new Error("Fixture needs a changed winner with identical output.");
-  const draw = packet.draws[winnerOnly.rowIndex];
-  expect(draw.before.selectedAttempt).not.toBe(draw.after.selectedAttempt);
-  expect(draw.before).toEqual({ ...draw.after, selectedAttempt: draw.before.selectedAttempt });
-  expect(winnerOnly.trace.firstStageDifference?.kind).toBe("syllable");
-  const label = `Different winning attempts (before ${draw.before.selectedAttempt}, after ${draw.after.selectedAttempt})`;
-  expect(markdown).toContain(`| winning attempt | ${label} ·`);
+  const winnerOnly = packet.changedDraws.find(({ fields }) => fields.join() === "selectedAttempt");
+  if (!winnerOnly) throw new Error("The fixture needs a changed winner with identical output.");
+  const { before, after } = packet.draws[winnerOnly.rowIndex];
+  expect(before).toEqual({ ...after, selectedAttempt: before.selectedAttempt });
+  expect(before.selectedAttempt).not.toBe(after.selectedAttempt);
 
   const { rows } = await loadReference();
-  const reaching = rows.filter(row => row.length >= 2);
   const movers = packet.movers.flatMap(({ higher, lower }) => [...higher, ...lower]);
-  expect(movers.map(pairKey)).toEqual(expect.arrayContaining(keys.filter(key => key.seed !== winnerOnly.seed)));
-  expect(movers).toHaveLength(2);
-  const modelComparisons = new Set<boolean>();
-  const positionalCount = (phones: string[]) => reaching.filter(row => row[0] === phones[0] && row[1] === phones[1]).length;
-  const pair = (phones: string[], count: number) => `\`${phones.slice(0, 2).join(" ")}\` ${count}/${reaching.length}`;
-  for (const mover of movers) {
+  const folds = new Set<string>();
+  for (const { traces, changedReferencePairs: [moved], contributions, ...mover } of movers) {
     const left = mover.before.surface, right = mover.after.surface;
-    if (left.kind !== "scored" || right.kind !== "scored") throw new Error("Expected a scored mover.");
-    expect(mover.traces.before.selection?.selectedAttempt).toBe(mover.before.selectedAttempt);
-    expect(mover.traces.after.selection?.selectedAttempt).toBe(mover.after.selectedAttempt);
-    expect(mover.traces.before.random).toEqual(mover.random);
-    expect(mover.traces.after.random).toEqual(mover.random);
-    const before = positionalCount(left.phones), after = positionalCount(right.phones);
-    expect(mover.changedReferencePairs[0]).toMatchObject({ position: 0,
-      before: { symbols: left.phones.slice(0, 2), count: before, reaching: reaching.length },
-      after: { symbols: right.phones.slice(0, 2), count: after, reaching: reaching.length } });
-    expect(mover.contributions.before.bigram[0].symbols).toEqual(left.phones.slice(0, 2));
-    expect(mover.contributions.after.bigram[0].symbols).toEqual(right.phones.slice(0, 2));
+    if (left.kind !== "scored" || right.kind !== "scored" || !moved.before || !moved.after) throw new Error("Expected scored words of one length.");
+    expect([traces.before, traces.after].map(({ random, selection }) => [random, selection?.selectedAttempt]))
+      .toEqual([mover.before, mover.after].map(({ selectedAttempt }) => [mover.random, selectedAttempt]));
+    // The first two neighbours that differ, and how many reference words have them in the same place.
+    const at = moved.position;
+    const reaching = rows.filter(({ length }) => length >= at + 2);
+    const count = (phones: string[]) => reaching.filter(row => row[at] === phones[at] && row[at + 1] === phones[at + 1]).length;
+    const cells = [left, right].map(({ phones }) => ({ symbols: phones.slice(at, at + 2), count: count(phones), reaching: reaching.length }));
+    expect([moved.before, moved.after]).toMatchObject(cells);
+    expect([contributions.before, contributions.after].map(({ bigram }) => bigram[at].symbols)).toEqual(cells.map(({ symbols }) => symbols));
     const raw = (right.score.bigram.raw - left.score.bigram.raw).toFixed(6);
-    const crossFold = left.score.fold !== right.score.fold;
-    const rawCell = crossFold ? `${raw} (different held-out models, folds ${left.score.fold} → ${right.score.fold})` : raw;
-    modelComparisons.add(crossFold);
-    expect(markdown).toContain(`| ${rawCell} | Position 1 · ${pair(left.phones, before)} → ${pair(right.phones, after)} | Different winning attempts`);
+    const models = left.score.fold === right.score.fold ? "" : ` (different held-out models, folds ${left.score.fold} → ${right.score.fold})`;
+    folds.add(models && "different");
+    const [was, is] = cells.map(({ symbols, count: words }) => `\`${symbols.join(" ")}\` ${words}/${reaching.length}`);
+    expect(markdown).toContain(`| ${raw}${models} | Position ${at + 1} · ${was} → ${is} | Different winning attempts`);
   }
-  expect(modelComparisons).toEqual(new Set([false, true]));
+  expect(folds).toEqual(new Set(["", "different"]));
 });

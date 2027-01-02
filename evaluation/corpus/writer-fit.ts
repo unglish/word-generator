@@ -9,8 +9,7 @@
 import {
   FITTED_PAIR_BIGRAM_TABLE_VERSION, ROOT_EDGE, rootEndSound, type FittedPairBigramTable, type FittedTableSource,
 } from "../../src/core/writers/fitted-pair-bigram-data.js";
-import { FITTED_PAIR_JOIN_TABLE_VERSION, joinContext, type FittedPairJoinTable } from "../../src/core/writers/fitted-pair-join-data.js";
-import { ROOT_START } from "../../src/core/writers/fitted-pair-letter-levels.js";
+import { FITTED_PAIR_JOIN_TABLE_VERSION, joinContext, ROOT_START, type FittedPairJoinTable } from "../../src/core/writers/fitted-pair-join-data.js";
 import { FITTED_PAIR_TRIGRAM_TABLE_VERSION, type FittedPairTrigramTable } from "../../src/core/writers/fitted-pair-trigram-data.js";
 import type { FittedSpellings } from "../../src/core/writers/fitted-tables.js";
 import { alignedDigest, type AlignedPair, type AlignedRoot, type AlignedSound } from "./aligned-corpus.js";

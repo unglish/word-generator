@@ -1,4 +1,6 @@
 import { expect, it } from "vitest";
+import { englishConfig } from "../../../src/index.js";
+import { readSounds } from "../../../src/test-support/sounds.js";
 import { loadReference, projectSurface } from "./reference.js";
 import { fitScorer, foldFor, matchedPercentile, RARE_PAIR_MAX_ROWS, TRIGRAM_SMOOTHING } from "./scorer.js";
 
@@ -52,11 +54,10 @@ it("counts each reference word once per pair and treats the rare-pair threshold 
 });
 
 it("marks a mixed mapped and unmapped word entirely ineligible", () => {
-  const syllables = [
-    { onset: [{ sound: "pʰ" }], nucleus: [{ sound: "ə" }], coda: [{ sound: "t" }] },
-    { onset: [{ sound: "r" }], nucleus: [{ sound: "ʌ" }], coda: [{ sound: "ʔ" }] },
-  ];
-  expect(projectSurface({ syllables: syllables.slice(0, 1) })).toEqual({ kind: "projected", phones: ["P", "AH", "T"] });
+  const [spot, rut] = readSounds(englishConfig, "pət.rʌt");
+  const puffed = { ...spot, onset: spot.onset.map(phoneme => ({ ...phoneme, sound: "pʰ" })) };
+  const syllables = [puffed, { ...rut, coda: rut.coda.map(phoneme => ({ ...phoneme, sound: "ʔ" })) }];
+  expect(projectSurface({ syllables: [puffed] })).toEqual({ kind: "projected", phones: ["P", "AH", "T"] });
   expect(projectSurface({ syllables })).toEqual({ kind: "ineligible", unmapped: ["ʔ"] });
   expect(projectSurface({ syllables: [] })).toEqual({ kind: "ineligible", unmapped: [] });
 });

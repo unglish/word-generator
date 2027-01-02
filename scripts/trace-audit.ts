@@ -1,5 +1,5 @@
 /**
- * Counts what the traces of many words report: vowels in hiatus, glides after vowels, affixes and dropped codas.
+ * Counts what the traces of many words report: root searches, vowels in hiatus, glides after vowels, affixes and dropped codas.
  *
  *   npm run audit:trace -- [--count 50000] [--seed 42] [--morphology true]
  *
@@ -33,7 +33,7 @@ function countBoundaries(total: Boundaries, syllables: readonly Shape[]): void {
 const withRate = (total: Boundaries) => ({ ...total, hiatusRate: perUnit(total.hiatus, total.boundaries) });
 
 export function auditTraces(count: number, seed: number, morphology: boolean) {
-  const vowels = englishConfig.phonology.phonemeMaps.nucleus;
+  const vowels = new Set(englishConfig.phonology.phonemes.flatMap(({ sound, nucleus }) => nucleus === undefined ? [] : [sound]));
   const trigrams: Counts = {};
   let totalTrigrams = 0;
   const root: Boundaries = { hiatus: 0, boundaries: 0 };
@@ -44,7 +44,10 @@ export function auditTraces(count: number, seed: number, morphology: boolean) {
   const prefixes: Counts = {};
   const suffixes: Counts = {};
   const structural: Counts = {};
-  const byViolation = { rule1: 0, rule2: 0, rule3: 0, multi: 0 };
+  const drops: Counts = {};
+  /** A root search draws roots until one has the planned number of sounds. */
+  const search = { accepted: 0, attempts: 0 };
+  const sizes: Counts = {};
 
   const countRoot = (syllables: readonly SyllableSnapshot[]) => {
     countBoundaries(root, syllables);
@@ -69,15 +72,17 @@ export function auditTraces(count: number, seed: number, morphology: boolean) {
     add(suffixes, trace.morphology?.suffix);
     for (const event of trace.structural) {
       add(structural, event.event);
-      if (event.event === "sspBoundaryDrop") byViolation[event.violation]++;
+      if (event.event === "boundaryDrop") add(drops, event.reason);
     }
+    if (trace.selection?.accepted) search.accepted++;
+    search.attempts += trace.selection?.sizes.length ?? 0;
+    for (const size of trace.selection?.sizes ?? []) add(sizes, `${size.syllables}/${size.phonemes}`);
   }
 
   const { boundaries } = final;
   const targets = Object.fromEntries(TARGET_TRIGRAMS.map(trigram => [trigram, trigrams[trigram] ?? 0]));
   const extraHiatus = final.hiatus - root.hiatus;
   const extraBoundaries = boundaries - root.boundaries;
-  const drops = structural.sspBoundaryDrop ?? 0;
   return {
     config: { count, seed, morphology },
     totalTrigrams,
@@ -93,14 +98,16 @@ export function auditTraces(count: number, seed: number, morphology: boolean) {
     },
     morphology: { templates, prefixes, suffixes },
     structural,
-    ssp: {
+    codaDrops: {
       boundaries,
-      drops,
-      byViolation,
-      totalDropRatePerBoundary: perUnit(drops, boundaries),
-      dropRatePerBoundaryByViolation: Object.fromEntries(
-        Object.entries(byViolation).map(([violation, dropped]) => [violation, perUnit(dropped, boundaries)]),
-      ),
+      byReason: drops,
+      ratePerBoundary: Object.fromEntries(Object.entries(drops).map(([reason, dropped]) => [reason, perUnit(dropped, boundaries)])),
+    },
+    rootSearch: {
+      attemptsPerWord: perUnit(search.attempts, count),
+      acceptedShare: perUnit(search.accepted, count),
+      /** Every root drawn, by its syllables and sounds. */
+      sizes,
     },
   };
 }

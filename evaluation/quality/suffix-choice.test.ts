@@ -1,75 +1,69 @@
 import { describe, expect, it } from "vitest";
-import { createGenerator, englishConfig } from "../../src/index.js";
-import type { Affix } from "../../src/config/language.js";
-import type { Syllable } from "../../src/types.js";
-import { rootInflectionContexts } from "../../src/core/morphology/inflections.js";
-import { resolvePlanForRoot } from "../../src/core/morphology/plan.js";
-import { suffixLift, type FittedSuffixes } from "../../src/core/morphology/suffix-choice.js";
-import { findExample } from "../../src/test-support/find-example.js";
-import { expectSameWordsAndDraws } from "../../src/test-support/expect-same-draws.js";
 import table from "../../src/config/data/american/fitted-suffixes-v1.json" with { type: "json" };
-import stacked from "../../src/config/data/american/stacked-suffixes-v1.json" with { type: "json" };
+import type { Affix } from "../../src/config/language.js";
+import { createAffixFitter } from "../../src/core/morphology/plan.js";
+import { suffixContexts, suffixLift, type FittedSuffixes } from "../../src/core/morphology/suffix-choice.js";
+import { createGenerator, englishConfig, generateWord } from "../../src/index.js";
+import { readSounds } from "../../src/test-support/sounds.js";
+import type { Phoneme, Syllable } from "../../src/types.js";
 
-const model: FittedSuffixes = { ...table, balance: stacked.balance };
-const morphology = englishConfig.morphology!;
-const fitted = createGenerator(englishConfig);
-const plain = createGenerator({ ...englishConfig, morphology: { ...morphology, fittedSuffixes: undefined } });
+const { morphology } = englishConfig;
+const model = morphology?.fittedSuffixes;
+if (!morphology || !model) throw new Error("English chooses its suffixes from a dictionary's counts.");
+const { suffixes } = morphology;
+const withMorphology = (change: Partial<typeof morphology>) => createGenerator({ ...englishConfig, morphology: { ...morphology, ...change } });
+const fitter = createAffixFitter(morphology);
 
 /** The exact share of each finished suffix, over every planned suffix, redraw and roll. */
-function resolvedShares(root: readonly Syllable[], steps = 400): Map<string, number> {
+function finishedShares(root: readonly Syllable[], steps = 400): Map<string, number> {
   const shares = new Map<string, number>();
-  const add = (suffix: Affix, weight: number) => {
+  const total = suffixes.reduce((sum, { frequency }) => sum + frequency, 0);
+  for (const suffix of suffixes) {
     for (let i = 0; i < steps; i++) {
       // A redraw and the roll are independent. Stride through the redraws so each roll meets many.
       const redraw = ((i * 149) % steps + 0.5) / steps;
-      const { plan } = resolvePlanForRoot(morphology, { template: "suffixed", suffix, suffixRoll: (i + 0.5) / steps }, root, () => redraw);
-      shares.set(plan.suffix!.written, (shares.get(plan.suffix!.written) ?? 0) + weight / steps);
+      const plan = { template: "suffixed", suffix, suffixRoll: (i + 0.5) / steps, secondRoll: 1 } as const;
+      const written = fitter.fit(plan, root, () => redraw, undefined).suffix?.written ?? "none";
+      shares.set(written, (shares.get(written) ?? 0) + suffix.frequency / total / steps);
     }
-  };
-  const total = morphology.suffixes.reduce((sum, suffix) => sum + suffix.frequency, 0);
-  for (const suffix of morphology.suffixes) add(suffix, suffix.frequency / total);
+  }
   return shares;
 }
 
+function contextsOf(root: readonly Syllable[]): string[] {
+  const { onset, nucleus, coda, stress } = root[root.length - 1];
+  const [first, vowel, last] = [onset, nucleus, coda].map((sounds: readonly Phoneme[]) => sounds.map(({ sound }) => sound));
+  return suffixContexts(root.length, { onset: first, nucleus: vowel, coda: last, stress });
+}
+
 describe("fitted suffixes (#658)", () => {
-  it("is default English's suffix choice", () => {
-    expect(morphology.fittedSuffixes).toEqual(model);
-  });
-
   it.each([
-    ["an open final vowel, where many suffixes are redrawn", (root: Syllable[]) => root.length > 1 && !root.at(-1)!.coda.length],
-    ["a final consonant", (root: Syllable[]) => root.length > 1 && root.at(-1)!.coda.length === 1],
-    ["one syllable", (root: Syllable[]) => root.length === 1 && root[0].coda.length === 1],
-  ] as const)("gives a root with %s the fitted share of each suffix", (_, matches) => {
-    const { word } = findExample(candidate => matches(candidate.lexical!.root),
-      { property: "a bare root of this shape", limit: 200, generator: createGenerator({ ...englishConfig, morphology: { ...morphology, enabled: false } }) });
-    const root = word.lexical!.root;
-    const lift = suffixLift(model, rootInflectionContexts(root, true));
-    const weight = ({ written, frequency }: Affix) => frequency * lift(written) * (model.balance![written] ?? 1);
-    const shares = resolvedShares(root);
-    const hosted = morphology.suffixes.filter(suffix => shares.has(suffix.written));
+    ["an open final vowel, where many suffixes are redrawn", "ˈkæ.ti:"],
+    ["a final consonant", "ˈsɛ.kənd"],
+    ["one syllable", "ˈbʊk"],
+  ])("gives a root with %s the fitted share of each suffix", (_, sounds) => {
+    const root = readSounds(englishConfig, sounds);
+    const lift = suffixLift(model, contextsOf(root));
+    const weight = ({ written, frequency }: Affix) => frequency * lift(written) * (model.balance?.[written] ?? 1);
+    const shares = finishedShares(root);
+    const hosted = suffixes.filter(({ written }) => shares.has(written));
+    expect(hosted.length).toBeGreaterThan(10);
     const total = hosted.reduce((sum, suffix) => sum + weight(suffix), 0);
-    for (const suffix of hosted) {
-      expect(shares.get(suffix.written), suffix.written).toBeCloseTo(weight(suffix) / total, 2);
-    }
+    for (const suffix of hosted) expect(shares.get(suffix.written), suffix.written).toBeCloseTo(weight(suffix) / total, 2);
   });
 
-  it("changes only the suffix, and leaves the root and the random draws alone", () => {
-    let changed = 0;
-    for (let seed = 0; seed < 400; seed++) {
-      const [word] = expectSameWordsAndDraws(() => fitted.generateWord({ seed, trace: true }), () => fitted.generateWord({ seed }), String(seed));
-      const before = plain.generateWord({ seed, trace: true });
-      const choice = word.trace!.morphology?.suffixChoice;
-      expect(word.trace!.morphology?.template).toBe(before.trace!.morphology?.template);
-      expect(word.trace!.morphology?.prefix).toBe(before.trace!.morphology?.prefix);
-      expect(choice?.planned).toBe(before.trace!.morphology?.suffix);
-      if (!choice || choice.selected === choice.planned) expect(word.written.clean).toBe(before.written.clean);
-      else {
-        changed++;
-        expect(choice.roll).toBeGreaterThanOrEqual(choice.keep);
-      }
+  it("changes only the suffix of a word, and only where the root calls for it", () => {
+    const plain = withMorphology({ fittedSuffixes: undefined });
+    const pairs = Array.from({ length: 400 }, (_, seed) => [generateWord, plain.generateWord].map(make => make({ seed, trace: true })));
+    for (const [word, before] of pairs) {
+      const [after, planned] = [word, before].map(({ trace }) => trace?.morphology);
+      expect([after?.template, after?.prefix, after?.suffixChoice?.planned]).toEqual([planned?.template, planned?.prefix, planned?.suffix]);
+      expect(word.lexical?.root.length).toBe(before.lexical?.root.length);
     }
-    expect(changed).toBeGreaterThan(10);
+    const isChanged = ([{ trace }]: typeof pairs[number]) => trace?.morphology?.suffix !== trace?.morphology?.suffixChoice?.planned;
+    expect(pairs.filter(isChanged).length).toBeGreaterThan(10);
+    const same = pairs.filter(pair => !isChanged(pair));
+    expect(same.map(([word]) => word.written.clean)).toEqual(same.map(([, before]) => before.written.clean));
   });
 
   it("smooths each row toward the broader one before it", () => {
@@ -83,30 +77,14 @@ describe("fitted suffixes (#658)", () => {
 
   it("never puts -ed or -ing on an ending that rules them out", () => {
     expect(Object.keys(table.never)).toEqual(expect.arrayContaining(["rime U ɪ ŋ", "rime U ɪ v", "rime U ɪ s t", "rime U ɪ d", "rime U ə d"]));
-    const { word } = findExample(candidate => {
-      const contexts = rootInflectionContexts(candidate.lexical!.root, true);
-      return ["ed", "ing"].includes(candidate.trace!.morphology?.suffixChoice?.planned ?? "") && contexts.includes("rime U ɪ v");
-    }, { property: "a planned -ed or -ing after a root like native", limit: 5_000, generator: fitted });
-    const shares = resolvedShares(word.lexical!.root);
-    expect([shares.get("ed") ?? 0, shares.get("ing") ?? 0]).toEqual([0, 0]);
+    const shares = finishedShares(readSounds(englishConfig, "ˈneɪ.tɪv"));
+    expect(shares.get("ly")).toBeGreaterThan(0);
+    expect([shares.get("ed"), shares.get("ing")]).toEqual([undefined, undefined]);
   });
 
   it("never brings back a suffix the config turned off", () => {
-    const onlyNess = createGenerator({ ...englishConfig, morphology: { ...morphology,
-      suffixes: morphology.suffixes.map(suffix => ({ ...suffix, frequency: suffix.written === "ness" ? 1 : 0 })) } });
-    const seen = new Set<string | undefined>();
-    for (let seed = 0; seed < 200; seed++) seen.add(onlyNess.generateWord({ seed, trace: true }).trace!.morphology?.suffix);
-    expect([...seen].filter(Boolean)).toEqual(["ness"]);
-  });
-
-  it.each([
-    [{ ...model, priorPerSuffix: 0 }, "model"],
-    [{ ...model, never: { "rime U i:": ["s"] } }, "never"],
-    [{ ...model, totals: {} }, "totals"],
-    [{ ...model, balance: { s: 0 } }, "balance"],
-    [{ ...model, contexts: { "length 2": { s: -1 } } }, "length 2"],
-    [{ ...model, contexts: { "length 2": { zzz: 1 } } }, "no total"],
-  ])("rejects an invalid table (%#)", (fittedSuffixes, message) => {
-    expect(() => createGenerator({ ...englishConfig, morphology: { ...morphology, fittedSuffixes } })).toThrow(message);
+    const onlyNess = withMorphology({ suffixes: suffixes.map(suffix => ({ ...suffix, frequency: suffix.written === "ness" ? 1 : 0 })) });
+    const seen = Array.from({ length: 200 }, (_, seed) => onlyNess.generateWord({ seed, trace: true }).trace?.morphology?.suffix);
+    expect([...new Set(seen.filter(Boolean))]).toEqual(["ness"]);
   });
 });

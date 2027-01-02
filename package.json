@@ -37,17 +37,12 @@
     "data/**/*-LICENSE.txt"
   ],
   "sideEffects": [
-    "./dist/core/engines/builtin.js",
-    "./dist/core/writers/builtin.js",
-    "./dist/parallel-worker.js",
-    "./src/core/engines/builtin.ts",
-    "./src/core/writers/builtin.ts"
+    "./dist/parallel-worker.js"
   ],
   "scripts": {
-    "check": "npm run lint && npm run typecheck && npm run test:root-attempts:model && npm run test:review:model && npm test && npm run test:review",
+    "check": "npm run lint && npm run typecheck && npm run test:review:model && npm test && npm run test:review",
     "typecheck": "concurrently --group \"tsc --noEmit\" \"tsc -p tsconfig.test.json\" \"npm:review:typecheck\" \"npm:quality:typecheck\" \"npm:corpus:typecheck\"",
     "test": "vitest run",
-    "test:root-attempts:model": "node --import tsx evaluation/quality/verification/check-root-attempts.ts",
     "test:perf": "vitest run --config vitest.perf.config.ts --reporter=verbose",
     "test:watch": "vitest",
     "golden:update": "node --import tsx scripts/update-golden-output.ts",
@@ -58,7 +53,6 @@
     "calibrate:phonemes": "node --import tsx scripts/calibrate-phoneme-thresholds.ts",
     "test:diagnostics": "vitest run scripts",
     "audit:trace": "node --import tsx scripts/trace-audit.ts",
-    "audit:rejections": "node --import tsx scripts/audit-rejection-trace.ts",
     "build:cmu-phonemes": "node --import tsx evaluation/corpus/cmu-references.ts phoneme",
     "demo:sync-cmu-baselines": "node --import tsx scripts/sync-demo-cmu-baselines.ts",
     "demo:check-cmu-baselines": "node --import tsx scripts/sync-demo-cmu-baselines.ts --check",

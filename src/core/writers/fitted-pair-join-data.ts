@@ -1,6 +1,6 @@
 /**
  * The pair join table (#604 W5), built from the aligned audited roots by
- * `npm run fit:writer-tables` (`evaluation/corpus/build-fitted-writer-data.ts`)
+ * `npm run fit:writer-tables` (`evaluation/corpus/writer-fit.ts`)
  * in the same run as the pair tables. For each two sounds that some pair
  * spells as one, as `x` spells /k s/ and `le` spells /ə l/, it counts how
  * often a root spelled them with one pair (joined) and how often with a
@@ -8,7 +8,9 @@
  * written before them and the sound after.
  */
 import type { FittedTableSource } from "./fitted-pair-bigram-data.js";
-import { ROOT_START } from "./fitted-pair-letter-levels.js";
+
+/** The start of a root, where the last letter written would be. */
+export const ROOT_START = "^";
 
 export const FITTED_PAIR_JOIN_TABLE_VERSION = "fitted-pair-join-v1" as const;
 

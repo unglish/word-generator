@@ -28,8 +28,7 @@ for (const [{ generateWord }, golden] of [
 
 const fromSounds = {
   ...englishConfig,
-  phonology: { ...englishConfig.phonology, stress: { rule: "penultimate" } },
-  root: { engine: "phonotactics", generationWeights: englishConfig.root.generationWeights },
+  root: { engine: "phonotactics", stress: "penultimate", generationWeights: englishConfig.root.generationWeights },
 };
 for (const [config, { generateWords }, options] of [
   [undefined, american, { seed: 42 }],

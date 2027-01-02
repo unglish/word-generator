@@ -51,9 +51,10 @@ it("pairs draws by their trace's stream key", () => {
 });
 
 const stage = (...after: SyllableSnapshot[]): StageSnapshot => ({ name: "generateSyllables", before: [], after });
+const syllable = (sounds: Omit<SyllableSnapshot, "stress">, stress?: "ˈ"): SyllableSnapshot => ({ ...sounds, stress });
 
 it("locates the first syllable that differs, and detects added stages", () => {
-  const mud = { onset: ["m"], nucleus: ["ʌ"], coda: ["d"] }, tip = { onset: ["t"], nucleus: ["ɪ"], coda: ["p"] };
+  const mud = syllable({ onset: ["m"], nucleus: ["ʌ"], coda: ["d"] }), tip = syllable({ onset: ["t"], nucleus: ["ɪ"], coda: ["p"] });
   const difference = firstStageDifference([stage(mud, tip)], [stage(mud, { ...tip, stress: "ˈ" })]);
   expect(difference).toEqual({ kind: "syllable", stage: "generateSyllables", snapshot: "after", syllable: 1, before: "t.ɪ.p", after: "ˈt.ɪ.p" });
   expect(formatStageDifference(difference)).toBe("`generateSyllables` (after), syllable 2 before `t.ɪ.p`, after `ˈt.ɪ.p`");
@@ -65,9 +66,9 @@ it("locates the first syllable that differs, and detects added stages", () => {
 });
 
 it("writes aspiration and reduction in a syllable, and treats both ways to record aspiration alike", () => {
-  const marked = stage({ onset: ["p"], nucleus: ["ɪ"], coda: [], aspirated: [{ segment: "onset", index: 0 }], reducedNuclei: [0] });
-  expect(firstStageDifference([marked], [stage({ onset: ["pʰ"], nucleus: ["ɪ"], coda: [] })])).toMatchObject({ before: "pʰ.ɪ(reduced).", after: "pʰ.ɪ." });
-  expect(firstStageDifference([marked], [stage({ onset: ["pʰ"], nucleus: ["ɪ"], coda: [], reducedNuclei: [0] })])).toBeNull();
+  const marked = stage(syllable({ onset: ["p"], nucleus: ["ɪ"], coda: [], aspirated: [{ segment: "onset", index: 0 }], reducedNuclei: [0] }));
+  expect(firstStageDifference([marked], [stage(syllable({ onset: ["pʰ"], nucleus: ["ɪ"], coda: [] }))])).toMatchObject({ before: "pʰ.ɪ(reduced).", after: "pʰ.ɪ." });
+  expect(firstStageDifference([marked], [stage(syllable({ onset: ["pʰ"], nucleus: ["ɪ"], coda: [], reducedNuclei: [0] }))])).toBeNull();
 });
 
 it("names the trace sections and events that differ", () => {
@@ -75,9 +76,9 @@ it("names the trace sections and events that differ", () => {
   if (!trace) throw new Error("The word needs a trace.");
   expect(trace.graphemeSelections.length + trace.structural.length).toBeGreaterThan(0);
   expect(traceChanges(trace, trace)).toEqual({ firstStageDifference: null, events: [], sections: [] });
-  const changed = traceChanges(trace, { ...trace, attempts: trace.attempts + 1, structural: [] });
+  const changed = traceChanges(trace, { ...trace, syllableCount: trace.syllableCount + 1, structural: [] });
   expect(changed.events).toEqual([...new Set(trace.structural.map(({ event }) => event))].sort());
-  expect(changed.sections).toEqual(trace.structural.length ? ["attempts", "structural"] : ["attempts"]);
+  expect(changed.sections).toEqual(trace.structural.length ? ["structural", "syllableCount"] : ["syllableCount"]);
 });
 
 it("stratifies each arm by its own realized root, excludes missing percentiles and keeps tail denominators", () => {

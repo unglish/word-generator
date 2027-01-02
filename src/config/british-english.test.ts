@@ -1,96 +1,20 @@
-import { describe, expect, it, onTestFinished, vi } from "vitest";
+import { describe, expect, it } from "vitest";
+import { codaLegality } from "../core/engines/fitted-rimes.js";
+import { allowedRootVowel } from "../core/nucleus-repair.js";
+import { buildPhonology, dropsOnset, isBannedJoin, isLegalCluster } from "../core/phonology.js";
 import { createGenerator } from "../index.js";
-import { findExample } from "../test-support/find-example.js";
-import { soundChecker, type RefusedPart } from "../test-support/sound-checker.js";
-import { readSounds, suffixJoiner } from "../test-support/suffix-joiner.js";
-import { wreck } from "../test-support/wreck.js";
+import { readSounds } from "../test-support/sounds.js";
 import type { Syllable } from "../types.js";
 import { britishEnglishConfig } from "./british-english.js";
 
 /**
- * What sets British English apart, as words. The rules every variety shares
- * have their tables in `core/morphology/suffix-words.test.ts` and
- * `core/sound-sequences.test.ts`. A root's sounds are its dictionary form, so
- * *star* has the "r" that a speaker drops.
+ * Which sounds a British root may have, as words, and what its speakers drop. A root's sounds are its dictionary form, so
+ * *star* has the "r" that a speaker drops. The rules every variety shares have their tables in `core/sound-sequences.test.ts`,
+ * and British spellings at a suffix have theirs in `core/morphology/suffix-words.test.ts`.
  */
-const SUFFIXED_WORDS: Record<string, [root: string, sounds: string, suffix: string, word: string][]> = {
-  "a final l doubles after a weak vowel": [
-    ["travel", "ˈtræ.vəl", "ing", "travelling"],
-    ["cancel", "ˈkæn.səl", "ed", "cancelled"],
-    ["dial", "ˈdaɪ.əl", "ed", "dialled"],
-    ["initial", "ɪ.ˈnɪ.ʃəl", "ed", "initialled"],
-    ["stencil", "ˈstɛn.sɪl", "ed", "stencilled"],
-    ["signal", "ˈsɪg.nəl", "er", "signaller"],
-    ["cruel", "ˈkru.əl", "est", "cruellest"],
-    ["cancel", "ˈkæn.səl", "able", "cancellable"],
-    ["jewel", "ˈdʒu.əl", "ery", "jewellery"],
-  ],
-  "but not before -ist, -ise, -ism or -ity": [
-    ["vandal", "ˈvæn.dəl", "ism", "vandalism"],
-    ["special", "ˈspɛ.ʃəl", "ist", "specialist"],
-    ["special", "ˈspɛ.ʃəl", "ise", "specialise"],
-    ["equal", "ˈi:.kwəl", "ity", "equality"],
-  ],
-  "nor in a word that ends in -eal": [
-    ["real", "ˈri:.əl", "er", "realer"],
-    ["real", "ˈri:.əl", "est", "realest"],
-  ],
-  // With the weak ending that the root tables give *docile* and *tactile*.
-  "nor where a silent e was dropped": [
-    ["docile", "ˈdɒ.səl", "er", "dociler"],
-    ["docile", "ˈdɒ.səl", "est", "docilest"],
-  ],
-  "before -ous it doubles after e alone": [
-    ["marvel", "ˈmɑr.vəl", "ous", "marvellous"],
-    ["libel", "ˈlaɪ.bəl", "ous", "libellous"],
-    ["scandal", "ˈskæn.dəl", "ous", "scandalous"],
-    ["peril", "ˈpɛ.rəl", "ous", "perilous"],
-  ],
-  "-our loses its u before -ous, -ise and -ary": [
-    ["humour", "ˈhju.mər", "ous", "humorous"],
-    ["vigour", "ˈvɪ.gər", "ous", "vigorous"],
-    ["vapour", "ˈveɪ.pər", "ise", "vaporise"],
-    ["glamour", "ˈglæ.mər", "ise", "glamorise"],
-    ["honour", "ˈɒ.nər", "ary", "honorary"],
-  ],
-  "and keeps it before the rest": [
-    ["colour", "ˈkʌ.lər", "ful", "colourful"],
-    ["favour", "ˈfeɪ.vər", "able", "favourable"],
-    ["labour", "ˈleɪ.bər", "er", "labourer"],
-    ["savour", "ˈseɪ.vər", "ing", "savouring"],
-  ],
-  "a double l is single before -ful and -ment": [
-    ["skill", "ˈskɪl", "ful", "skilful"],
-    ["will", "ˈwɪl", "ful", "wilful"],
-    ["install", "ɪn.ˈstɔl", "ment", "instalment"],
-    ["skill", "ˈskɪl", "ed", "skilled"],
-    ["tall", "ˈtɔl", "er", "taller"],
-  ],
-  "-re loses its e before a vowel": [
-    ["centre", "ˈsɛn.tər", "ing", "centring"],
-    ["centre", "ˈsɛn.tər", "ed", "centred"],
-    ["massacre", "ˈmæ.sə.kər", "ing", "massacring"],
-  ],
-  "a final r doubles after the vowels of car, war and fur, and stays single after the rest": [
-    ["star", "ˈstɑr", "ing", "starring"],
-    ["war", "ˈwɔr", "ing", "warring"],
-    ["prefer", "prɪ.ˈfɜr", "ed", "preferred"],
-    ["enter", "ˈɛn.tər", "ed", "entered"],
-    ["hear", "ˈhɪər", "ing", "hearing"],
-    ["pour", "ˈpɔr", "ed", "poured"],
-    ["share", "ˈʃɛər", "ing", "sharing"],
-    ["cure", "ˈkjʊər", "able", "curable"],
-  ],
-  "a final l doubles after the same long vowels": [
-    ["appal", "ə.ˈpɔl", "ing", "appalling"],
-    ["corral", "kə.ˈrɑl", "ed", "corralled"],
-  ],
-  "a soft c stays soft": [
-    ["critic", "ˈkrɪ.tɪk", "ise", "criticise"],
-  ],
-};
-
 type Sounds = [word: string, sounds: string][];
+/** The part of a root that breaks a rule. A join is where one syllable meets the next. */
+type RefusedPart = "start" | "end" | "join" | "vowel";
 
 const ALLOWED: Record<string, Sounds> = {
   "the vowels of lot, start, north and nurse": [
@@ -129,97 +53,55 @@ const REFUSED: Record<string, [RefusedPart, Sounds]> = {
   "y after r, ch or a consonant and l": ["start", [["rude", "ˈrjud"], ["chew", "ˈtʃju"], ["blue", "ˈblju"]]],
 };
 
-const join = suffixJoiner(britishEnglishConfig);
-const check = soundChecker(britishEnglishConfig);
-const refusedPart = (sounds: string) => check(readSounds(britishEnglishConfig, sounds));
+const phonology = buildPhonology(britishEnglishConfig);
+const isLegalCoda = codaLegality(britishEnglishConfig.root, phonology);
 
-describe.each(Object.entries(SUFFIXED_WORDS))("%s", (_rule, rows) => {
-  it.each(rows)("%s /%s/ + %s = %s", (root, sounds, suffix, word) => {
-    expect(join(root, sounds, suffix).word).toBe(word);
-  });
-});
-
-it.each([
-  ["moment", "ˈməʊ.mənt", "ary", "momentary", "ˈməʊ.mənt.ər.i:"],
-  ["legend", "ˈlɛ.dʒənd", "ary", "legendary", "ˈlɛ.dʒənd.ər.i:"],
-  ["direct", "dɪ.ˈrɛkt", "ory", "directory", "dɪ.ˈrɛkt.ər.i:"],
-])("says %s /%s/ + %s = %s with a weak vowel in the suffix", (root, sounds, suffix, word, whole) => {
-  expect(join(root, sounds, suffix)).toMatchObject({ word, whole });
-});
+/** The first part of a root that breaks a rule, by the generator's own code. */
+function refusedPart(root: readonly Syllable[]): RefusedPart | undefined {
+  const { rimes, config: { stressBans } } = phonology;
+  const breaks: Record<RefusedPart, (syllable: Syllable, i: number) => boolean> = {
+    start: ({ onset }, i) => !isLegalCluster(phonology, "onset", onset, i === 0) || !rimes.onsetFitsAfter(onset, root[i - 1]),
+    end: ({ coda }, i) => !isLegalCoda(coda, i === root.length - 1),
+    join: ({ onset }, i) => i > 0 && (isBannedJoin(phonology, root[i - 1].coda, onset) || dropsOnset(phonology, root[i - 1], onset)),
+    vowel: (syllable, i) => !rimes.syllableFits(syllable) || !allowedRootVowel(phonology, root, i, syllable.nucleus[0].sound)
+      || (syllable.stress === "ˈ" && (stressBans?.primaryBan?.includes(syllable.nucleus[0].sound) ?? false)),
+  };
+  return (["start", "end", "join", "vowel"] as const).find((part) => root.some(breaks[part]));
+}
+const read = (sounds: string) => readSounds(britishEnglishConfig, sounds);
 
 describe.each(Object.entries(ALLOWED))("allows %s", (_rule, rows) => {
-  it.each(rows)("%s /%s/", (_word, sounds) => expect(refusedPart(sounds)).toBeUndefined());
+  it.each(rows)("%s /%s/", (_word, sounds) => expect(refusedPart(read(sounds))).toBeUndefined());
 });
 
 describe.each(Object.entries(REFUSED))("refuses %s", (_rule, [part, rows]) => {
-  it.each(rows)("%s /%s/", (_word, sounds) => expect(refusedPart(sounds)).toBe(part));
-});
-
-describe("a final open vowel before -ing", () => {
-  const { suffixes, ...morphology } = britishEnglishConfig.morphology!;
-  const onlyIng = createGenerator({
-    ...britishEnglishConfig,
-    morphology: {
-      ...morphology,
-      fittedSuffixes: undefined,
-      templateWeights: { bare: 0, prefixed: 0, suffixed: 1, both: 0 },
-      suffixes: suffixes.filter(({ written }) => written === "ing"),
-    },
-  });
-
-  it.each([
-    ["weak", "ə", "ə r", 0],
-    ["stressed", "ɑ", "ɜ r", 5_600], // rare, so the search starts just before the first one
-  ])("can become a %s \"er\", which has an r in British English", (_stress, before, after, firstSeed) => {
-    const { word } = findExample(
-      ({ trace }) => trace!.repairs.some((repair) =>
-        repair.rule === "repairAffixBoundaryNucleus" && repair.before === before && repair.after === after),
-      { property: `a final /${before}/ that became /${after}/`, firstSeed, limit: 20_000, generator: onlyIng },
-    );
-    expect(word.written.clean).toMatch(/r+ing$/);
-    expect(word.pronunciation).toMatch(/r\.?ɪŋ$/);
-  });
+  it.each(rows)("%s /%s/", (_word, sounds) => expect(refusedPart(read(sounds))).toBe(part));
 });
 
 describe("generated words", () => {
-  const words = createGenerator(britishEnglishConfig).generateWords(10_000, { seed: 1 });
+  const words = createGenerator(britishEnglishConfig).generateWords(10_000, { seed: 1 })
+    .map(({ lexical, ...word }) => ({ ...word, root: lexical?.root ?? [], dictionary: lexical?.syllables ?? [] }));
 
   it("have only roots that these rules allow", () => {
-    expect(words.flatMap(({ written, lexical }) => check(lexical!.root) ? [written.clean] : [])).toEqual([]);
+    expect(words.filter(({ root }) => !root.length || refusedPart(root)).map(({ written }) => written.clean)).toEqual([]);
   });
 
   it("are spoken as the dictionary form is written, but for an r that no vowel follows", () => {
-    const vowels = new Set(britishEnglishConfig.phonology.phonemes.filter(({ nucleus }) => nucleus).map(({ sound }) => sound));
-    const sounds = (syllables: readonly Syllable[]) =>
-      syllables.flatMap(({ onset, nucleus, coda }) => [...onset, ...nucleus, ...coda].map(({ sound }) => sound));
+    const vowels = new Set(phonology.inventory.nucleus.map(({ sound }) => sound));
+    const soundsOf = (syllables: readonly Syllable[]) => syllables.flatMap(({ onset, nucleus, coda }) => [...onset, ...nucleus, ...coda].map(({ sound }) => sound));
     let dropped = 0;
-    for (const { written, lexical, syllables } of words) {
-      const all = sounds(lexical!.syllables);
+    for (const { written, dictionary, syllables } of words) {
+      const all = soundsOf(dictionary);
       const heard = all.filter((sound, i) => sound !== "r" || vowels.has(all[i + 1]));
-      expect(sounds(syllables), written.clean).toEqual(heard);
+      expect(soundsOf(syllables), written.clean).toEqual(heard);
       dropped += all.length - heard.length;
     }
     expect(dropped).toBeGreaterThan(1_000);
   });
 
   it("never end in a short vowel, spoken or not", () => {
-    const short = new Set(["ɪ", "ɛ", "æ", "ʌ", "ʊ", "ɒ"]);
-    const endsShort = ({ nucleus, coda }: { nucleus: readonly { sound: string }[]; coda: readonly unknown[] }) =>
-      !coda.length && short.has(nucleus.at(-1)!.sound);
-    expect(words.filter(({ lexical, syllables }) => endsShort(syllables.at(-1)!) || endsShort(lexical!.syllables.at(-1)!))).toEqual([]);
-  });
-});
-
-describe("an edit to one variety's config", () => {
-  it.each([["American", "British"], ["British", "American"]] as const)("%s, leaves %s words alone", async (edited, other) => {
-    vi.resetModules();
-    onTestFinished(() => { vi.resetModules(); }); // Later test files must not load the wrecked config.
-    const { createGenerator, englishConfig } = await import("../index.js");
-    const { britishEnglishConfig } = await import("./british-english.js");
-    const configs = { American: englishConfig, British: britishEnglishConfig };
-    const words = () => createGenerator(configs[other]).generateWords(300, { seed: 1 });
-    const before = words();
-    wreck(configs[edited]);
-    expect(words()).toEqual(before);
+    const endsShort = (syllables: readonly Syllable[]) =>
+      syllables.slice(-1).some(({ nucleus, coda }) => !coda.length && ["ɪ", "ɛ", "æ", "ʌ", "ʊ", "ɒ"].includes(nucleus[0].sound));
+    expect(words.filter(({ dictionary, syllables }) => endsShort(syllables) || endsShort(dictionary))).toEqual([]);
   });
 });

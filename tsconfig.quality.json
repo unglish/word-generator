@@ -2,7 +2,7 @@
   "extends": "./tsconfig.review.json",
   "include": ["evaluation/quality/**/*.ts"],
   "compilerOptions": {
-    "lib": ["ES2022"],
+    "lib": ["ESNext"],
     "types": ["node"]
   }
 }

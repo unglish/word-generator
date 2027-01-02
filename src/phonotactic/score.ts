@@ -1,84 +1,35 @@
-/**
- * Pure TypeScript phonotactic scoring module.
- *
- * Scores ARPABET phoneme sequences using bigram conditional log-probabilities
- * with Laplace smoothing, derived from CMU Pronouncing Dictionary frequencies.
- */
-
-import { ARPABET_BIGRAM_COUNTS, ARPABET_TOTAL_COUNTS, ALL_ARPABET_PHONEMES } from "./arpabet-bigrams.js";
+/** Scores dictionary symbols by how often each follows the one before it in the CMU dictionary. */
+import { ALL_ARPABET_PHONEMES, ARPABET_BIGRAM_COUNTS, ARPABET_TOTAL_COUNTS } from "./arpabet-bigrams.js";
 
 export interface ScoredWord {
-  arpabet: string;
-  score: number;
-  perBigram: number;
+  readonly arpabet: string;
+  /** The word's log2 probability. */
+  readonly score: number;
+  readonly perBigram: number;
 }
 
 export interface ScoreStats {
-  mean: number;
-  min: number;
-  median: number;
+  readonly mean: number;
+  readonly min: number;
+  readonly median: number;
 }
 
-export interface BatchScoreResult {
-  words: ScoredWord[];
-  total: ScoreStats;
-  perBigram: ScoreStats;
+function summarize(scores: readonly number[]): ScoreStats {
+  const sorted = scores.filter(Number.isFinite).sort((a, b) => a - b);
+  if (!sorted.length) return { mean: 0, min: 0, median: 0 };
+  return { mean: sorted.reduce((sum, score) => sum + score, 0) / sorted.length, min: sorted[0], median: sorted[Math.floor(sorted.length / 2)] };
 }
 
-/**
- * Compute mean, min, and median from an array of numbers.
- */
-function computeStats(values: number[]): ScoreStats {
-  if (values.length === 0) return { mean: 0, min: 0, median: 0 };
-  const sorted = [...values].sort((a, b) => a - b);
-  return {
-    mean: sorted.reduce((a, b) => a + b, 0) / sorted.length,
-    min: sorted[0],
-    median: sorted[Math.floor(sorted.length / 2)],
-  };
-}
+/** Counts one more of every pair, so that none is impossible. */
+const logChance = (first: string, second: string): number =>
+  Math.log2(((ARPABET_BIGRAM_COUNTS[first]?.[second] ?? 0) + 1) / ((ARPABET_TOTAL_COUNTS[first] ?? 0) + ALL_ARPABET_PHONEMES.size));
 
-/**
- * Conditional log₂-probability of a phoneme bigram with Laplace smoothing.
- *
- *   P(second | first) = (count(first→second) + 1) / (count(first→*) + V)
- */
-function bigramLogProb(first: string, second: string): number {
-  const counts = ARPABET_BIGRAM_COUNTS[first] || {};
-  const vocabSize = ALL_ARPABET_PHONEMES.size;
-  return Math.log2(((counts[second] || 0) + 1) / ((ARPABET_TOTAL_COUNTS[first] || 0) + vocabSize));
-}
-
-/**
- * Parse an ARPABET string into phoneme tokens, with word-boundary markers.
- * Returns ['#', ...phonemes, '#'], or null if the input is empty.
- */
-function parseArpabet(arpabet: string): string[] | null {
-  const phonemes = arpabet.trim().split(/\s+/);
-  if (phonemes.length === 0 || !phonemes[0]) return null;
-  return ["#", ...phonemes, "#"];
-}
-
-/**
- * Score a batch of ARPABET transcriptions and return per-word scores plus aggregate stats.
- */
-export function scoreArpabetWords(arpabetWords: string[]): BatchScoreResult {
-  const words = arpabetWords.map(arpabet => {
-    const seq = parseArpabet(arpabet);
-    if (!seq) return { arpabet, score: -Infinity, perBigram: -Infinity };
-
-    let score = 0;
-    for (let i = 1; i < seq.length; i++) {
-      score += bigramLogProb(seq[i - 1], seq[i]);
-    }
-    const bigramCount = seq.length - 1;
-    return { arpabet, score, perBigram: score / bigramCount };
+export function scoreArpabetWords(arpabetWords: readonly string[]): { words: ScoredWord[]; total: ScoreStats; perBigram: ScoreStats } {
+  const words = arpabetWords.map((arpabet): ScoredWord => {
+    const symbols = arpabet.trim().split(/\s+/).filter(Boolean);
+    if (!symbols.length) return { arpabet, score: -Infinity, perBigram: -Infinity };
+    const score = [...symbols, "#"].reduce((sum, symbol, i) => sum + logChance(symbols[i - 1] ?? "#", symbol), 0);
+    return { arpabet, score, perBigram: score / (symbols.length + 1) };
   });
-
-  const finite = (v: number) => isFinite(v) && !isNaN(v);
-  return {
-    words,
-    total: computeStats(words.map(w => w.score).filter(finite)),
-    perBigram: computeStats(words.map(w => w.perBigram).filter(finite)),
-  };
+  return { words, total: summarize(words.map(({ score }) => score)), perBigram: summarize(words.map(({ perBigram }) => perBigram)) };
 }

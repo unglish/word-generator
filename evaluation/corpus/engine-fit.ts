@@ -1,8 +1,8 @@
 /** Count roots into the sound tables a fitted engine draws from. */
 import {
-  FITTED_ENGINE_TABLES_VERSION, fittedPosition, rootLengthClass, type FittedEngineTables, type FittedStressLetter,
+  endingKey, FITTED_ENGINE_TABLES_VERSION, fittedPosition, rootLengthClass, type FittedEngineTables, type FittedStressLetter,
 } from "../../src/core/engines/fitted-data.js";
-import { ENDING_ROOT_SYLLABLES, endingKey } from "../../src/core/engines/root-endings.js";
+import { ENDING_ROOT_SYLLABLES } from "../../src/core/engines/root-endings.js";
 import { phonemes } from "../../src/elements/phonemes.js";
 import { soundKey, type CorpusRoot, type RootSyllable, type Stress } from "./roots.js";
 import { byCount, bumpIn, rows, type Tallies, type Tally } from "./tallies.js";
