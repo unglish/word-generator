@@ -1,98 +1,31 @@
-# Narrow IPA export (Chimera interop)
+# Narrow IPA for Chimera
 
-Unglish’s default inventory uses **legacy broad / mixed** English glyphs
-(`r`, `əʊ`, `ɜ`, `i:`). Chimera’s IPA tokenizer follows the **IPA chart**:
-`r` is a trill, `ɜ` is not a calibrated English vowel target, and `əʊ` is not
-a diphthong expand. Vocal Speak therefore needs a small **export projection**
-before `tokenizeIpa` — without migrating the generator or rewriting review UIs.
-
-This is an **interop lens**, not a new dialect of generation and **not** an
-identity resolution. Scoring, CMU bridges, and
-[`phoneme-identity.md`](./phoneme-identity.md) stay on broad legacy glyphs.
-
-## Public API
+The generator writes broad IPA, with `r` for an English "r" and `i:` for a long "ee".
+Chimera, the speech synthesizer of the demo's Speak button, reads IPA by the chart, where
+`r` is a trill. `src/phonology/narrow-ipa.ts` rewrites words for it. Nothing else should
+use these symbols: the generator, the pages and the scoring tools keep the broad ones.
 
 ```ts
-import {
-  generateWord,
-  toNarrowPronunciation,
-  toNarrowIpa,
-  toNarrowPhones,
-  phonesFromWord,
-  narrowIpaProfile,
-} from "@unglish/word-generator";
+import { generateWord, toNarrowIpa, toNarrowPronunciation, toNarrowSound } from "@unglish/word-generator";
 
 const word = generateWord({ seed: 42 });
-// Preferred when syllables exist (Speak path):
-const speakIpa = toNarrowPronunciation(word);
-// Orphan strings / docs:
-const also = toNarrowIpa(word.pronunciation);
+toNarrowPronunciation(word);       // the best choice when you have the word
+toNarrowIpa(word.pronunciation);   // for a pronunciation that is only text
+toNarrowSound("r");                // "ɹ"
 ```
 
-| Surface | Default | Narrow? |
-| --- | --- | --- |
-| Generator inventory / `Word.pronunciation` | broad | unchanged |
-| Human-facing IPA on vocal.html | broad | unchanged in v1 |
-| Chimera Speak | must narrow | `toNarrowPronunciation` / `toNarrowIpa` |
-| Identity / CMU scoring | broad | **no** auto narrow |
+Each takes a profile as its second argument. Use `"chimera-british-v1"` for words from
+[`britishEnglishConfig`](british-english.md). The default is `"chimera-english-v1"`.
 
-## Profile `chimera-english-v1`
+| Broad | American | British | Why |
+| --- | --- | --- | --- |
+| `r` | `ɹ` | `ɹ` | The chart's `r` is a trill |
+| `i:`, `iː` | `i` | `i` | Chimera sets the length itself |
+| `ɡ` | `g` | `g` | Two ways to type one symbol |
+| `əʊ` | `oʊ` | `əʊ` | Chimera knows `oʊ`, and says `əʊ` as "uh" and then "oo", which is right for British words |
+| `ɜ` | `ɝ` | `ə` | Chimera has no `ɜ`. "Uh" is the nearest vowel that adds no "r" |
 
-| Broad (Unglish) | Narrow | Notes |
-| --- | --- | --- |
-| `r` | `ɹ` | Chart `r` is trill; English rhotic is approximant |
-| `əʊ` | `oʊ` | Else tokenizes as `ə`+`ʊ` |
-| `ɜ` | `ɝ` | **Speakability only** — does **not** resolve `ɜ` for identity/scoring |
-| `ɚ` | `ɚ` | Pass-through (Chimera expands to `ɝ`) |
-| `i:` / `iː` | `i` | Default `stripFleeceLength: true` |
-| `ɡ` | `g` | Notation alias |
-| coda `l` | `ɫ` | Only if `darkL: true` **and** phone slots known |
-| everything else | unchanged | stress `ˈ ˌ`, `.`, `ʰ`, unknown symbols |
+Everything else stays as it is, unknown symbols too. Text that is already narrow does not
+change.
 
-Defaults: `stripFleeceLength: true`, `darkL: false`. Unknown symbols are left
-unchanged (never deleted). Already-narrow input (`ɹ`, `oʊ`, `ɝ`, `ɫ`) is
-idempotent.
-
-## Profile `chimera-british-v1`
-
-Use it for words from [`britishEnglishConfig`](./british-english.md):
-
-```ts
-toNarrowPronunciation(word, { profile: "chimera-british-v1" });
-```
-
-It treats two sounds differently from the American profile, which would add an
-"r" to *nurse* and say *go* the American way.
-
-| Broad (Unglish) | Narrow | Notes |
-| --- | --- | --- |
-| `ɜ` | `ə` | Chimera has no `ɜ`. `ə` is shorter, but has no "r" in it |
-| `əʊ` | `əʊ` | Chimera says `ə`, then `ʊ` |
-
-The British vowels `ɒ`, `ɪə`, `ɛə` and `ʊə` need no change. Chimera knows `ɒ` and
-says each of the others as its two vowels.
-
-## Contract with phoneme identity
-
-[`phoneme-identity.md`](./phoneme-identity.md) forbids silent `r→ɹ` / `əʊ→oʊ`
-inside `observeWordIdentity`. Narrow mode must **not** be folded into that
-observer. `ɜ→ɝ` here is an interop choice for Chimera Speak; the legacy `ɜ`
-identity remains explicitly ambiguous for scoring.
-
-Do **not**:
-
-- replace inventory `r` with `ɹ` in `phonemes.ts` as a “quick fix”
-- patch Chimera so chart `r` means English approximant
-- remap inside vendored `demo/vocal/chimera/ui/speech.ts`
-- change goldens / CMU baselines because Speak narrowed
-- claim narrow output resolves `ɜ` for identity
-
-## Implementation
-
-| Piece | Path |
-| --- | --- |
-| Module | `src/phonology/narrow-ipa.ts` |
-| Tests | `src/phonology/narrow-ipa.test.ts` |
-| Speak wire | `demo/vocal/words.js` (`toNarrowPronunciation`) |
-
-Flapping and inventory migration remain separate product decisions.
+No dictionary root has the American `ɜ`, so writing it as `ɝ` is only a way to say it.

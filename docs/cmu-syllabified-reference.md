@@ -1,9 +1,10 @@
 # CMU syllabified root reference
 
+Written for the engine before 0.6.0; names and files have changed since.
+
 X5 in [#555](https://github.com/unglish/word-generator/issues/555) specifies the
 CMU-to-legacy-English mapping and syllabification for E2. The source variety is
-the provisional rhotic General American reference described by
-[the phoneme identity contract](phoneme-identity.md). The mapped observations
+a provisional reference, rhotic General American. The mapped observations
 represent CMU dictionary pronunciations. The target is the generator's 41
 legacy identities, whose glyphs include `əʊ`, `r`, and `i:`. A new variety
 specifies its own input transcription, identity mapping, stress interpretation,
@@ -138,7 +139,7 @@ Each edge-marked pair table adds two events per root. Before emitting a row,
 the builder checks every raw token against the original dictionary token at
 the same index in both populations. This covers a single-phone root such as
 *e* (`IY1`), which has no internal pair. It also checks the audited pairs against the
-[pinned E1a root-pair census](uci-review-packet.md#audited-root-pairs-and-stress).
+[pinned E1a root-pair census](uci-review-packet.md#check-the-scorer).
 It compares all 5,890 cells by position, adjacent sounds and flanking vowel
 stress, once per stem and once per represented surface spelling. The census
 includes ambiguous ER tokens in their native form. Its positions depend only on

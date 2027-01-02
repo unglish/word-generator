@@ -1,170 +1,127 @@
-# WordTrace Diagnostics Guide
+# Trace guide
 
-Use `trace: true` as the default for n-gram outlier diagnosis.
-
-## Why
-
-Surface strings only tell you what appeared. `WordTrace` tells you why.
-Without trace evidence, root-cause claims are guesswork.
-
-## Minimal Usage
+The finished word shows that something happened. The trace shows why. Use it before
+you say where a sound or a spelling comes from.
 
 ```ts
 import { generateWord } from "@unglish/word-generator";
 
-const word = generateWord({ trace: true, seed: 42 });
-console.log(word.trace);
+const { written, trace } = generateWord({ seed: 42, trace: true });
+console.log(written.clean, trace);
 ```
 
-## Field Mapping
+Tracing takes no random numbers and never changes the word. The fields are described in
+`src/core/trace.ts`.
 
-Use these fields to answer specific diagnostic questions:
+## Which field answers what
 
-- `stages`
-  - Question: Where did the structure change in the pipeline?
-  - Typical signal: a cluster appears after generation but before write.
-  - `alternateUnstressedRootNuclei` shows lexicon root-edge vowel choices made
-    before spelling. Later changes in `generatePronunciation` are surface
-    reduction and do not rewrite the base spelling.
-- `syllableCount`
-  - Root syllable target, excluding affixes. Compare `word.syllables.length` for
-    the completed word; affixes can increase it beyond the 1–7 root range.
-- `targetPhonemeCount`
-  - Question: What root phoneme budget did top-down planning choose?
-  - Typical signal: very small targets explain missing short-word shapes before grapheme selection even starts.
-- `syllablePlans`
-  - Question: How did the planner distribute the root consonant budget across syllables?
-  - Typical signal: an onsetless VC target is visible here before any later repairs.
-- `selection`
-  - `criteria.maxAttempts` is the search limit. `attemptsExecuted` counts
-    all proposals. `selectedAttempt` gives the zero-based index of the winner.
-    A fallback can return an earlier attempt after all proposals miss.
-  - `rejectionReasons.phonemeTarget` counts misses. Letters appear in
-    `selected` and `proposedLengths` for diagnostics. See
-    [rejection and fallback accounting](./rejection-accounting.md).
-- `graphemeSelections`
-  - Question: Is the written trigram caused by grapheme weighting/conditioning?
-  - Typical signal: low-probability grapheme repeatedly selected for the same phoneme context.
-  - The fitted writer records `selected` and `emitted` for each phone.
-    A letter group spanning two phones belongs to the first choice and
-    leaves the second empty. Check `weights` and `roll` for the chosen path.
-- `structural`
-  - To [trace a root coda](./coda-extensions.md), compare `engineDraws` with
-    `generateSyllables` in `stages`. Look for `boundaryDrop`, `risingCodaBoundaryDrop`,
-    `sspBoundaryDrop` or `junctionBoundaryDrop` at the affected syllable.
-  - Schema: typed per-event payloads. Example:
-    `vowelHiatusFallback.inserted`, `boundaryDrop.equalSonority`,
-    `aspirationDecision.ruleId/probability/roll`,
-    `aspirationDecision.evaluated/applied/targetPhoneme`.
-  - Two vowels in a row that `syllablePlans` asks for (no coda, then no onset)
-    stay open and record no hiatus event.
-  - Any other root hiatus is bridged only with an onset the configured root repairs
-    keep. `vowelHiatusKept` marks a boundary where they would drop every
-    bridge (default `/h/` after an open `/ʌ/` or `/ʊ/`), so the hiatus stays.
-- `repairs`
-  - Question: Did a repair rule create/preserve/remove the pattern?
-  - Typical signal: frequent rule + before/after strings touching the target pattern.
-- `morphology`
-  - Question: Is the pattern base-form or affix-driven?
-  - Typical signal: non-bare template with prefix/suffix creating the sequence.
-  - `syllableReduction` is a legacy name for the planned baseline affix count;
-    it is no longer subtracted from the root. Actual selected allomorph counts
-    are in `realization`. Root selection scores the phoneme count before
-    affix attachment. `alternations` records actual spelling or sound
-    changes during attachment. A rewrite that changes neither is omitted.
-- `random`
-  - Question: Which random streams produced this word?
-  - `scheme` is the stream derivation version and `key` the word's 64-bit
-    stream key as 16 hex digits, `hi` then `lo`. To regenerate the word, pass
-    a `rand` that returns `hi / 2**32` and then `lo / 2**32` (the key's first
-    and last eight hex digits), with the same config, options and package
-    version. The derivation itself is internal; see
-    [Per-stage random streams](./stage-random-streams.md). Absent in traces
-    from before #556.
-- `summary`
-  - Question: Quick sanity check for trace volume and repair density.
+| Question | Field |
+| --- | --- |
+| Which engine and writer made it? | `engine`, and `writer` if the language has a spelling |
+| How long was the root meant to be? | `syllableCount` and `targetPhonemeCount`, both without affixes |
+| How many consonants was each syllable to have? | `syllablePlans` |
+| How many roots were tried? | [`selection`](#the-search-for-a-root) |
+| How was the root stressed? | `stress`: the `pattern` drawn and its `probability`, or the fixed `rule` |
+| When did a sound change? | `stages`: the syllables before and after each [stage](stage-boundaries.md) |
+| Which consonants went missing, or were put in? | [`structural`](#structural-events) |
+| Which rule changed a sound? | `repairs`: the `rule`, what was there `before` and `after`, and where |
+| Why is it spelled like that? | [`graphemeSelections`](#spelling) |
+| Which affixes does it have, and why those? | [`morphology`](#affixes) |
+| How do I make the word again? | [`random`](#make-the-word-again) |
 
-## Root-Cause Buckets
+Nothing describes the attempts that lost, apart from their sizes. Every other field is
+about the root that was used.
 
-When writing diagnostics, categorize each traced instance into one bucket:
+## The search for a root
 
-1. Cluster generation / phonotactics
-2. Grapheme realization / spelling
-3. Structural events
-4. Repair side effects
-5. Morphology
-6. Mixed / unknown
+The generator draws up to 20 roots and takes the first with the planned number of
+sounds. If none has it, the first of the nearest wins.
 
-Use percentages by bucket to choose the fix level.
+- `accepted` says whether the root hit the target.
+- `selectedAttempt` is its number, starting at zero.
+- `sizes` lists the syllables and sounds of each root drawn, in order. Its length is the
+  number of attempts.
 
-## Boundary Structural Events (0.6.0)
+If no vowel can carry the stress that an affix puts on a root, the generator looks for
+another root with the same plan and affixes. `morphology.stressRedraws` counts those
+searches. Each has its own 20 attempts, so after one the first attempt is number 20.
 
-Boundary diagnostics now emit dedicated structured events:
+The planned length does not change which spelling wins, and the spelling does not
+change which root wins.
 
-- `boundaryDrop`
-  - Equal-sonority policy drop.
-  - Includes: `dropped`, `beforeOnset`, `equalSonority`, `probability`.
-- `risingCodaBoundaryDrop`
-  - Rising-coda policy drop.
-  - Includes: `dropped`, `preDropCoda`, `remainingCoda`, `onset`,
-    `probability`.
-- `sspBoundaryDrop`
-  - Hard SSP safety drop loop.
-  - Includes: `dropped`, `preDropCoda`, `remainingCoda`, `onset`,
-    `violation` (`rule1 | rule2 | rule3 | multi`).
-- `junctionBoundaryDrop`
-  - A junction constraint or [medial coda rule](./phoneme-edge-contexts.md#medial-coda-drops)
-    removed a consonant. Check `dropped`, `preDropCoda`, `remainingCoda` and
-    `onset`. A medial coda rule also records its `probability`.
+## Structural events
 
-## Recommended Workflow
+| Event | What happened |
+| --- | --- |
+| `rootEnding` | A long root took everything from its last vowel but one as [one piece](fitted-stress.md#the-end-of-a-long-root). `ending` gives that vowel, coda, onset, vowel and coda. |
+| `boundaryDrop` | A coda lost its last sound before the next onset. `reason` says why. |
+| `onsetNeighborRedraw` | The onset after it was drawn again to suit its new neighbor. |
+| `vowelHiatusFallback` | A consonant went between two vowels that the plan did not put together. |
+| `aspirationDecision` | A voiceless stop that starts a syllable got a puff of air, or not. `rule` names the chance that counted. |
 
-1. Run canonical analysis (`npm run analyze:trigrams`).
-2. Pick one extreme pattern (highest ratio or largest negative ratio).
-3. Generate a focused sample and trace a subset.
-4. Assign every traced example to a root-cause bucket.
-5. Choose one lever class for the fix PR.
-6. Re-run analysis and compare before/after.
+The reasons for a `boundaryDrop`:
 
-## Evidence Standard
+- `equal-sonority`: the two sounds are equally open. Likely, but not certain.
+- `rising-coda`: the coda opens toward the next onset. Less likely.
+- `illegal-join`: the two can't meet.
+- `medial-coda`: dictionary roots rarely have [this cluster there](phoneme-edge-contexts.md#medial-coda-drops).
 
-For n-gram tuning PRs:
+A sound that one of the `boundaryRules` bans shows up in `repairs` instead, as
+`repairClusters`.
 
-- include the target pattern counts/frequencies before and after,
-- include a short trace-based root-cause summary,
-- include at least one concrete trace excerpt in the diagnostic notes.
+To follow a root's coda, compare the `after` of `engineDraws`, where the sounds were
+drawn, with the `after` of `generateSyllables`, where syllables were joined. Then look at
+`repairs` and at the affixes. A suffix can add a last consonant to a root without one.
 
-## Trace Signatures Seen In Lexicon Outliers
+## Spelling
 
-Earlier lexicon-mode tuning found these examples. Recheck their frequency
-on the current generator before drawing conclusions.
+`graphemeSelections` has one entry for each sound of the root, or of the whole word with
+direct spelling.
 
-- `ea`/`eat` over-representation
-  - Signature: `graphemeSelections` dominated by `/ɛ/>ea` and `/i:/>ea`.
-- `ern`/`rn` over-representation
-  - Signature: `graphemeSelections` dominated by `/ɚ/>er` + `/n/>n`.
-- `dis` over-representation
-  - Signature: `morphology.prefix === "dis"` in a large share of hits.
-- `ion`/`tio` under-representation
-  - Signature: low `morphology.suffix === "tion"` incidence rather than a repair failure.
-- `ns` under-representation
-  - Signature: scarcity aligns with coda cluster weighting, not grapheme repair.
+- `emitted` holds the letters it got. A letter group can spell two sounds, like the x of
+  *box*. It stands at the first, and the second has no letters.
+- `weights` lists the letter groups it could have had, with their chances given the
+  letters already written. `roll` is the random number that decided.
 
-## Focused common-word probes
+The letters that an affix changes are in `morphology.parts`.
 
-Run `npm run analyze:common-words` to count each common word and list the
-missing ones. For a specific root, compare the [fitted writer's initial choices](./fitted-writer.md#initial-spellings)
-with `trace.graphemeSelections`.
+## Affixes
 
-## Exact base-word edit provenance
+`morphology` is there unless you switch it off.
 
-`trace.baseSpelling` records the root before morphology. The version-1
-snapshot links phones to spelling units and cells. Compare its `surface`
-with `trace.morphology.realization.assembledParts` and `emittedParts`
-for a word with affixes. See the [writer interface](./writer-seam.md#what-a-writer-must-supply)
-for the surface check.
+- `template` is `bare`, `prefixed`, `suffixed` or `both`.
+- `prefix`, `suffix` and `secondSuffix` name the affixes the word has, as the config
+  writes them.
+- `hostRedraws` lists affixes that [the root could not host](morphological-hiatus.md#which-roots-take-an-affix),
+  and what took their place. A `compatibleCount` of 0 means that nothing fitted, so the
+  planned one stayed.
+- `suffixChoice` shows how the root's [length and ending](fitted-suffixes.md) changed the
+  suffix.
+- `parts` is the finished spelling as prefix, root and suffixes. Its texts join to
+  `written.clean`. An affix's own form, such as *im-* for *in-*, shows here. Direct
+  spelling has no parts.
 
-Older traces may contain `orthography`, `spellingBudgets` and certified
-unit replacements. These fields have been retired. The
-[spelling coverage policy](./spelling-coverage-policy.md) explains the
-current treatment of consonant-letter limits.
+## Make the word again
+
+`random.key` holds the word's key as 16 hex digits. Give its two halves back as the two
+numbers that a word takes from `rand`:
+
+```ts
+import { generateWord } from "@unglish/word-generator";
+
+function fromKey(key: string) {
+  const halves = [key.slice(0, 8), key.slice(8)].map((half) => parseInt(half, 16) / 2 ** 32);
+  return generateWord({ rand: () => halves.shift() ?? 0, trace: true });
+}
+```
+
+Use the same version, config and options. See [random streams](stage-random-streams.md).
+
+## Report a cause
+
+1. Find the pattern with an [analyzer](corpus-diagnostics.md), and take a large sample.
+2. Trace words that have it, and put each in one group: drawn that way, spelled that way,
+   changed by a join, changed by a repair, made by an affix, or mixed.
+3. Fix the largest group at its cause ([tuning](../TUNING.md#4-fix-the-cause)).
+4. In the pull request, give the counts before and after, the share of each group, and at
+   least one trace.

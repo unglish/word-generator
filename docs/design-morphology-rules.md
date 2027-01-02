@@ -1,5 +1,7 @@
 # Design: shared rules for suffixes
 
+Written for the engine before 0.6.0; names and files have changed since.
+
 Status: **built, except -ive in step 5.** Written 2026-12-22.
 
 ## The problem

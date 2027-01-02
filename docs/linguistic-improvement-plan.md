@@ -1,5 +1,7 @@
 # Measurable linguistic improvements
 
+Written for the engine before 0.6.0; names and files have changed since.
+
 This plan covers all twelve areas of the 2026-09-26 linguistic audit. Each row is
 a focused PR or experiment. Independent changes start from the same generator
 revision; genuine representation dependencies are declared instead of hidden in

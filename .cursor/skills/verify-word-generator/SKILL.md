@@ -39,7 +39,7 @@ The first output line names a fresh directory under `tmp/verify-word-generator/`
 
 Each feature prints one JSON record with its options and what it saw, after its checks pass. A witness search names the seed it found, or fails with the range and options it tried. A passing run has a record for every requested feature, `package smoke OK`, and exit code `0`. The first failure stops the run. Rerun any later features by name.
 
-The observable effect of generation is the returned word or batch. Check its spelling, pronunciation, and any trace fields named in the feature recipe. For installation, check the resolved entry inside the temporary consumer. Both paths use the real package. Use the [quality baselines](../../../docs/quality-baselines.md) for distribution claims and the [attempt model](../../../.agents/skills/verify-root-attempts/SKILL.md) for bounded retry accounting.
+The observable effect of generation is the returned word or batch. Check its spelling, pronunciation, and any trace fields named in the feature recipe. For installation, check the resolved entry inside the temporary consumer. Both paths use the real package. Use the [quality baselines](../../../docs/quality-baselines.md) for claims about how common something is.
 
 ## Cleanup
 

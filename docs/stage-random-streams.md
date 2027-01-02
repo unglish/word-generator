@@ -1,228 +1,69 @@
-# Per-stage random streams
+# Random streams
 
-**Issue:** #556 (stage S0 of #555). Code: `src/core/stage-streams.ts`, which is
-internal: the derivation is not part of the package's public API.
+Each stage of a word draws from a random stream of its own. A change to how one stage
+draws leaves every other stage's draws alone. So when you compare two versions seed by
+seed, you see the change itself and not a reshuffle of every later choice. The code is in
+`src/core/stage-streams.ts`.
 
-Each stage of word generation draws from its own deterministic random stream.
-A change to how one stage draws, such as a new selection engine or one more
-spelling roll, leaves the draws of every other stage unchanged. Paired-seed
-before→after comparisons then show the effect of the change itself, not a
-reshuffle of every later choice.
+## The key of a word
 
-Before this scheme, one stream ran through the whole word. Any extra or skipped
-draw moved every later draw, so a spelling change could alter pronunciations,
-and a selection change could alter every spelling. Two special cases worked
-around this: a per-attempt morphology look-ahead stream (`lookaheadSeed`), and a
-medial-doubling seed taken from the root-length draw (`medialSeed`). The
-look-ahead now falls under the scheme. Medial doubling later moved to its own
-stage, which #669 removed with the `legacy` writer.
+The caller's stream is `options.rand`, or one seeded from `options.seed`, or
+`Math.random`. Each word takes exactly two numbers from it, whatever the config and the
+options. Each becomes a 32-bit number, and the pair is the word's key. A number outside
+[0, 1) throws a `RangeError`.
 
-## The word stream and the word key
+So `rand` picks the word. It makes no single choice: a `rand` that always gives 0 gives
+the same word each time, not the first option everywhere. Two 32-bit numbers keep repeated
+keys out of large batches. With one, a million words would repeat about a hundred keys.
 
-The word stream is `options.rand` if the caller supplies one, otherwise a
-Mulberry32 stream seeded from `options.seed`, otherwise `Math.random`.
-`generateWords` shares one word stream across the batch.
+## The stream of a stage
 
-Each word takes **exactly two draws** from the word stream, whatever the
-configuration, the number of root attempts or whether tracing is on. Each draw
-becomes a 32-bit word, `floor(r × 2³²)`, and the pair `(hi, lo)` is the word's
-stream key. A draw outside [0, 1) throws a `RangeError`. A batch is therefore
-deterministic for a seed, and a caller's stream advances by two draws per word.
-A 64-bit key keeps whole-word collisions out of large batches; with one 32-bit
-draw, a million-word batch would repeat about a hundred keys.
-
-A caller-supplied `rand` keys the word; it no longer feeds individual choices.
-A constant `rand` gives the same word every time, but not, for example, the
-first option of every weighted choice.
-
-## Stage streams
-
-A stage's stream is Mulberry32 seeded with
+A stage's stream is Mulberry32, seeded with
 
 ```
 seed = fold(fold(fold(fold(0x811c9dc5, fnv1a(stage)), index), hi), lo)
 fold(h, x) = fmix32((h ^ x) + 0x9e3779b9)
 ```
 
-where `fmix32` is the MurmurHash3 32-bit finaliser, `fnv1a` is 32-bit FNV-1a
-over the stage name, and `index` is 0 for word stages and `attempt + 1` for
-root attempt `attempt` (zero-based). The derivation has no dependencies and no
-state beyond the key.
+`fmix32` is MurmurHash3's 32-bit finaliser and `fnv1a` is 32-bit FNV-1a over the stage's
+name. `index` is 0 for a stage that runs once for the word, and the attempt plus one for a
+stage that runs for each root. The key goes in last. Folded first, it would be squeezed to
+32 bits that every stream shares, and two keys that met there would give two identical
+words.
 
-The stage and index go in before the key. Folding the key first would squeeze
-it to one 32-bit value shared by every stream, and two keys that met there
-would give two identical words (about a hundred pairs per million words).
-Folded last, the key reaches each stream through a different 64-to-32-bit map.
-Two words can still share one stream's seed, as any 32-bit seed allows, but
-not every stream's seed at once.
-
-Every stage stream is a window on Mulberry32's single cycle of 2³² states, and
-the seed only picks where the window starts. Two streams, of one word or of
-two words, can therefore cover overlapping stretches of the cycle, offset from
-each other. They overlap about as often as random starting points would: over
-1.6 million streams, about 300 pairs share a seed and about 18,000 pairs share
-part of their draws. Seeds spaced along the cycle (as the diagnostics' default
-seeds are) keep word keys distinct, not stage streams apart.
-
-| Stage | Index | Draws (today's code) |
+| Stage | Runs for | What it draws |
 | --- | --- | --- |
-| `set_constraints` | 0 | root phoneme and syllable counts, root edge lengths, root vowel pairs |
-| `plan_morphology` | 0 | template, affixes and one shared roll for a planned [fitted inflection](fitted-inflections.md) when enabled |
-| `plan_second_suffix` | 0 | one roll for a [second suffix](second-suffixes.md) after the first |
-| `engine_word` | 0 | reserved for per-word engine draws, unused by `joint-rime-onset` |
-| `plan_shape` | attempt | per-syllable onset and coda lengths |
-| `select_segments` | attempt | root sounds and onset redraws |
-| `adjust_boundary` | attempt | equal-sonority and rising-coda drop rolls, between adjacent syllables |
-| `repair_vowel_hiatus` | attempt | weighted bridge onsets for residual root hiatus |
-| `assign_stress` | attempt | one fitted pattern draw from the shape plan before `select_segments` for roots of two or more syllables |
-| `post_stress_repair` | attempt | stressed and positional nucleus repairs, unstressed-root alternation |
-| `preview_morphology` | attempt | affix redraws for a root that fails the planned affix's `hostCondition` (none when the root fits, or when one affix or none fits), affix boundary nucleus repair, affix assembly and final stressed-nucleus repair (was `lookaheadSeed`) |
-| `spell` | attempt | root spelling |
-| `render_pronunciation` | attempt or selected attempt | `generatePronunciation` |
+| `set_constraints` | the word | The root's size, its outer cluster lengths and its touching vowels |
+| `plan_morphology` | the word | The template, the affixes, and the number that decides how the root changes the suffix |
+| `plan_second_suffix` | the word | The number that decides on a [second suffix](second-suffixes.md) |
+| `plan_shape` | each root | Each syllable's onset and coda length |
+| `assign_stress` | each root | The [stress pattern](fitted-stress.md), for roots of two syllables or more |
+| `select_segments` | each root | The sounds, and onsets drawn again after a join changed |
+| `adjust_boundary` | each root | Whether a coda loses a sound before the next onset |
+| `repair_vowel_hiatus` | each root | The consonant between two vowels |
+| `post_stress_repair` | each root | Vowels that replace ones that can't stay |
+| `preview_morphology` | the chosen root | Affixes in place of ones the root can't host, and vowels that the affixes change |
+| `spell` | the chosen root | The letters |
+| `render_pronunciation` | the chosen root | Puffs of air and weak vowels |
 
-`repair` (the structural cluster and coda repairs), `score` and
-`attach_morphology` draw nothing and have no stream.
+A word whose plan comes out bare is the word that `morphology: false` gives, because the
+affix plan has a stream of its own.
 
-A matching `finalByCoda` rule uses the existing `post_stress_repair` stream.
-The generator makes one probability draw after checking stress, affix
-eligibility, neighboring vowels and sound legality. It never rolls both the
-specific and general final rules for the same vowel. The trace records a
-successful change as `alternateUnstressedRootNucleus`.
+Streams are windows on one cycle of 2³² states, and two of them can overlap. Seeds far
+apart keep words' keys distinct. They don't make the words' streams independent.
 
-Each root attempt's context carries that attempt's streams. Every stage that
-uses the ambient RNG on the context, including the finishing stages of the selected attempt,
-binds its stream with `inStage(context, stage, ...)` in `src/core/generate.ts`
-for exactly the code of the stage. Between stages the context holds an RNG that
-throws, so a new draw outside a stage fails loudly. `inStage` rejects nested stages.
-The word constraints, morphology planner and per-attempt shape planner each receive their stream as an argument.
+## Reading an opening again
 
-The finishing stage runs for the selected attempt and uses that attempt's
-stream. A bare word renders its pronunciation during its attempt, before
-scoring, and an affixed word renders it after selection; both use the
-`render_pronunciation` stream of the attempt whose root is rendered. A bare
-word spells its root and then renders its pronunciation; `spell` does not
-resume afterwards. `src/test-support/stage-run-order.ts` records the order for
-each kind of word, and the wiring test checks it against every attempt's draws.
+English reads a stressed first *e* before a "k" as in *echo*, not as "ih"
+(`pronunciation.stressedRootOpening`). The generator spells the root, swaps the vowel, and
+spells it again with the same `spell` numbers. It keeps the new vowel only if every letter
+stays the same. This takes no numbers of its own. The trace records it as
+`readStressedOpening`. It applies to bare roots of two syllables that hit their planned
+length.
 
-Until #669 two more steps read a bare word's realized syllables: exact
-whole-word gap spellings in `spell`, and medial onset doubling in
-`finalize_root_spelling`. Through them the `render_pronunciation` stream could
-change a bare word's spelling, and through gap spellings its score and which
-attempt won. Neither runs now. Streams are keyed by a hash of the stage name,
-so removing `finalize_root_spelling` moved no other stream.
+## Keep it stable
 
-The affix plan has its own stream because it takes a varying number of draws:
-a bare plan takes fewer than a suffixed one. Sharing `set_constraints` would let
-any affix change move the root edge draws that follow it. A word whose plan
-comes out bare is therefore the same word that `morphology: false` gives.
-
-Under fitted stress the default English engine first draws the root's stress
-pattern from `assign_stress`, then draws the full root from `select_segments`
-before processing its syllable boundaries. Each `adjust_boundary` call that changes
-the previous syllable’s final sound can resume `select_segments` to redraw the
-following onset. The engine repairs hiatus after the last boundary.
-
-The `generateSyllables` trace snapshot includes boundary adjustments and
-hiatus repair. A changed boundary can affect which root wins. Affix hiatus
-choices belong to `preview_morphology`.
-
-<a id="replaying-a-selected-ending"></a>
-
-### Replaying a selected vowel
-
-The generator can replay an accepted bare two-syllable root once via
-`stressedRootOpening` (`readStressedOpening`). The replay starts with the
-winner's seed, using the same word key, winning attempt, targets and affix
-plan. Replay consumes no extra caller draws. Fallbacks skip replay.
-
-| Setting | Eligible root | Trace stage and repair |
-| --- | --- | --- |
-| `stressedRootOpening` | A bare two-syllable root beginning with a primary-stressed vowel | `readStressedOpening` |
-
-The replay tries the vowel before spelling and affix assembly. It must
-preserve stress, all other sounds, and all grapheme choices, spelling and
-hyphenation. If any guard fails, the generator returns the original word and
-trace.
-
-## Trace
-
-`WordTrace.random` records `{ scheme, key }`: the derivation version
-(`stage-streams/1`) and the key as 16 hex digits, `hi` then `lo`. A `rand` that
-returns `hi / 2**32` and then `lo / 2**32` regenerates the word through the
-public API, with the same config, options and package version.
-
-The scheme versions the derivation only: how the key is drawn, the stage-name
-hash, the index and the fold. Bump `STAGE_STREAM_SCHEME` when any of these
-changes, since every stream then changes. Adding, renaming or splitting a stage
-changes that stage's streams under the same derivation and needs no bump, like
-any other change to generation; the golden fixture shows it. Known-answer
-vectors in `stage-streams.test.ts`, next to the pinned scheme string, give every
-stage's seed for a fixed key and the first draws of streams built from a fixed
-caller stream. Changing an existing vector's value needs a new scheme; adding
-or removing a stage's row does not.
-
-## Guarantees and tests
-
-`src/core/stage-streams.test.ts` checks that:
-
-- every stage's seed for a fixed key matches its known-answer vector, every
-  stage has one, and streams built from a fixed caller stream draw known first
-  values (which pins the key, the attempt index and the generator);
-- each word takes two draws from the caller's stream, with tracing on or off,
-  and a draw outside [0, 1) throws;
-- a traced word's key regenerates it through the public API;
-- `inStage` refuses to nest and leaves the context between stages;
-- tracing gives the same words and takes the same number of draws from every
-  stage stream;
-- `seed` and an equivalent `rand` give identical words and traces, and
-  `generateWords` matches word-by-word generation over one stream;
-- a word whose affix plan is bare equals the word generated with morphology
-  off;
-- extra draws in one stage leave every other stage's draws unchanged. The test
-  compares English with every unstressed-root alternation at probability 0
-  (it draws but never fires) against English with no alternation rules (no
-  draws). It requires identical words and identical draw counts in every
-  stream except `post_stress_repair`, and that `post_stress_repair` does draw
-  more for many seeds.
-
-Both files use the probe in `src/test-support/stage-stream-probe.ts`, which
-counts each stage stream's draws (`withStageDraws`), records the order stages
-draw in (`withStageRuns`) or shifts one stage's draws (`withShiftedStage`)
-through an internal hook in `stage-streams.ts`. Other tests use
-`expectSameWordsAndDraws` (`src/test-support/expect-same-draws.ts`) to show that
-tracing or an inert config draws nothing: identical words alone cannot show
-that, because a draw at the end of a stage's stream changes no word.
-
-The golden fixtures (`src/core/golden-output.*.json`) record, for each case, the
-draws of each word stage and of each attempt stage on every word's first root
-attempt. That attempt always runs, in the order `stage-run-order.ts` records
-for its kind of word, so a change leaves the counts of every stage that runs
-before it unchanged. When a change moves a draw into an earlier stage's stream, which
-the wiring test below cannot always see, the fixture diff shows draws arriving
-in that earlier stage. Totals over all attempts would not show it: a change that
-alters output changes which attempts run, and with them every stage's total.
-The finishing stages draw on the first attempt only when it is selected, so
-their counts also move with selection.
-
-`src/core/stage-stream-wiring.test.ts` shifts one stage's draws at a time and
-checks that:
-
-- shifting each active stream changes some word, while the reserved
-  `engine_word` stream stays unused,
-- every attempt's stages draw in the order `stage-run-order.ts` records;
-- shifting the spelling streams leaves the root and the pronunciation alone,
-  and shifting the pronunciation stream leaves the root and the spelling alone
-  whenever the same attempt is selected,
-- the finishing stages use the selected attempt's streams. Over words whose
-  selected attempt is a later one and draws from the stage, shifting another
-  attempt's stream leaves the word unchanged, and shifting the selected
-  attempt's changes some words. For `render_pronunciation` this includes
-  fallback words whose selected attempt is not the last one run;
-- shifting a stage leaves the first attempt's draws in every stage that runs
-  before it for that kind of word unchanged, which is what the golden fixture's
-  counts rely on. `preview_morphology` is left out, because its first attempt
-  draws in about one word in 1,000.
-
-Changing a stage's draws still changes that stage's later draws within the word.
-Changing which attempt is selected changes the finishing stages' streams,
-because they follow the selected attempt.
+- `STAGE_STREAM_SCHEME`, which the trace records as `random.scheme`, names the derivation
+  above. Change it when the derivation changes, since every word then changes.
+- A new, renamed or removed stage changes only its own draws. It needs no new scheme, just
+  a row in `src/core/stage-streams.test.ts`, which pins the seed of every stream.

@@ -1,5 +1,7 @@
 # Root engines
 
+Written for the engine before 0.6.0; names and files have changed since.
+
 English uses `joint-rime-onset`, the default when you omit `root.engine`.
 Use `phonotactics` to build roots from weighted phonemes without fitted root counts. To inspect the chosen engine and the returned root's shape plan,
 use the public generator with tracing enabled.
@@ -74,7 +76,7 @@ Here the root has four sounds, /b ɛ r i:/, even though the writer uses five let
   config. It can use explicit edge length profiles, but it never samples
   coda sounds from dictionary counts. Set `root.hiatusPolicy.fallbackBridgeOnsets`
   explicitly if you want consonants inserted between unplanned adjacent vowels.
-- With a [fixed stress rule](./pronunciation-config-migration.md#stress-schema),
+- With a fixed stress rule,
   the engine chooses a vowel that can carry stress at the required position.
   With `"none"`, every vowel can be unstressed. With a fitted stress table,
   it keeps at least one vowel that can carry primary stress in an allowed
@@ -87,7 +89,7 @@ Here the root has four sounds, /b ɛ r i:/, even though the writer uses five let
   for the selected attempt.
 - The example keeps English spelling. To get the same pronunciation without
   a written form, set `spelling: { writer: "none" }`. To supply one spelling
-  per sound, use the [direct writer](../README.md#choosing-a-spelling).
+  per sound, use the [direct writer](../README.md#spelling).
 
 ## Fitted English roots
 
@@ -100,7 +102,7 @@ syllables, `vowelPairs` two vowels in a row, and `onsetVowels` the vowels after
 each whole onset. The `mono:P` rows include only
 primary-stressed monosyllables. For coda fallback, `prepareRimes` exhausts
 same-vowel fitted rimes across stress and position rows before trying codas
-without a vowel match. See [planned stress](./fitted-stress.md#planned-before-sounds).
+without a vowel match. See [planned stress](./fitted-stress.md#stress).
 
 Run `npm run smoke:package-engines` to test both engines in a fresh npm
 consumer. After a build, `npm run demo:check-worker-sync` checks the demo worker.

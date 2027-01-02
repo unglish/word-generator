@@ -1,5 +1,7 @@
 # Design: Context-Conditioned Grapheme Selection (Issue #10)
 
+Written for the engine before 0.6.0; names and files have changed since.
+
 ## Problem Statement
 
 The grapheme layer picks spellings based on phoneme identity, syllable position (onset/nucleus/coda), and word position (start/mid/end). It has no awareness of:

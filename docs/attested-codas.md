@@ -1,83 +1,35 @@
-# Attested English Coda Clusters
+# English codas
 
-Sources: English phonotactic literature, Hammond (1999), Clements & Keyser (1983)
+Which groups of consonants can end an English syllable, with an example of each. The config
+lists them as `attestedCodas` in `src/config/english-roots.ts`. A star marks a group that
+mostly comes from an ending such as *-s* or *-ed*.
 
-## 2-consonant codas
+A root's last coda must also end some dictionary root. `finalCodaCounts` in the
+[lexicon reference](../src/config/data/american/lexicon-reference.ts) lists those, and how
+often each occurs ([how they were counted](cmu-root-reference.md#final-codas)). So a starred
+group can end a root only if a root has it too, as *blitz* has /ts/.
 
-### Liquid/rhotic + obstruent
-lp (help), lb (bulb), lt (melt), ld (held), lk (milk), lg (only in borrowed),
-lf (self), lv (solve), ls (else), lz (bells*), lθ (health),
-lʃ (Welsh), ltʃ (belch), ldʒ (bulge)
-rp (warp), rb (orb), rt (art), rd (card), rk (park), rg (berg),
-rf (scarf), rv (carve), rs (horse), rz (bars*), rθ (earth),
-rʃ (harsh), rtʃ (arch), rdʒ (gorge)
+## Two consonants
 
-### Liquid + nasal
-lm (film), ln (kiln)
-rm (arm), rn (barn), rl (Carl)
+| Group | Examples |
+| --- | --- |
+| /l/ and another | help, bulb, melt, held, milk, self, solve, else, bells*, health, Welsh, belch, bulge, film |
+| /r/ and another | warp, orb, art, card, park, berg, scarf, carve, horse, bars*, earth, harsh, arch, gorge, arm, barn, Carl |
+| A nasal and another | lamp, tent, tend, think, hams*, warmth, dance, lens, month, songs*, length, lunch, lunge |
+| With /s/ or /z/ | lapse, cabs*, cats*, ads*, box, dogs*, laughs*, moves*, myths*, wasp, nest, desk |
+| Two stops, or /f/ or /p/ with another | apt, act, left, depth, fifth |
 
-### Nasal + homorganic stop
-mp (lamp), mb (lamb), nt (tent), nd (tend), ŋk (think), ŋg (ring... rare in coda cluster)
+## Three consonants or more
 
-### Nasal + fricative
-mf (nymph), ms (hams*), mz (hams*), mθ (warmth)
-nf (? — rare), ns (dance), nz (lens), nθ (month)
-ŋs (songs*), ŋz (songs*), ŋθ (length)
+| Group | Examples |
+| --- | --- |
+| /l/ first | helps*, melts*, fields*, milks*, solves*, healths*, sculpt, twelfth |
+| /r/ first | warps*, arts*, cards*, parks*, carves*, earths* |
+| A nasal first | bumps*, ants*, bands*, thanks*, length with a /k/, lunched*, lunged* |
+| Others | text, facts*, lifts*, fists*, wasps*, asks* |
+| Four | sculpts*, twelfths*, lengths* with a /k/, texts* |
 
-### Nasal + affricate
-ntʃ (lunch), ndʒ (lunge)
+Real codas that the list leaves out include /ln/ (*kiln*), /mf/ (*nymph*), /lg/ and /skt/
+(*asked*). Affixes can still build such groups.
 
-### Obstruent + /s,z/ (includes morphological)
-ps (lapse), bz (cabs*), ts (cats*), dz (ads*), ks (box),
-fs (laughs*), vz (moves*), θs (myths*), ðz (bathes*),
-ʃ? — not standard
-tʃ+... — not as first element of multi-coda typically
-
-### Stop + stop (limited, same-voicing)
-pt (apt), kt (act)
-
-### Fricative + stop (limited)
-ft (left), sp (wasp), st (nest), sk (desk)
-
-### Stop + θ
-pθ (depth), kθ (? — rare)
-
-### Fricative + θ
-fθ (fifth)
-
-## 3-consonant codas
-
-### Liquid + obstruent + /s,z/
-lps (helps*), lts (melts*), lds (fields*), lks (milks*),
-lfs (elves... no, selfs?), lvz (solves*), lθs (healths*)
-rps (warps*), rts (arts*), rds (cards*), rks (parks*),
-rfs (scarfs*), rvz (carves*), rθs (earths*)
-
-### Liquid + stop + stop/fricative
-lpt (sculpt), lkt (? — rare)
-
-### Liquid + fricative + stop/s
-lfθ (twelfth), lst (? — rare)
-
-### Nasal + stop + /s,z/
-mps (bumps*), mpt (? — exempt?), nts (ants*), nds (bands*),
-ŋks (thanks*), ŋkθ (length+θ? rare)
-
-### Nasal + affricate + /s,z,t/  
-ntʃt (lunched*), ndʒd (lunged*)
-
-### Obstruent + /s/ + stop — rare
-kst (next, text), kts (facts*)
-
-### Fricative + stop + /s/
-fts (lifts*), sts (fists*), sps (wasps*), sks (asks*), skt (asked*)
-
-## 4-consonant codas (with appendant)
-lpts (sculpts*), lfθs (twelfths*), ŋkθs (lengths*), ksts (texts*), mpts (? — v. rare)
-
-* = morphological (plural/past/3sg) but phonotactically real
-
-These are descriptive English examples. The lexicon root-final whitelist and
-weights come from the [Phase 2 coda audit](cmu-root-reference.md#stripping-audit).
-Some starred sequences also have genuine lexical attestations, such as /ts/ in
-`blitz`, and remain eligible at the measured rates.
+Sources: Hammond (1999), Clements and Keyser (1983).

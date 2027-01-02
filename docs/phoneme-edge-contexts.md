@@ -1,137 +1,51 @@
-# Nucleus segment edges
+# Sounds at edges and joins
 
-Q07 separates a nucleus segment's position in the generated base word from the
-legacy syllable-position weights. FOOT /ʊ/ must be available inside closed final
-rimes while remaining forbidden at an actual open base-word edge. Issue #398
-extends the open-final ban to the full checked set /ɪ ɛ æ ʌ ʊ/ without retuning
-inventory frequencies: closed finals keep legacy syllable weights.
+Settings that depend on where in the root a sound stands. For which vowels go with which
+consonants, see [rimes](root-rime-compatibility.md).
 
-## Inventory audit and contract
+## Vowels at the edges of a word
 
-Legacy `startWord`, `midWord`, and `endWord` do not consistently describe literal
-segments. Onset selection sees the first-syllable flag, coda selection sees the
-last-syllable flag, and nucleus selection sees both. A nucleus in a monosyllable
-must pass both filters; weighting then prefers its initial weight. Grapheme
-position fields have their own syllable-based contract and are unchanged here.
+`checkedVowels` lists short vowels that need a consonant after them at the end of a word,
+as in *book*. English has /ɪ ɛ æ ʌ ʊ/.
 
-The inventory's zero position weights include /ʊ/ at both ends (via
-`nucleusWordPosition`), /ŋ/ at the start, /h/ at the end, and /ʒ/ at the start.
-/ʊ/ has `nucleusWordPosition: { initial: 0, medial: 2, final: 0 }` so closed
-finals remain legal when legacy `endWord` is 0. The zero initial weight keeps
-words from opening with /ʊ/, which English almost never does (#500), and still
-allows /ʊ/ after an onset in the first syllable. /ŋ/ already has zero onset
-weight and /h/ zero coda weight. /ʒ/ can end a word, as in *beige* and
-*garage*; the fitted tables set how often and after which vowels.
+`nucleusWordPosition` on a phoneme sets its weight as the first sound of a root, as the
+last, and anywhere else. A zero rules the place out. English uses it for the vowel of
+*book*, which starts almost no word and ends none. Without it, `startWord`, `midWord` and
+`endWord` give the weight by syllable: first, last or between. For a root of one syllable
+both edges must allow the vowel.
 
-English lists /ɪ ɛ æ ʌ ʊ/ in `checkedVowels`. That bans them at an open
-final base-word edge during nucleus selection and post-coda / stress repair,
-independent of `nucleusWordPosition`, so /ɪ ɛ æ ʌ/ keep their legacy closed-final
-weights (`endWord` ≠ `midWord`). Forms like `tra` / `sny` / `swa` are excluded.
-Custom configs may list other vowels, or omit `checkedVowels` to allow every
-vowel there.
+Both settings look at the root without its affixes, and the repairs follow them too.
+`joint-rime-onset` draws vowels from its tables instead of these weights, so there the
+weights only matter for repairs.
 
-An optional structured `nucleusWordPosition: { initial, medial, final }` overrides
-the legacy position tuple during nucleus selection when present. Its scope is each
-nucleus segment in the generated root word, before affix assembly. Weights must
-be finite and nonnegative. Zero excludes the corresponding open edge. An isolated
-nucleus segment is both initial and final and must satisfy both restrictions.
-A zero on either edge forbids it. Otherwise the initial weight has precedence.
+## Where two syllables join
 
-The initial generation decision uses the realized onset and planned coda.
-Structure repair can remove a coda, so shared eligibility is checked again on
-the actual base word after stress and structure changes, before spelling or
-pronunciation. Stress-driven nucleus replacement uses the same eligibility.
-If no eligible replacement exists, generation reports an incompatible
-configuration instead of emitting a prohibited nucleus.
+After drawing a root's sounds, the generator settles its joins, in this order:
 
-## Evidence
+1. **Medial coda drops**, below.
+2. **Equal sounds.** A coda may lose its last sound before an onset that is just as open
+   (`sonority.equalSonorityDrop`), or if the coda itself opens toward the onset
+   (`sonority.risingCodaDrop`). Both are chances out of 100.
+3. **Illegal joins.** The coda loses sounds until it and the onset can meet.
+4. **Bans.** The coda loses the sounds that `boundaryRules` ban, and the root loses the
+   single onsets in `medialOnsetDrops`.
 
-Checked vowels appear in closed final base syllables and closed monosyllables,
-and not at an open final edge of the prepared base under the default English
-inventory. Custom-configuration tests force coda removal to cover
-`repairNucleusWordPositions`. Issue #398 measures the residual open-checked rate
-with the quality harness metric `final_open_checked_vowel`, especially on
-`monosyllables-bare`.
+If a join changed, the `joint-rime-onset` engine draws the next onset again to suit it.
 
-The preregistered protocol, the original 200,000-word comparison with its
-supplementary nucleus-edge reports, and the cumulative reproduction after Q06
-(2026-10-03) are kept at tag `archive/evidence-pre-cleanup`, along with the
-`nucleus-edges.ts` probe that produced the supplementary reports:
-
-```sh
-git fetch origin tag archive/evidence-pre-cleanup
-git show archive/evidence-pre-cleanup:evaluation/experiments/nucleus-word-edges/comparison.md
-git show archive/evidence-pre-cleanup:evaluation/experiments/nucleus-word-edges/nucleus-comparison.json
-git show archive/evidence-pre-cleanup:evaluation/experiments/nucleus-word-edges/current-composition-2026-10-03/README.md
-git show archive/evidence-pre-cleanup:evaluation/quality/probes/nucleus-edges.ts
-```
-
-## Medial root codas
-
-The former weighted sampler used `medialCodaMultiplier` for non-final root
-codas. The fitted engine draws codas from its rime tables. To adjust a
-specific medial join, see the [coda drop rules](#medial-coda-drops).
-
-## Root syllable joins
-
-Use `clusterConstraint.banned` for individual coda–onset pairs or
-`clusterConstraint.rules` for classes of sounds. A rule can compare the
-two consonants' place of articulation (`relation.place`) and voicing
-(`relation.voiced`). Each field accepts `"same"` or `"different"`. Omit
-the field to leave that feature unrestricted. A rule's `except` pairs
-apply only to that rule. An explicit ban or a ban from another rule still
-applies.
-
-Use `bannedWordFinalCodas` separately for root-final coda sequences.
-`validateConfig` rejects `clusterWeights`, including the old `boundary`
-multipliers. See [migrating cluster bans](../README.md#migrating-cluster-bans)
-for single-sound onsets and the change to final coda bans.
+A rule in `boundaryRules` names codas and onsets by their sounds or features. It can also
+compare their place and voicing (`relation`), and `except` lists pairs that are fine after
+all. With `mode: "allow-only"`, the coda may meet nothing but the onsets named.
 
 ### Medial coda drops
 
-A medial /ŋk/ followed by an onset beginning with /s/ survives the general
-sonority checks more often than other /ŋk/ joins. In the aligned dictionary,
-only *prankster* has this sequence across a syllable boundary. The default
-English `joint-rime-onset` engine drops /k/ with 98% probability in this
-context. It keeps /ŋk/ before the complete syllable /stɚ/ and before the
-single /s/ plus rimes listed below, so the later alternations remain possible.
-The probability leaves a small chance for other joins. It is a sampling
-choice calibrated against the generated roots, not a dictionary count.
-
-Each `medialCodaDrops` rule names the complete left `coda` (at least two
-sounds), the first sound of the right onset (`onsetInitial`), and a
-`probability` from 0 to 100. The first matching rule applies. Its
-`keepBefore` exceptions match every sound of the right syllable as drawn,
-before stress and vowel repairs. Omit the rules or use an empty array to
-disable this step independently of onset alternations.
-
-For an eligible join with a legal shortened coda and rime, a positive
-probability consumes one `adjust_boundary` draw. A drop records
-`junctionBoundaryDrop` with its probability. The usual boundary checks and
-onset redraw then use the surviving coda. Look for `onsetNeighborRedraw`
-between `engineDraws` and `generateSyllables`. A shorter proposal can miss
-the phoneme target, so the returned word may come from another attempt.
-The trace shows boundary events for the winning attempt only.
+Dictionary roots have /ŋk/ before an "s" in one word, *prankster*. So English shortens it
+to /ŋ/ there 98 times out of 100. `root.medialCodaDrops` gives the whole `coda`, the first
+sound of the next onset, the chance, and in `keepBefore` the syllables that keep it.
 
 ### Medial onset alternations
 
-The English `joint-rime-onset` engine sometimes changes a single /s/ following
-the complete coda /ŋk/. It uses /ʃ/ before /ən/ and /əs/, and /t/ before
-/aɪ/, /ɪv/, /ɚ/, /ɪ/, /ə/ and /əm/. This later step leaves longer onsets such as /st/
-intact. This happens after stress and root vowel repairs, before affix
-assembly. It uses no random draws. A spelling length change can still affect
-which attempt wins.
+After /ŋk/, an "s" becomes "sh" before *-un*, as in *function*, and "t" before some other
+endings, as in *sanctify*. `root.medialOnsetAlternations` lists them. This happens after
+stress and the vowel repairs, and takes no random numbers.
 
-Each `medialOnsetAlternations` entry names the exact preceding `coda`, a
-single `source` and `target` sound, and a list of `rimes`. A rime contains
-one nucleus sound followed by every sound of the right coda. The first
-matching legal replacement wins. Omit the setting or use an empty list to
-disable the alternations.
-
-The engine checks the target onset, boundary bans and right rime.
-`validateJunction` checks the consonants only. With the English config it
-allows /ŋk.ʃ/ and /ŋk.t/ as completed joins. The initial syllable draws
-still use the ordinary sonority hierarchy for boundary trimming. The
-/k.tʃ/ ban remains in force. With tracing enabled, look for the
-`alternateMedialOnset` stage and repair to compare the original and
-replacement sounds.
+Both settings belong to the `joint-rime-onset` engine. An empty list switches one off.
