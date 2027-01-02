@@ -19,7 +19,8 @@ npm run quality:uci -- \
   --out memory/quality-pr/my-change/uci
 ```
 
-The packet uses the five `lexicon-default` development streams in the
+The packet uses the `lexicon-default` streams of the protocol that both captures
+share. These are the five development streams in the
 [quality protocol](../evaluation/quality/protocol.json). Each stream contains
 10,000 lexicon draws with morphology enabled. Repeated draws count. A pair
 shares its profile, seed, draw index and word-level random-stream key. Generating
@@ -31,7 +32,7 @@ to compare the reserved seeds.
 [Capture and regeneration](quality-baselines.md) · [Stage streams](stage-random-streams.md)
 
 Open `packet.md` for the counts, the guide metrics, the first four paired draws
-per seed and the largest pair-percentile changes. The version 3 JSON contains
+per seed and the largest pair-percentile changes. The version 4 JSON contains
 the complete data.
 
 - **Changed draws.** Each `draws` row carries the pair key and both spellings,
@@ -58,21 +59,19 @@ the complete data.
   changed absolute pair positions counted against one shared, full dictionary.
   These full-reference counts explain substitutions. The archived score always
   uses its held-out model. The five seed results show variation across streams.
-- **Trace evidence.** `attemptComparison` gives the winning attempt index in
-  each arm and a scope of `same-attempt` or `different-winners`. When the
-  same attempt wins, the first differing snapshot locates an observed change
-  within that attempt. When different attempts win, each snapshot and event
+- **Trace evidence.** Each draw records the winning attempt index in each arm.
+  When the same attempt wins, the first syllable that differs in the stage
+  snapshots locates an observed change within that attempt. When different attempts win, each snapshot and event
   describes its own winner. Their internal sounds can differ even when they
   emit identical IPA. To explain why selection changed, replay matching
   attempt indices in the two runs.
-  When syllable snapshots match, the report lists the other trace sections
-  that differ. Displayed phone and syllable positions start at one. JSON
+  The report names the structural events that differ. When syllable snapshots
+  match, it lists the other trace sections that differ. Syllables are written as
+  `onset.nucleus.coda`. Displayed syllable positions start at one. JSON
   indices and winning-attempt indices start at zero. Both full winning traces
   are in the captures under the pair key and in the packet JSON for each mover.
 
-For a selection-engine comparison, use `--before-engine` and `--after-engine`
-to declare the identities known from the experiment. An omitted engine is
-reported as unverified. The report identifies each generator revision, source
+The report names the root engine that each capture's traces record. It identifies each generator revision, source
 digest, dirty status, Node runtime and dependency lock. When capture environments
 differ, account for them before attributing a change to the generator.
 For changes to boundary and hiatus random streams, run `npm run audit:rejections` on each
@@ -92,8 +91,7 @@ still receives a raw score. [Population and source pins](../data/cmu/ordinary/RE
 Five folds keep identical projected pronunciations together. The historical
 fold is the first eight bytes of SHA-256 of the space-separated phones, read as
 an unsigned big-endian integer modulo five. Both model fitting and peer scoring
-hold that fold out of training. The scorer also accepts a reference descriptor
-with a JSON-array encoding for other symbol inventories.
+hold that fold out of training.
 
 Both raw scores start at 1. For each absolute phone position, add the number
 of training rows containing that phone there divided by the number reaching

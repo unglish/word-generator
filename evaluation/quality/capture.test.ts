@@ -3,10 +3,11 @@ import { tmpdir } from "node:os";
 import { dirname, resolve, join } from "node:path";
 import { gunzipSync, gzipSync } from "node:zlib";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { captureRun, readCapturedDraws, readRun, rescoreRun, validateProtocol } from "./capture.js";
+import { captureRun, rescoreRun, validateProtocol } from "./capture.js";
 import { checkoutOptions, loadGenerator } from "./generator-checkout.js";
 import { git } from "./git.js";
 import type { ArchivedProtocol, Draw, Protocol, RunSummary, SourceArchive } from "./model.js";
+import { readDraws, readRun } from "./run-files.js";
 import { digest } from "./serialization.js";
 import { readJson, readShard, shortProtocol } from "./test-support/run-archive.js";
 
@@ -67,14 +68,14 @@ describe("frozen quality capture", () => {
     const { manifest } = await readRun(run, true);
     const indices = async () => {
       const result: number[] = [];
-      for await (const draw of readCapturedDraws(run, manifest, "lexicon", 42)) result.push(draw.drawIndex);
+      for await (const draw of readDraws(run, manifest, "lexicon", 42)) result.push(draw.drawIndex);
       return result;
     };
     expect(await indices()).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
     try {
       const altered = gzipSync(gunzipSync(original).toString().replace(/\n/g, " \n"));
       await writeFile(path, altered);
-      await expect(indices()).rejects.toThrow("Artifact verification failed while reading");
+      await expect(indices()).rejects.toThrow("Artifact verification failed");
     } finally {
       await writeFile(path, original);
     }

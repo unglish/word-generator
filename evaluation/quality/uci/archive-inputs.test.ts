@@ -1,9 +1,12 @@
+import { createHash } from "node:crypto";
 import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { expect, it, vi } from "vitest";
 import { git, gitBytes } from "../git.js";
-import { ROOT, sha256 } from "./reference.js";
+import { ROOT } from "./reference.js";
+
+const sha256 = (bytes: Buffer) => createHash("sha256").update(bytes).digest("hex");
 
 it("preserves the pinned reference and root-census bytes on a CRLF checkout", async () => {
   const directory = await mkdtemp(join(tmpdir(), "unglish-uci-eol-"));

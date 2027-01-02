@@ -129,7 +129,10 @@ export type WordStrata = Record<MetricDenominator, boolean>;
 
 const CHECKED_VOWELS = new Set(["ɪ", "ɛ", "æ", "ʌ", "ʊ"]);
 
-function requireTrace(word: Word): WordTrace {
+/** Archived words of the legacy writer also record how each letter was chosen. */
+type ArchivedTrace = WordTrace & { orthography?: { surface: string } };
+
+function requireTrace(word: Word): ArchivedTrace {
   if (!word.trace) {
     throw new Error("Linguistic quality metrics require a word generated with trace: true.");
   }
@@ -193,12 +196,8 @@ export function classifyWord(word: Word): WordObservations {
       event.event === "morphPrefixHiatusFallback" || event.event === "morphSuffixHiatusFallback"),
     zero_weight_grapheme_choice: trace.graphemeSelections.some(selection =>
       selection.weights.length > 1 && selection.weights.reduce((total, [, weight]) => total + weight, 0) === 0),
-    orthography_trace_missing: writerRecordsOrthography(trace)
-      && (trace as WordTrace & { orthography?: { surface: string } }).orthography === undefined,
-    orthography_surface_mismatch: (() => {
-      const orth = (trace as WordTrace & { orthography?: { surface: string } }).orthography;
-      return orth !== undefined && orth.surface !== word.written.clean;
-    })(),
+    orthography_trace_missing: writerRecordsOrthography(trace) && trace.orthography === undefined,
+    orthography_surface_mismatch: trace.orthography !== undefined && trace.orthography.surface !== word.written.clean,
     adjacent_duplicate_coda: word.syllables.some(hasAdjacentDuplicateCoda),
     disyllable_stress_clash: hasDisyllableStressClash(word.syllables),
     monosyllable_schwa: strata.monosyllables

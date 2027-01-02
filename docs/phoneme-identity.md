@@ -141,7 +141,8 @@ requirement unnecessary, because the observer reads words and none of the
 evaluator's metrics.
 
 Capture all 20 development streams, including the five text streams, then run
-the observer against that capture.
+the observer against that capture from a checkout of the tag
+`archive/evidence-pre-cleanup`, which holds the probe and its protocol.
 [Replay the original v1 baseline](quality-baselines.md#replay-the-original-v1-baseline)
 
 ```sh

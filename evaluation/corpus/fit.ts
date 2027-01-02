@@ -142,7 +142,8 @@ async function main() {
     case "stacked": return fitStacked();
     case "british": {
       if (!values.britfone || !values.varcon) throw new Error("Use --britfone britfone.main.3.0.1.csv --varcon varcon.txt");
-      return fitBritish(await readSource(values.britfone, BRITFONE, "utf8"), await readSource(values.varcon, VARCON, "latin1"), values["roots-out"]);
+      const britfone = await readSource(values.britfone, BRITFONE, "utf8");
+      return fitBritish(britfone, await readSource(values.varcon, VARCON, "latin1"), values["roots-out"]);
     }
     default: throw new Error("Use engine, writer, stress, suffixes, stacked or british.");
     }

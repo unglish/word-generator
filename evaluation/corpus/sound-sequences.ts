@@ -219,7 +219,8 @@ async function main() {
     `## Top ${Math.min(top, ranking.rows.length)} of ${ranking.rows.length} sequences`, "",
     ...formatRanking(ranking, top), "",
   ].join("\n"), { flag: "wx" });
-  console.log(JSON.stringify({ out: values.out, words, ranked: ranking.rows.length, top: ranking.rows.slice(0, 5).map(({ sequence }) => sequence) }));
+  const top5 = ranking.rows.slice(0, 5).map(({ sequence }) => sequence);
+  console.log(JSON.stringify({ out: values.out, words, ranked: ranking.rows.length, top: top5 }));
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) await main();

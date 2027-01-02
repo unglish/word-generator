@@ -152,7 +152,9 @@ function takesNoY(before: readonly SpokenSound[]): boolean {
 }
 
 /** What a sound becomes in the dictionary form, given the sounds before and after it. */
-function dictionarySounds(sound: string, before: readonly SpokenSound[], next: string | undefined, afterNext: string | undefined): readonly string[] {
+function dictionarySounds(
+  sound: string, before: readonly SpokenSound[], next: string | undefined, afterNext: string | undefined,
+): readonly string[] {
   if (sound === "j" && takesNoY(before) && ["u", "ʊ", "ʊə", "ə"].includes(next ?? "")) {
     // Before "oo" the "y" goes. The one in American *posterior* is an "ee" in Britain.
     return next === "ə" ? ["i:"] : [];
@@ -207,7 +209,9 @@ const STRESS_DIGITS: Readonly<Record<string, Stress>> = { "1": 1, "2": 2 };
  * for other roots. A root keeps its American stress, except a secondary one on
  * a vowel that Britain weakens: the "o" of *acrimony*.
  */
-export function learnSounds(examples: Iterable<{ root: AmericanRoot; counterparts: Counterparts }>): (root: AmericanRoot) => SpokenSound[][] {
+export function learnSounds(
+  examples: Iterable<{ root: AmericanRoot; counterparts: Counterparts }>,
+): (root: AmericanRoot) => SpokenSound[][] {
   const counts: Tallies = new Map();
   for (const { root, counterparts } of examples) {
     for (const [at, sounds] of counterparts.entries()) {

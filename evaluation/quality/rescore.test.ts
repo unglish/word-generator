@@ -4,9 +4,10 @@ import { join, resolve } from "node:path";
 import { gzipSync } from "node:zlib";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import * as generator from "../../src/index.js";
-import { captureRun, readRun, rescoreRun } from "./capture.js";
+import { captureRun, rescoreRun } from "./capture.js";
 import { compareSummaries } from "./compare.js";
 import type { ArchivedProvenance, SourceArchive } from "./model.js";
+import { readRun } from "./run-files.js";
 import { digest } from "./serialization.js";
 import { readJson, readShard, replaceArtifact, saveManifest, shortProtocol } from "./test-support/run-archive.js";
 

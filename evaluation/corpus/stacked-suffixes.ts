@@ -86,7 +86,8 @@ export function balanceSuffixes(
   const total = sum(target.map(({ share }) => share));
   const balance = Object.fromEntries(target.map(({ suffix }) => [suffix, 1]));
   for (let round = 0; round < rounds; round++) {
-    const { generateWord } = createGenerator(englishVariety({ ...americanEnglish, stackedSuffixes: { ...counts, balance: { ...balance } } }));
+    const stackedSuffixes = { ...counts, balance: { ...balance } };
+    const { generateWord } = createGenerator(englishVariety({ ...americanEnglish, stackedSuffixes }));
     const used: Tally = new Map(target.map(({ suffix }) => [suffix, 0]));
     for (let seed = 0; seed < words; seed++) {
       const suffix = generateWord({ seed, trace: true }).trace?.morphology?.suffix;

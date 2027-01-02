@@ -5,9 +5,8 @@ import { expect, it } from "vitest";
 import { captureRun } from "../capture.js";
 import { git } from "../git.js";
 import type { Protocol } from "../model.js";
-import { writePacket, type DrawEvidence, type Packet } from "./packet.js";
+import { writePacket, type DrawPair, type Packet } from "./packet.js";
 import { loadReference, ROOT } from "./reference.js";
-import { renderPacket } from "./report.js";
 
 // Hand-picked draws use the default `joint-rime-onset` engine.
 // Optional `baseSetup` lets a fixture pin a compact valid config derived from `original`.
@@ -15,7 +14,6 @@ async function captureFixture(protocol: Protocol, configOverrides: string, baseS
   const directory = await mkdtemp(join(tmpdir(), "unglish-uci-packet-"));
   const baseline = join(directory, "baseline"), generator = join(directory, "generator");
   const before = join(directory, "before"), after = join(directory, "after"), out = join(directory, "packet");
-  const protocolPath = join(directory, "protocol.json");
   // One file over this tree's own source, so that no test has to load a second copy of the generator.
   const source = (path: string) => JSON.stringify(join(ROOT, "src", path));
   async function writeGenerator(checkout: string, overrides: string): Promise<void> {
@@ -37,12 +35,11 @@ export const { generateWord } = createGenerator(englishConfig);
       "commit", "--no-verify", "-qm", protocol.id);
   }
   try {
-    await writeFile(protocolPath, JSON.stringify(protocol));
     await writeGenerator(baseline, "");
     await writeGenerator(generator, configOverrides);
     await captureRun({ root: ROOT, protocol, cohort: "development", generatorRoot: baseline, out: before, id: "fixture-before", rootEngine: "joint-rime-onset" });
     await captureRun({ root: ROOT, protocol, cohort: "development", generatorRoot: generator, out: after, id: "fixture-after" });
-    await writePacket({ before, after, protocolPath, engineLabels: { before: "joint-rime-onset" } }, out);
+    await writePacket({ before, after, cohort: "development" }, out);
     const packet: Packet = JSON.parse(await readFile(join(out, "packet.json"), "utf8"));
     const markdown = await readFile(join(out, "packet.md"), "utf8");
     return { packet, markdown };
@@ -65,30 +62,26 @@ it("carries an aspiration-only change from public generator captures through bot
     profile: "lexicon-default", seed: 69212153, drawIndex: 1, random: { scheme: "stage-streams/1", key: "3af246b906060881" },
   });
   expect(ipaChanges.length).toBeGreaterThan(0);
-  expect(packet.summaries.pooled.outputChanges.overall).toMatchObject({
+  expect(packet.summaries.pooled.changes).toMatchObject({
     draws: 24, any: ipaChanges.length, ipa: ipaChanges.length, spelling: 0, projectedPhones: 0, comparableProjections: 24,
   });
   expect(packet.changedDraws.map(change => packet.draws[change.rowIndex])).toEqual(ipaChanges);
   expect(packet.changedDraws.every(change => change.fields.join() === "ipa")).toBe(true);
   const first = ipaChanges[0];
-  expect(packet.changedDraws[0].trace.attemptComparison).toEqual({
-    scope: "same-attempt", before: first.before.selectedAttempt, after: first.after.selectedAttempt,
-  });
   expect(packet.draws.map(draw => draw.before.surface)).toEqual(packet.draws.map(draw => draw.after.surface));
-  expect(packet.movers.flatMap(bucket => [...bucket.positive, ...bucket.negative])).toEqual([]);
+  expect(packet.movers.flatMap(({ higher, lower }) => [...higher, ...lower])).toEqual([]);
   expect(packet.generatedPairs.pairs.every(pair => pair.delta === 0)).toBe(true);
   expect(markdown).toContain(`/${first.before.ipa}/`);
   expect(markdown).toContain(`/${first.after.ipa}/`);
   expect(markdown).toContain(`| All | 24 | ${ipaChanges.length} | 0 | ${ipaChanges.length} | 0/24 |`);
   expect(markdown).toContain(`| IPA | Same winning attempt ${first.before.selectedAttempt} ·`);
-  expect(markdown).toContain("aspiration events differ");
+  expect(markdown).toContain("events differ: aspirationDecision");
   expect(markdown).toContain("Higher pair percentile");
   expect(markdown).toContain("All pair counts match");
-  expect(packet.captures.before.rootEngine).toEqual({ status: "declared", label: "joint-rime-onset" });
-  expect(packet.captures.after.rootEngine).toEqual({ status: "unverified" });
+  expect([packet.captures.before.rootEngine, packet.captures.after.rootEngine]).toEqual(["joint-rime-onset", "joint-rime-onset"]);
 });
 
-type PairKey = Pick<DrawEvidence, "profile" | "seed" | "drawIndex" | "random">;
+type PairKey = Pick<DrawPair, "profile" | "seed" | "drawIndex" | "random">;
 function pairKey({ profile, seed, drawIndex, random }: PairKey): PairKey {
   return { profile, seed, drawIndex, random };
 }
@@ -151,15 +144,13 @@ it("distinguishes different winning attempts and explains scored movers through 
   const keys = ["c8eaf05eb61d786e", "7c091611249d6704", "0efcc10353aef26a"].map((key, i) => ({
     profile: "lexicon-default", seed: seeds[i], drawIndex: 0, random: { scheme: "stage-streams/1", key },
   }));
-  expect(packet.schemaVersion).toBe(3);
-  expect(packet.guide.bySeed.map(seed => seed.seed)).toEqual(seeds);
-  expect(packet.guide.pooled.before.draws).toBe(seeds.length);
-  expect(packet.metric.guide.rarePair.reference).toEqual({ numerator: 488, denominator: 45904, rate: 488 / 45904 });
+  expect(packet.summaries.bySeed.map(({ seed }) => seed)).toEqual(seeds);
+  expect(packet.metric.rarePair.reference).toEqual({ numerator: 488, denominator: 45904, rate: 488 / 45904 });
   expect(markdown).toContain("## Guide metrics");
   for (const draw of packet.draws) {
     for (const side of [draw.before, draw.after]) {
       if (side.surface.kind !== "scored") throw new Error("Fixture draws should project.");
-      expect(markdown).toContain(`T ${side.surface.guide.trigram.raw.toFixed(3)} / `);
+      expect(markdown).toContain(`T ${side.surface.score.trigram.raw.toFixed(3)} / `);
     }
   }
   expect(packet.draws.map(pairKey)).toEqual(keys);
@@ -172,16 +163,13 @@ it("distinguishes different winning attempts and explains scored movers through 
   const draw = packet.draws[winnerOnly.rowIndex];
   expect(draw.before.selectedAttempt).not.toBe(draw.after.selectedAttempt);
   expect(draw.before).toEqual({ ...draw.after, selectedAttempt: draw.before.selectedAttempt });
-  expect(winnerOnly.trace.attemptComparison).toEqual({
-    scope: "different-winners", before: draw.before.selectedAttempt, after: draw.after.selectedAttempt,
-  });
-  expect(winnerOnly.trace.firstStageDifference?.kind).toBe("phone");
+  expect(winnerOnly.trace.firstStageDifference?.kind).toBe("syllable");
   const label = `Different winning attempts (before ${draw.before.selectedAttempt}, after ${draw.after.selectedAttempt})`;
   expect(markdown).toContain(`| winning attempt | ${label} ·`);
 
   const { rows } = await loadReference();
   const reaching = rows.filter(row => row.length >= 2);
-  const movers = packet.movers.flatMap(bucket => [...bucket.positive, ...bucket.negative]);
+  const movers = packet.movers.flatMap(({ higher, lower }) => [...higher, ...lower]);
   expect(movers.map(pairKey)).toEqual(expect.arrayContaining(keys.filter(key => key.seed !== winnerOnly.seed)));
   expect(movers).toHaveLength(2);
   const modelComparisons = new Set<boolean>();
@@ -194,7 +182,6 @@ it("distinguishes different winning attempts and explains scored movers through 
     expect(mover.traces.after.selection?.selectedAttempt).toBe(mover.after.selectedAttempt);
     expect(mover.traces.before.random).toEqual(mover.random);
     expect(mover.traces.after.random).toEqual(mover.random);
-    expect(mover.changes.attemptComparison.scope).toBe("different-winners");
     const before = positionalCount(left.phones), after = positionalCount(right.phones);
     expect(mover.changedReferencePairs[0]).toMatchObject({ position: 0,
       before: { symbols: left.phones.slice(0, 2), count: before, reaching: reaching.length },
@@ -208,8 +195,4 @@ it("distinguishes different winning attempts and explains scored movers through 
     expect(markdown).toContain(`| ${rawCell} | Position 1 · ${pair(left.phones, before)} → ${pair(right.phones, after)} | Different winning attempts`);
   }
   expect(modelComparisons).toEqual(new Set([false, true]));
-
-  // Packets written before attempt comparisons existed render identically.
-  const withoutAttempts = JSON.parse(JSON.stringify(packet, (key, value: unknown) => key === "attemptComparison" ? undefined : value));
-  expect(renderPacket(withoutAttempts)).toBe(markdown);
 });

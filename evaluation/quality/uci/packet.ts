@@ -1,391 +1,310 @@
-import { mkdir, open, readFile, rmdir, unlink } from "node:fs/promises";
+/** Pairs the draws of two captures, scores both words of each pair, and sums up what changed. */
+import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import type { ArchivedProtocol, Cohort, Draw, Manifest } from "../model.js";
-import { collectFiles, readCapturedDraws, readRun, validateProtocol } from "../capture.js";
-import { digest } from "../serialization.js";
-import { STAGE_STREAM_SCHEME } from "../../../src/core/stage-streams.js";
-import { ROOT, loadSurfaceScorer, projectSurface, sha256 } from "./reference.js";
-import { SCORER_VERSION, type Score, type UciScorer } from "./scorer.js";
-import { ARMS, TAIL_THRESHOLD, difference, median, range, tail, type Arm } from "./statistics.js";
+import type { Cohort, Draw, Manifest } from "../model.js";
+import { readDraws, readRun, type Run } from "../run-files.js";
+import { loadReference, projectSurface } from "./reference.js";
 import { renderPacket } from "./report.js";
-import { changedFields, countOutputChanges, generatedPairCounts } from "./output-changes.js";
+import {
+  fitScorer, RARE_PAIR_MAX_ROWS, SCORER_VERSION, TRIGRAM_SMOOTHING, type RarePair, type Score, type Scorer,
+} from "./scorer.js";
+import { ARMS, difference, median, percentiles, share, spread, type Arm, type ByArm, type Measure } from "./statistics.js";
 import { traceChanges } from "./trace-difference.js";
-import { GUIDE_VERSION, RARE_PAIR_MAX_ROWS, TRIGRAM_SMOOTHING, type RarePair, type TrigramScore } from "./guide.js";
-import { summarizeGuide } from "./guide-summary.js";
 
 const PROFILE = "lexicon-default";
 const EXAMPLES_PER_SEED = 4;
 const MOVERS_PER_DIRECTION = 5;
-type ByArm<T> = Record<Arm, T>;
+const RARE_PAIRS_LISTED = 10;
+
 type Word = Draw["word"];
 type Trace = NonNullable<Word["trace"]>;
-type Stream = NonNullable<Trace["random"]>;
-
-type Surface = Awaited<ReturnType<typeof loadSurfaceScorer>>;
-interface GuideEvidence {
-  trigram: TrigramScore;
-  rarePairs: RarePair[];
-  realPronunciation: boolean;
-}
-type PhoneEvidence =
-  | { kind: "scored"; phones: string[]; score: Score; guide: GuideEvidence }
-  | Extract<ReturnType<typeof projectSurface>, { kind: "ineligible" }>;
-interface DrawArm {
+interface ScoredSurface { kind: "scored"; phones: string[]; score: Score; rarePairs: RarePair[]; realPronunciation: boolean }
+type Surface = ScoredSurface | { kind: "ineligible"; unmapped: string[] };
+export interface ScoredWord {
   spelling: string;
   ipa: string;
   rootSyllables: number;
   selectedAttempt: number;
   realSpelling: boolean;
-  surface: PhoneEvidence;
+  surface: Surface;
 }
+interface PairKey { profile: string; seed: number; drawIndex: number; random: NonNullable<Trace["random"]> }
+export interface DrawPair extends PairKey, ByArm<ScoredWord> {}
 
-interface PairKey {
-  profile: string;
-  seed: number;
-  drawIndex: number;
-  random: Stream;
-}
-
-export interface DrawEvidence extends PairKey, ByArm<DrawArm> {}
-
-interface Example extends DrawEvidence {
-  bigramDelta: number | null;
-}
-
-interface ChangedDraw extends PairKey {
-  rowIndex: number;
-  fields: ReturnType<typeof changedFields>;
-  trace: ReturnType<typeof traceChanges>;
-}
-
-function changedReferencePairs(scorer: UciScorer, left: string[], right: string[]) {
-  const a = scorer.referenceBigrams(left), b = scorer.referenceBigrams(right);
-  return Array.from({ length: Math.max(a.length, b.length) }, (_, position) => ({
-    position, before: a[position] ?? null, after: b[position] ?? null,
-  })).filter(({ before, after }) => before?.symbols[0] !== after?.symbols[0] || before?.symbols[1] !== after?.symbols[1]);
-}
-
-interface Mover extends Omit<Example, "bigramDelta"> {
-  bigramDelta: number;
-  changes: ReturnType<typeof traceChanges>;
-  contributions: ByArm<ReturnType<UciScorer["explain"]>>;
-  changedReferencePairs: ReturnType<typeof changedReferencePairs>;
-  traces: ByArm<Trace>;
-}
-
-function traceFor(draw: Draw) {
-  const trace = draw.word.trace;
-  if (!trace?.random || trace.random.scheme !== STAGE_STREAM_SCHEME || !/^[0-9a-f]{16}$/.test(trace.random.key)) {
-    throw new Error(`Missing compatible trace.random scheme/key for ${draw.profile}/${draw.seed}/${draw.drawIndex}.`);
+/** The traces of two draws that generated their words from the same random stream. */
+export function pairTraces(before: Draw, after: Draw): { random: PairKey["random"]; traces: ByArm<Trace> } {
+  const left = before.word.trace, right = after.word.trace;
+  if (!left?.random || left.random.scheme !== right?.random?.scheme || left.random.key !== right.random.key) {
+    throw new Error(`Paired RNG stream keys disagree or are missing for ${before.profile}/${before.seed}/${before.drawIndex}.`);
   }
-  if (!trace.selection || !Number.isInteger(trace.selection.selectedAttempt) || !Array.isArray(trace.structural) || !Array.isArray(trace.stages)) {
-    throw new Error("Capture is missing root selection, stage snapshots or structural trace data.");
-  }
-  return { trace, random: trace.random };
+  return { random: left.random, traces: { before: left, after: right } };
 }
 
-export function pairIdentity(before: Draw, after: Draw) {
-  const { profile, seed, drawIndex } = before;
-  if (after.profile !== profile || after.seed !== seed || after.drawIndex !== drawIndex) throw new Error("Capture draw identities disagree.");
-  const left = traceFor(before);
-  const right = traceFor(after);
-  if (left.random.key !== right.random.key) {
-    throw new Error(`Paired RNG stream keys disagree for ${profile}/${seed}/${drawIndex}.`);
-  }
-  return {
-    key: { profile, seed, drawIndex, random: left.random } satisfies PairKey,
-    traces: { before: left.trace, after: right.trace },
-  };
-}
-
-function observe(word: Word, { scorer, trigram, membership }: Surface): DrawArm {
-  const root = word.lexical?.root;
-  if (!Array.isArray(root) || !root.length) throw new Error("Capture is missing the realized lexical root.");
-  if (typeof word.pronunciation !== "string") throw new Error("Capture is missing the emitted IPA transcription.");
+function scoreWord(word: Word, scorer: Scorer): ScoredWord {
+  const { lexical, pronunciation, trace, written: { clean: spelling } } = word;
+  if (!lexical || !trace?.selection) throw new Error("The capture records no lexical root or selected attempt.");
   const projection = projectSurface(word);
   return {
-    spelling: word.written.clean, ipa: word.pronunciation, rootSyllables: root.length,
-    selectedAttempt: word.trace!.selection!.selectedAttempt,
-    realSpelling: membership.isReferenceSpelling(word.written.clean),
-    surface: projection.kind === "projected"
-      ? { kind: "scored", phones: projection.phones, score: scorer.score(projection.phones), guide: {
-        trigram: trigram.score(projection.phones), rarePairs: membership.rarePairs(projection.phones),
-        realPronunciation: membership.isReferencePronunciation(projection.phones),
-      } }
-      : projection,
-  };
-}
-
-type Bucket = "1" | "2" | "3" | "4" | "5+";
-const BUCKETS: readonly Bucket[] = ["1", "2", "3", "4", "5+"];
-
-function inBucket(bucket: Bucket, length: number): boolean {
-  return bucket === "5+" ? length >= 5 : length === Number(bucket);
-}
-
-export function rootBucket(length: number): Bucket {
-  const bucket = BUCKETS.find(bucket => inBucket(bucket, length));
-  if (!bucket) throw new Error(`Invalid realized root length: ${length}.`);
-  return bucket;
-}
-
-interface Rankable {
-  seed: number;
-  drawIndex: number;
-  bigramDelta: number;
-}
-
-export function insertMover<T extends Rankable>(list: T[], candidate: Rankable, direction: 1 | -1, seeds: readonly number[], detail: () => T): void {
-  if (direction * candidate.bigramDelta <= 0) return;
-  const rank = (row: T) => direction * (row.bigramDelta - candidate.bigramDelta) ||
-    seeds.indexOf(candidate.seed) - seeds.indexOf(row.seed) || candidate.drawIndex - row.drawIndex;
-  const index = list.findIndex(row => rank(row) < 0);
-  if (index === -1 && list.length >= MOVERS_PER_DIRECTION) return;
-  list.splice(index === -1 ? list.length : index, 0, detail());
-  if (list.length > MOVERS_PER_DIRECTION) list.pop();
-}
-
-function percentile(surface: PhoneEvidence, kind: "unigram" | "bigram"): number | null {
-  return surface.kind === "scored" ? surface.score[kind].percentile : null;
-}
-
-function armSummary(rows: readonly DrawEvidence[], arm: Arm) {
-  const unigram: number[] = [];
-  const bigram: number[] = [];
-  let ineligible = 0;
-  let noPeers = 0;
-  for (const row of rows) {
-    const { surface } = row[arm];
-    if (surface.kind === "ineligible") {
-      ineligible++;
-      continue;
-    }
-    if (surface.score.peers === 0) noPeers++;
-    if (surface.score.unigram.percentile !== null) unigram.push(surface.score.unigram.percentile);
-    if (surface.score.bigram.percentile !== null) bigram.push(surface.score.bigram.percentile);
-  }
-  return {
-    draws: rows.length, ineligible, noPeers,
-    unigram: { median: median(unigram), below10: tail(unigram) },
-    bigram: { median: median(bigram), below10: tail(bigram) },
-  };
-}
-
-function comparison(rows: readonly DrawEvidence[], includes: (root: number) => boolean) {
-  const arm = (side: Arm) => armSummary(rows.filter(row => includes(row[side].rootSyllables)), side);
-  const before = arm("before");
-  const after = arm("after");
-  const delta = {
-    unigramMedian: difference(before.unigram.median, after.unigram.median),
-    bigramMedian: difference(before.bigram.median, after.bigram.median),
-    unigramBelow10Rate: difference(before.unigram.below10.rate, after.unigram.below10.rate),
-    bigramBelow10Rate: difference(before.bigram.below10.rate, after.bigram.below10.rate),
-  };
-  return { before, after, delta };
-}
-
-function paired(rows: readonly DrawEvidence[]) {
-  const changes = (kind: "unigram" | "bigram") => rows.flatMap(row => {
-    const value = difference(percentile(row.before.surface, kind), percentile(row.after.surface, kind));
-    return value === null ? [] : [value];
-  });
-  const unigram = changes("unigram");
-  const bigram = changes("bigram");
-  return { unigram: { pairs: unigram.length, deltaMedian: median(unigram) }, bigram: { pairs: bigram.length, deltaMedian: median(bigram) } };
-}
-
-export function summarizeDraws(rows: readonly DrawEvidence[], seeds: readonly number[]) {
-  const lengths = [...new Set(rows.flatMap(row => ARMS.map(arm => row[arm].rootSyllables)))].sort((a, b) => a - b);
-  function summarize(sample: readonly DrawEvidence[]) {
-    return {
-      overall: comparison(sample, () => true),
-      exactRoot: lengths.map(rootSyllables => ({ rootSyllables, ...comparison(sample, length => rootSyllables === length) })),
-      rootBuckets: BUCKETS.map(bucket => ({ bucket, ...comparison(sample, length => inBucket(bucket, length)) })),
-      paired: paired(sample),
-      outputChanges: {
-        overall: countOutputChanges(sample),
-        byBeforeRoot: BUCKETS.map(bucket => ({ bucket, ...countOutputChanges(sample.filter(row => inBucket(bucket, row.before.rootSyllables))) })),
-      },
-    };
-  }
-  const pooled = summarize(rows);
-  const bySeed = seeds.map(seed => ({ seed, ...summarize(rows.filter(row => row.seed === seed)) }));
-  function ranges(deltas: readonly (typeof pooled.overall.delta)[]) {
-    const spread = (metric: keyof typeof pooled.overall.delta) => range(deltas.map(delta => delta[metric]));
-    return {
-      unigramMedian: spread("unigramMedian"), bigramMedian: spread("bigramMedian"),
-      unigramBelow10Rate: spread("unigramBelow10Rate"), bigramBelow10Rate: spread("bigramBelow10Rate"),
-    };
-  }
-  return {
-    pooled, bySeed,
-    seedDeltaRanges: {
-      overall: ranges(bySeed.map(seed => seed.overall.delta)),
-      exactRoot: lengths.map((rootSyllables, index) => ({ rootSyllables, ...ranges(bySeed.map(seed => seed.exactRoot[index].delta)) })),
-      rootBuckets: BUCKETS.map((bucket, index) => ({ bucket, ...ranges(bySeed.map(seed => seed.rootBuckets[index].delta)) })),
+    spelling, ipa: pronunciation, rootSyllables: lexical.root.length, selectedAttempt: trace.selection.selectedAttempt,
+    realSpelling: scorer.isSpelling(spelling),
+    surface: projection.kind === "ineligible" ? projection : {
+      kind: "scored", phones: projection.phones, score: scorer.score(projection.phones),
+      rarePairs: scorer.rarePairs(projection.phones), realPronunciation: scorer.isPronunciation(projection.phones),
     },
   };
 }
 
-function captureProvenance(manifest: Manifest, engineLabel: string | undefined) {
+const BUCKETS = ["1", "2", "3", "4", "5+"] as const;
+type Bucket = typeof BUCKETS[number];
+export const rootBucket = (rootSyllables: number): Bucket => BUCKETS[Math.min(rootSyllables, BUCKETS.length) - 1];
+
+const CHANGE_FIELDS = [
+  "spelling", "ipa", "projectedPhones", "projectionEligibility", "rootSyllables", "selectedAttempt",
+] as const;
+export type ChangeField = typeof CHANGE_FIELDS[number];
+
+export function changedFields({ before, after }: ByArm<ScoredWord>): ChangeField[] {
+  const a = before.surface, b = after.surface;
+  const isChanged: Record<ChangeField, boolean> = {
+    spelling: before.spelling !== after.spelling,
+    ipa: before.ipa !== after.ipa,
+    projectedPhones: a.kind === "scored" && b.kind === "scored" && a.phones.join(" ") !== b.phones.join(" "),
+    projectionEligibility: a.kind !== b.kind,
+    rootSyllables: before.rootSyllables !== after.rootSyllables,
+    selectedAttempt: before.selectedAttempt !== after.selectedAttempt,
+  };
+  return CHANGE_FIELDS.filter(field => isChanged[field]);
+}
+
+const isScored = (word: ScoredWord): word is ScoredWord & { surface: ScoredSurface } => word.surface.kind === "scored";
+
+export function countChanges(pairs: readonly DrawPair[]) {
+  const fields = pairs.map(changedFields);
+  const count = (field: ChangeField) => fields.filter(changed => changed.includes(field)).length;
   return {
-    id: manifest.id, manifestSha256: digest(manifest),
-    generatorCommit: manifest.generator.commit, dirty: manifest.generator.dirty,
-    generatorSourceSha256: manifest.generator.sourceDigest,
-    effectiveConfig: manifest.generator.effectiveConfig,
-    effectiveConfigSha256: digest(manifest.generator.effectiveConfig),
-    protocolSha256: manifest.protocolDigest,
-    evaluatorSha256: manifest.evaluatorDigest, captureReferenceSha256: manifest.referenceDigest,
-    environment: manifest.environment, evaluationEnvironment: manifest.evaluationEnvironment ?? manifest.environment,
-    rootEngine: engineLabel === undefined ? { status: "unverified" as const } : { status: "declared" as const, label: engineLabel },
+    draws: pairs.length, any: fields.filter(changed => changed.length).length,
+    comparableProjections: pairs.filter(({ before, after }) => isScored(before) && isScored(after)).length,
+    spelling: count("spelling"), ipa: count("ipa"),
+    projectedPhones: count("projectedPhones"), projectionEligibility: count("projectionEligibility"),
+    rootSyllables: count("rootSyllables"), selectedAttempt: count("selectedAttempt"),
   };
 }
 
-function lexiconOptions(profile: ArchivedProtocol["profiles"][number]) {
-  const { mode, ...options } = profile.options;
-  return mode === undefined || mode === "lexicon" ? options : undefined;
+/** Count every pair of neighbouring sounds, in the draws that both arms can project. */
+export function countSoundPairs(pairs: readonly DrawPair[]) {
+  const counts = new Map<string, ByArm<number>>();
+  const tokens = { before: 0, after: 0 };
+  const comparable = pairs.filter(({ before, after }) => isScored(before) && isScored(after));
+  for (const pair of comparable) {
+    for (const arm of ARMS) {
+      const { surface } = pair[arm];
+      if (surface.kind !== "scored") continue;
+      for (const [i, sound] of surface.phones.slice(1).entries()) {
+        const symbols = `${surface.phones[i]} ${sound}`, count = counts.get(symbols) ?? { before: 0, after: 0 };
+        count[arm]++;
+        tokens[arm]++;
+        counts.set(symbols, count);
+      }
+    }
+  }
+  return {
+    comparableDraws: comparable.length, excludedDraws: pairs.length - comparable.length, tokens,
+    pairs: [...counts].sort(([a], [b]) => a < b ? -1 : 1).map(([symbols, { before, after }]) => ({
+      symbols, before, after, delta: after - before,
+      beforeShare: share(before, tokens.before).rate, afterShare: share(after, tokens.after).rate,
+    })),
+  };
 }
 
-export function validateCaptureSchedule(before: Manifest, after: Manifest, committed: ArchivedProtocol, cohort: Cohort = "development") {
+function summarizeArm(words: readonly ScoredWord[]) {
+  const scored = words.filter(isScored).map(({ surface }) => surface);
+  return {
+    draws: words.length, ineligible: words.length - scored.length, noPeers: scored.filter(({ score }) => !score.peers).length,
+    unigram: percentiles(scored.map(({ score }) => score.unigram.percentile)),
+    bigram: percentiles(scored.map(({ score }) => score.bigram.percentile)),
+    trigram: percentiles(scored.map(({ score }) => score.trigram.percentile)),
+    rarePair: share(scored.filter(({ rarePairs }) => rarePairs.length).length, scored.length),
+    realPronunciation: share(scored.filter(({ realPronunciation }) => realPronunciation).length, scored.length),
+    realSpelling: share(words.filter(({ realSpelling }) => realSpelling).length, words.length),
+  };
+}
+export type ArmSummary = ReturnType<typeof summarizeArm>;
+
+/** The single numbers that the report compares. */
+const measuresOf = ({ unigram, bigram, trigram, rarePair, realPronunciation, realSpelling }: ArmSummary) => ({
+  unigramMedian: unigram.median, unigramBelow10: unigram.below10.rate,
+  bigramMedian: bigram.median, bigramBelow10: bigram.below10.rate,
+  trigramMedian: trigram.median, trigramBelow10: trigram.below10.rate,
+  rarePair: rarePair.rate, realPronunciation: realPronunciation.rate, realSpelling: realSpelling.rate,
+});
+export type Measures = ReturnType<typeof measuresOf>;
+
+/** Each arm is filtered on its own, because a change can move a draw to another root length. */
+function compareArms(pairs: readonly DrawPair[], includes: (word: ScoredWord) => boolean = () => true) {
+  const summarizeSide = (arm: Arm) => summarizeArm(pairs.map(pair => pair[arm]).filter(includes));
+  return { before: summarizeSide("before"), after: summarizeSide("after") };
+}
+export type ArmComparison = ReturnType<typeof compareArms>;
+export const measureOf = (name: keyof Measures, arm: ArmSummary): Measure => measuresOf(arm)[name];
+export const changeIn = (name: keyof Measures, { before, after }: ArmComparison): Measure =>
+  difference(measureOf(name, before), measureOf(name, after));
+
+/** Draws that repeat an earlier draw. */
+const duplicates = (forms: readonly string[]) => share(forms.length - new Set(forms).size, forms.length);
+
+function percentileChange({ before, after }: ByArm<ScoredWord>, model: "unigram" | "bigram"): Measure {
+  const percentileOf = (word: ScoredWord) => isScored(word) ? word.surface.score[model].percentile : null;
+  return difference(percentileOf(before), percentileOf(after));
+}
+
+function summarizeSample(pairs: readonly DrawPair[]) {
+  const paired = (model: "unigram" | "bigram") => {
+    const changes = pairs.map(pair => percentileChange(pair, model)).filter(change => change !== null);
+    return { pairs: changes.length, medianChange: median(changes) };
+  };
+  return {
+    overall: compareArms(pairs),
+    byRoot: BUCKETS.map(bucket => ({ bucket, ...compareArms(pairs, word => rootBucket(word.rootSyllables) === bucket) })),
+    paired: { unigram: paired("unigram"), bigram: paired("bigram") },
+    changes: countChanges(pairs),
+  };
+}
+
+export function summarize(pairs: readonly DrawPair[], seeds: readonly number[]) {
+  const bySeed = seeds.map(seed => {
+    const sample = pairs.filter(pair => pair.seed === seed);
+    const duplicatesIn = (arm: Arm) => ({
+      duplicateSpelling: duplicates(sample.map(pair => pair[arm].spelling)),
+      duplicateIpa: duplicates(sample.map(pair => pair[arm].ipa)),
+    });
+    return { seed, ...summarizeSample(sample), duplicates: { before: duplicatesIn("before"), after: duplicatesIn("after") } };
+  });
+  return {
+    pooled: {
+      ...summarizeSample(pairs),
+      changesByRoot: BUCKETS.map(bucket =>
+        ({ bucket, ...countChanges(pairs.filter(({ before }) => rootBucket(before.rootSyllables) === bucket)) })),
+    },
+    bySeed,
+  };
+}
+export type Summaries = ReturnType<typeof summarize>;
+
+/** How one measure spreads over the seeds: in each arm, and in the change between them. */
+export const spreadOver = (seeds: Summaries["bySeed"], read: (seed: Summaries["bySeed"][number], arm: Arm) => Measure) => ({
+  before: spread(seeds.map(seed => read(seed, "before"))), after: spread(seeds.map(seed => read(seed, "after"))),
+  change: spread(seeds.map(seed => difference(read(seed, "before"), read(seed, "after")))),
+});
+
+/** Rare pairs, and the draws in each arm that contain them. */
+function countRarePairs(pairs: readonly DrawPair[]) {
+  const counts = new Map<string, RarePair & ByArm<number>>();
+  for (const pair of pairs) {
+    for (const arm of ARMS) {
+      const { surface } = pair[arm];
+      if (surface.kind !== "scored") continue;
+      for (const [key, rare] of new Map(surface.rarePairs.map(item => [item.symbols.join(" "), item]))) {
+        const count = counts.get(key) ?? { ...rare, before: 0, after: 0 };
+        count[arm]++;
+        counts.set(key, count);
+      }
+    }
+  }
+  const all = [...counts].sort(([a], [b]) => a < b ? -1 : 1).map(([, count]) => count);
+  const top = (arm: Arm) => all.filter(count => count[arm]).sort((a, b) => b[arm] - a[arm]).slice(0, RARE_PAIRS_LISTED);
+  return { distinct: all.length, top: { before: top("before"), after: top("after") }, pairs: all };
+}
+
+interface Candidate { pair: DrawPair; change: number; traces: ByArm<Trace> }
+
+/** Add a candidate to the largest changes so far. On a tie, the earlier draw stays first. */
+export function keepLargest<T extends { change: number }>(largest: T[], candidate: T): void {
+  largest.push(candidate);
+  largest.sort((a, b) => Math.abs(b.change) - Math.abs(a.change)).splice(MOVERS_PER_DIRECTION);
+}
+
+/** Why a word's pair percentile moved: the counts behind each score, and the pairs that changed. */
+function explainMover({ pair, change, traces }: Candidate, scorer: Scorer) {
+  const phones = (arm: Arm) => { const { surface } = pair[arm]; return surface.kind === "scored" ? surface.phones : []; };
+  const a = scorer.referenceBigrams(phones("before")), b = scorer.referenceBigrams(phones("after"));
+  return {
+    ...pair, change, traces, trace: traceChanges(traces.before, traces.after),
+    contributions: { before: scorer.explain(phones("before")), after: scorer.explain(phones("after")) },
+    changedReferencePairs: Array.from({ length: Math.max(a.length, b.length) }, (_, position) =>
+      ({ position, before: a.at(position) ?? null, after: b.at(position) ?? null }))
+      .filter(({ before, after }) => before?.symbols.join(" ") !== after?.symbols.join(" ")),
+  };
+}
+
+export interface PacketInput { before: string; after: string; cohort: Cohort }
+
+/** The seeds that both captures drew their default words from. */
+export function sharedSeeds(before: Manifest, after: Manifest, cohort: Cohort): number[] {
   if (before.cohort !== cohort || after.cohort !== cohort || before.protocolDigest !== after.protocolDigest) {
     throw new Error(`UCI captures must share one ${cohort} protocol.`);
   }
-  const expected = committed.profiles.find(profile => profile.id === PROFILE);
-  if (!expected) throw new Error(`Committed protocol has no ${PROFILE} profile.`);
-  const expectedOptions = lexiconOptions(expected);
-  if (!expectedOptions) throw new Error(`Committed ${PROFILE} profile must use lexicon generation.`);
-  for (const { protocol, artifacts } of [before, after]) {
-    validateProtocol(protocol);
-    const profile = protocol.profiles.find(entry => entry.id === PROFILE);
-    const options = profile && lexiconOptions(profile);
-    if (protocol.wordsPerReplicate !== committed.wordsPerReplicate || !profile || !options || digest(options) !== digest(expectedOptions) ||
-        digest(profile.seeds[cohort]) !== digest(expected.seeds[cohort])) {
-      throw new Error(`Capture does not match the committed ${PROFILE}/${cohort} schedule.`);
-    }
-    const pinned = new Set(artifacts.map(item => item.file));
-    for (const entry of protocol.profiles) {
-      for (const seed of entry.seeds[cohort]) {
-        if (!pinned.has(`words/${entry.id}-${seed}.jsonl.gz`)) throw new Error(`Capture is missing the ${entry.id}/${seed} word shard.`);
-      }
-    }
-  }
-  return { profile: PROFILE, cohort, seeds: expected.seeds[cohort], drawsPerSeed: committed.wordsPerReplicate };
+  const profile = before.protocol.profiles.find(({ id }) => id === PROFILE);
+  if (!profile) throw new Error(`The captures have no ${PROFILE} profile.`);
+  return profile.seeds[cohort];
 }
 
-async function scorerSourcePin() {
-  const local = await collectFiles(ROOT, "evaluation/quality/uci");
-  const dependencies = [
-    "evaluation/quality/capture.ts", "evaluation/quality/generator-checkout.ts", "evaluation/quality/git.ts", "evaluation/quality/serialization.ts",
-    "evaluation/corpus/cmu.ts", "evaluation/review/wordlikeness/model.ts",
-    "src/phonology/identity.ts", "src/core/stage-streams.ts", "src/utils/pronunciation.ts",
-  ];
-  const sources = [...local.map(({ path, content }) => ({ path, sha256: sha256(content) })),
-    ...await Promise.all(dependencies.map(async path => ({ path, sha256: sha256(await readFile(join(ROOT, path))) })))];
-  return { version: SCORER_VERSION, sourceSha256: digest(sources), sources, node: process.version };
-}
+export async function buildPacket({ before: beforeRun, after: afterRun, cohort }: PacketInput) {
+  const runs: ByArm<Run> = { before: await readRun(beforeRun), after: await readRun(afterRun) };
+  const { protocol } = runs.before.manifest;
+  const seeds = sharedSeeds(runs.before.manifest, runs.after.manifest, cohort);
+  const { rows, spellings, descriptorSha256 } = await loadReference();
+  const scorer = fitScorer(rows, spellings);
 
-interface PacketInput {
-  cohort?: Cohort;
-  before: string;
-  after: string;
-  engineLabels?: Partial<ByArm<string>>;
-  /** Programmatic callers can pin a smaller capture protocol. The CLI always uses the repository protocol. */
-  protocolPath?: string;
-}
-
-export async function buildPacket(input: PacketInput) {
-  const [before, after, source, committed, scorerPin] = await Promise.all([
-    readRun(input.before, true), readRun(input.after, true), loadSurfaceScorer(),
-    readFile(input.protocolPath ?? join(ROOT, "evaluation/quality/protocol.json"), "utf8"), scorerSourcePin(),
-  ]);
-  const defaultProtocol: ArchivedProtocol = JSON.parse(committed);
-  const schedule = validateCaptureSchedule(before.manifest, after.manifest, defaultProtocol, input.cohort);
-  const rows: DrawEvidence[] = [];
-  const examples: Example[] = [];
-  const changedDraws: ChangedDraw[] = [];
-  const buckets = new Map(BUCKETS.map(bucket => [bucket, { positive: [] as Mover[], negative: [] as Mover[] }]));
-  for (const seed of schedule.seeds) {
-    const iterateBefore = readCapturedDraws(input.before, before.manifest, PROFILE, seed);
-    const iterateAfter = readCapturedDraws(input.after, after.manifest, PROFILE, seed);
-    try {
-      for (let index = 0; index <= schedule.drawsPerSeed; index++) {
-        const [left, right] = await Promise.all([iterateBefore.next(), iterateAfter.next()]);
-        if (left.done || right.done) {
-          if (!left.done || !right.done || index !== schedule.drawsPerSeed) throw new Error(`Unequal capture size for seed ${seed}.`);
-          break;
-        }
-        const { key, traces } = pairIdentity(left.value, right.value);
-        const a = observe(left.value.word, source);
-        const b = observe(right.value.word, source);
-        const row = { ...key, before: a, after: b };
-        rows.push(row);
-        const fields = changedFields(row);
-        const changes = fields.length ? traceChanges(traces.before, traces.after) : null;
-        if (changes) changedDraws.push({ ...key, rowIndex: rows.length - 1, fields, trace: changes });
-        const bigramDelta = difference(percentile(row.before.surface, "bigram"), percentile(row.after.surface, "bigram"));
-        const example = { ...row, bigramDelta };
-        if (index < EXAMPLES_PER_SEED) examples.push(example);
-        if (changes && bigramDelta !== null && bigramDelta !== 0 && a.surface.kind === "scored" && b.surface.kind === "scored") {
-          const leftPhones = a.surface.phones;
-          const rightPhones = b.surface.phones;
-          const direction = bigramDelta > 0 ? 1 : -1;
-          const bucket = buckets.get(rootBucket(a.rootSyllables));
-          if (!bucket) throw new Error("Invalid root bucket.");
-          insertMover(direction === 1 ? bucket.positive : bucket.negative, { ...key, bigramDelta }, direction, schedule.seeds, () => ({
-            ...example, bigramDelta, changes, traces,
-            contributions: { before: source.scorer.explain(leftPhones), after: source.scorer.explain(rightPhones) },
-            changedReferencePairs: changedReferencePairs(source.scorer, leftPhones, rightPhones),
-          }));
-        }
-      }
-    } finally {
-      await Promise.all([iterateBefore.return(undefined), iterateAfter.return(undefined)]);
+  const pairs: DrawPair[] = [];
+  const changed: (PairKey & { rowIndex: number; fields: ChangeField[]; trace: ReturnType<typeof traceChanges> })[] = [];
+  const movers = BUCKETS.map(bucket => ({ bucket, higher: [] as Candidate[], lower: [] as Candidate[] }));
+  const engines: ByArm<string | undefined> = { before: undefined, after: undefined };
+  for (const seed of seeds) {
+    const afterDraws = readDraws(afterRun, runs.after.manifest, PROFILE, seed);
+    for await (const left of readDraws(beforeRun, runs.before.manifest, PROFILE, seed)) {
+      const { value: right } = await afterDraws.next();
+      const { random, traces } = pairTraces(left, right);
+      for (const arm of ARMS) engines[arm] ??= traces[arm].engine;
+      const key = { profile: PROFILE, seed, drawIndex: left.drawIndex, random };
+      const pair: DrawPair = { ...key, before: scoreWord(left.word, scorer), after: scoreWord(right.word, scorer) };
+      const fields = changedFields(pair);
+      if (fields.length) changed.push({ ...key, rowIndex: pairs.length, fields, trace: traceChanges(traces.before, traces.after) });
+      pairs.push(pair);
+      const change = percentileChange(pair, "bigram");
+      if (!change) continue;
+      const { higher, lower } = movers[BUCKETS.indexOf(rootBucket(pair.before.rootSyllables))];
+      keepLargest(change > 0 ? higher : lower, { pair, change, traces });
     }
   }
+  const explained = (candidates: readonly Candidate[]) => candidates.map(candidate => explainMover(candidate, scorer));
   return {
-    schemaVersion: 3, schedule, committedProtocolSha256: sha256(committed),
-    captureProtocol: before.manifest.protocol,
+    schemaVersion: 4,
+    schedule: { profile: PROFILE, cohort, seeds, drawsPerSeed: protocol.wordsPerReplicate },
     captures: {
-      before: captureProvenance(before.manifest, input.engineLabels?.before),
-      after: captureProvenance(after.manifest, input.engineLabels?.after),
+      before: { manifest: runs.before.manifest, rootEngine: engines.before ?? null },
+      after: { manifest: runs.after.manifest, rootEngine: engines.after ?? null },
     },
-    metric: { tailStrictlyBelow: TAIL_THRESHOLD, scorer: scorerPin, reference: {
-      descriptor: source.descriptor, descriptorSha256: source.descriptorSha256,
-    }, guide: {
-      version: GUIDE_VERSION,
-      trigram: { order: 3, smoothing: TRIGRAM_SMOOTHING, vocabulary: source.trigram.vocabulary },
-      rarePair: { maxReferenceRows: RARE_PAIR_MAX_ROWS, reference: source.membership.referenceRarePairRate },
-    } },
-    summaries: summarizeDraws(rows, schedule.seeds),
-    guide: summarizeGuide(rows, schedule.seeds),
-    examples, changedDraws, generatedPairs: generatedPairCounts(rows),
-    movers: [...buckets].map(([beforeRootBucket, directions]) => ({ beforeRootBucket, ...directions })),
-    draws: rows,
+    metric: {
+      scorer: SCORER_VERSION, referenceSha256: descriptorSha256,
+      trigram: { smoothing: TRIGRAM_SMOOTHING, vocabulary: scorer.vocabulary },
+      rarePair: { maxReferenceRows: RARE_PAIR_MAX_ROWS, reference: share(scorer.referenceRarePairs, rows.length) },
+    },
+    summaries: summarize(pairs, seeds), rarePairs: countRarePairs(pairs), generatedPairs: countSoundPairs(pairs),
+    examples: pairs.filter(({ drawIndex }) => drawIndex < EXAMPLES_PER_SEED)
+      .map(pair => ({ ...pair, change: percentileChange(pair, "bigram") })),
+    changedDraws: changed,
+    movers: movers.map(({ bucket, higher, lower }) => ({ bucket, higher: explained(higher), lower: explained(lower) })),
+    draws: pairs,
   };
 }
-
 export type Packet = Awaited<ReturnType<typeof buildPacket>>;
 
+/** Write `packet.json` and `packet.md` into a new directory. */
 export async function writePacket(input: PacketInput, out: string) {
+  const packet = await buildPacket(input);
   await mkdir(out);
-  const created: string[] = [];
-  try {
-    const packet = await buildPacket(input);
-    const files = [["packet.json", `${JSON.stringify(packet)}\n`], ["packet.md", renderPacket(packet)]];
-    for (const [name, contents] of files) {
-      const path = join(out, name);
-      const file = await open(path, "wx");
-      created.push(path);
-      try {
-        await file.writeFile(contents);
-      } finally {
-        await file.close();
-      }
-    }
-    return { ...packet.summaries.pooled.overall, outputChanges: packet.summaries.pooled.outputChanges.overall, guide: packet.guide.pooled };
-  } catch (error) {
-    await Promise.all(created.map(path => unlink(path)));
-    await rmdir(out);
-    throw error;
-  }
+  await writeFile(join(out, "packet.json"), `${JSON.stringify(packet)}\n`);
+  await writeFile(join(out, "packet.md"), renderPacket(packet));
+  const { overall, changes } = packet.summaries.pooled;
+  return { ...overall, changes };
 }

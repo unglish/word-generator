@@ -1,104 +1,89 @@
+/** `npm run quality:capture`, `:compare`, `:verify`, `:rescore` and `:pr`. See docs/quality-baselines.md for their arguments. */
 import { mkdir, readFile } from "node:fs/promises";
-import { dirname, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { parseArgs } from "node:util";
-import { captureRun, readRun, rescoreRun } from "./capture.js";
+import { parseArgs, type ParseArgsConfig } from "node:util";
+import { captureRun, rescoreRun } from "./capture.js";
 import { compareRuns } from "./compare.js";
-import type { ArchivedProtocol, Cohort } from "./model.js";
+import type { ArchivedProtocol, Cohort, RunSummary } from "./model.js";
 import { compareWithMergeBase, writeComparison } from "./regenerate.js";
+import { readRun } from "./run-files.js";
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
-
-/** Report malformed arguments as one line, like every other refusal, rather than a stack trace. */
-function parseOptions<T>(parse: () => T): T {
-  try {
-    return parse();
-  } catch (error) {
-    console.error(error instanceof Error ? error.message : "Invalid arguments.");
-    process.exit(1);
-  }
-}
+const root = fileURLToPath(new URL("../../", import.meta.url));
 const [command, ...args] = process.argv.slice(2);
-const { values, tokens } = parseOptions(() => parseArgs({ args, tokens: true, options: {
-  id: { type: "string" }, out: { type: "string" }, run: { type: "string" },
-  baseline: { type: "string" }, candidate: { type: "string" }, previous: { type: "string" },
-  cohort: { type: "string", default: "development" }, protocol: { type: "string" },
-  "generator-root": { type: "string" }, base: { type: "string", default: "origin/main" },
-  probe: { type: "string", multiple: true }, "strict-environment": { type: "boolean", default: false },
-  "root-engine": { type: "string" },
-} }));
+const parse = <T extends NonNullable<ParseArgsConfig["options"]>>(options: T) => parseArgs({ args, options }).values;
+const text = { type: "string" } as const;
+const schedule = {
+  cohort: { type: "string", default: "development" },
+  protocol: { type: "string", default: join(root, "evaluation/quality/protocol.json") },
+} as const;
+const progress = console.log;
 
-const COMMAND_OPTIONS: Record<string, readonly string[]> = {
-  capture: ["id", "out", "cohort", "protocol", "generator-root", "root-engine"],
-  rescore: ["run", "id", "out"],
-  verify: ["run"],
-  compare: ["baseline", "candidate", "previous", "out", "probe", "strict-environment"],
-  pr: ["base", "out", "cohort", "protocol"],
-};
-
-/** Refuse options a command would otherwise silently ignore, such as `pr --generator-root`. */
-function rejectUnusedOptions(): void {
-  const allowed = COMMAND_OPTIONS[command ?? ""];
-  if (!allowed) return;
-  const unused = tokens.find(token => token.kind === "option" && !allowed.includes(token.name));
-  if (unused?.kind === "option") throw new Error(`--${unused.name} does not apply to ${command}.`);
-}
-
-function required(key: "id" | "out" | "run" | "baseline" | "candidate"): string {
-  const value = values[key];
-  if (!value) throw new Error(`--${key} is required.`);
+function required(value: string | undefined, name: string): string {
+  if (!value) throw new Error(`--${name} is required.`);
   return value;
 }
+const path = (value: string | undefined, name: string): string => resolve(required(value, name));
 
-function cohort(): Cohort {
-  if (values.cohort !== "development" && values.cohort !== "validation") throw new Error("--cohort must be development or validation.");
-  return values.cohort;
+async function readSchedule(values: { cohort: string; protocol: string }): Promise<{ cohort: Cohort; protocol: ArchivedProtocol }> {
+  const { cohort } = values;
+  if (cohort !== "development" && cohort !== "validation") throw new Error("--cohort must be development or validation.");
+  return { cohort, protocol: JSON.parse(await readFile(resolve(values.protocol), "utf8")) };
 }
+const words = ({ profiles }: RunSummary): string =>
+  profiles.reduce((total, profile) => total + profile.words, 0).toLocaleString();
 
-async function protocol(): Promise<ArchivedProtocol> {
-  const path = resolve(values.protocol ?? resolve(root, "evaluation/quality/protocol.json"));
-  return JSON.parse(await readFile(path, "utf8")) as ArchivedProtocol;
-}
-
-const words = (summary: { profiles: Array<{ words: number }> }): string =>
-  summary.profiles.reduce((total, profile) => total + profile.words, 0).toLocaleString();
-
-try {
-  rejectUnusedOptions();
-  if (command === "capture") {
-    const out = resolve(required("out"));
-    const generatorRoot = values["generator-root"] ? resolve(values["generator-root"]) : undefined;
+async function run(): Promise<string> {
+  switch (command) {
+  case "capture": {
+    const values = parse({ id: text, out: text, ...schedule, "generator-root": text, "root-engine": text });
+    const out = path(values.out, "out");
+    const generatorRoot = values["generator-root"] && resolve(values["generator-root"]);
     const summary = await captureRun({
-      root, generatorRoot, out, id: required("id"), cohort: cohort(), protocol: await protocol(),
-      rootEngine: values["root-engine"], progress: console.log,
+      root, generatorRoot, out, id: required(values.id, "id"), ...await readSchedule(values),
+      rootEngine: values["root-engine"], progress,
     });
-    console.log(`Captured ${words(summary)} traced outputs: ${out}`);
-  } else if (command === "rescore") {
-    const out = resolve(required("out"));
-    const summary = await rescoreRun({ root, input: resolve(required("run")), out, id: required("id"), progress: console.log });
-    console.log(`Rescored ${words(summary)} archived outputs without generation: ${out}`);
-  } else if (command === "verify") {
-    const run = await readRun(resolve(required("run")), true);
-    console.log(`Verified every archived artifact for ${run.manifest.id}.`);
-  } else if (command === "compare") {
-    const baseline = await readRun(resolve(required("baseline")));
-    const candidate = await readRun(resolve(required("candidate")));
-    const previous = values.previous ? await readRun(resolve(values.previous)) : undefined;
-    const probes = await Promise.all((values.probe ?? []).map(async path => (await readRun(resolve(path))).manifest));
-    const report = compareRuns({ baseline, candidate, previous }, { probes, strictEnvironment: values["strict-environment"] });
-    const out = resolve(required("out"));
+    return `Captured ${words(summary)} traced outputs: ${out}`;
+  }
+  case "rescore": {
+    const values = parse({ run: text, id: text, out: text });
+    const out = path(values.out, "out");
+    const summary = await rescoreRun({ root, input: path(values.run, "run"), out, id: required(values.id, "id"), progress });
+    return `Rescored ${words(summary)} archived outputs without generation: ${out}`;
+  }
+  case "verify": {
+    const { manifest } = await readRun(path(parse({ run: text }).run, "run"), true);
+    return `Verified every archived artifact for ${manifest.id}.`;
+  }
+  case "compare": {
+    const values = parse({
+      baseline: text, candidate: text, previous: text, out: text,
+      probe: { type: "string", multiple: true, default: [] }, "strict-environment": { type: "boolean" },
+    });
+    const out = path(values.out, "out");
+    const probes = await Promise.all(values.probe.map(async probe => (await readRun(resolve(probe))).manifest));
+    const report = compareRuns({
+      baseline: await readRun(path(values.baseline, "baseline")), candidate: await readRun(path(values.candidate, "candidate")),
+      previous: values.previous ? await readRun(resolve(values.previous)) : undefined,
+    }, { probes, strictEnvironment: values["strict-environment"] });
     await mkdir(dirname(out), { recursive: true });
     await mkdir(out);
     await writeComparison(out, report);
-    console.log(`Compared verified summaries: ${out}`);
-  } else if (command === "pr") {
-    const out = resolve(values.out ?? resolve(root, "memory/quality-pr", new Date().toISOString().replace(/[:.]/g, "-")));
-    await compareWithMergeBase({ root, base: values.base, out, cohort: cohort(), protocol: await protocol(), progress: console.log });
-    console.log(`Compared the merge base with ${values.base} against the current checkout: ${resolve(out, "comparison.md")}`);
-  } else {
-    throw new Error("Use capture, rescore, verify, compare, or pr. See docs/quality-baselines.md for arguments.");
+    return `Compared verified summaries: ${out}`;
   }
+  case "pr": {
+    const values = parse({ base: { type: "string", default: "origin/main" }, out: text, ...schedule });
+    const out = resolve(values.out ?? join(root, "memory/quality-pr", new Date().toISOString().replace(/[:.]/g, "-")));
+    await compareWithMergeBase({ root, base: values.base, out, ...await readSchedule(values), progress });
+    return `Compared the merge base with ${values.base} against the current checkout: ${join(out, "comparison.md")}`;
+  }
+  default: throw new Error("Use capture, rescore, verify, compare, or pr. See docs/quality-baselines.md for arguments.");
+  }
+}
+
+try {
+  console.log(await run());
 } catch (error) {
-  console.error(error instanceof Error ? error.message : "Quality benchmark failed.");
+  console.error(error instanceof Error ? error.message : error);
   process.exitCode = 1;
 }
