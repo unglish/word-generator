@@ -405,8 +405,9 @@ through homographs and missed stripping outside the sample remain limitations.
 
 ## Reproduce
 
-Run these Phase 1 commands from commit `0de88f5c`. The ledger digest includes
-the configuration snapshot and implementation at that revision. Download the
+Run these Phase 1 commands from a checkout of commit `0de88f5c`, which holds the
+tools. The ledger digest includes the configuration snapshot and implementation
+at that revision. Download the
 versioned inputs and check these raw SHA-256 values. The builder and verifier
 enforce the same pins and the joint selected-entry digest.
 

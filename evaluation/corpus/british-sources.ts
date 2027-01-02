@@ -1,4 +1,6 @@
 /** The two published word lists behind the British data, pinned, and how to read them. */
+import type { SpokenSound } from "./british-sounds.js";
+import { ensure } from "./tallies.js";
 
 /** MIT, copyright 2017 Jose Llarena. */
 export const BRITFONE = {
@@ -16,26 +18,18 @@ export const VARCON = {
   sha256: "340858b990255ec409adcf7faaf2b992aa2a76a16f30b4b9e2663863191dba33",
 } as const;
 
-/** A sound of a pronunciation. Only a vowel has stress: 1 primary, 2 secondary. */
-export interface SpokenSound {
-  sound: string;
-  stress: 0 | 1 | 2;
-}
-
-/** Britfone's symbols for the generator's sounds. A `null` is written the same way. */
-const BRITFONE_SOUNDS: Readonly<Record<string, string | null>> = {
-  "iː": "i:", i: "i:", "ɪ": null, "ɛ": null, "æ": null, "ɐ": "ʌ", "ɒ": null, "ɑː": "ɑ", "ɔː": "ɔ", "ʊ": null, "uː": "u",
-  "ɜː": "ɜ", "ə": null, "eɪ": null, "aɪ": null, "ɔɪ": null, "aʊ": null, "əʊ": null, "ɪə": null, "ɛə": null, "ʊə": null,
-  "ɹ": "r", b: null, d: null, "dʒ": null, f: null, g: null, h: null, j: null, k: null, l: null, m: null, n: null, p: null,
-  s: null, t: null, "tʃ": null, v: null, w: null, z: null, "ð": null, "ŋ": null, "ʃ": null, "ʒ": null, "θ": null,
-};
+/** The generator's sound for each Britfone symbol: those it writes another way, then those it writes the same way. */
+const BRITFONE_SOUNDS = new Map([
+  ["iː", "i:"], ["i", "i:"], ["ɐ", "ʌ"], ["ɑː", "ɑ"], ["ɔː", "ɔ"], ["uː", "u"], ["ɜː", "ɜ"], ["ɹ", "r"],
+  ..."ɪ ɛ æ ɒ ʊ ə eɪ aɪ ɔɪ aʊ əʊ ɪə ɛə ʊə b d dʒ f g h j k l m n p s t tʃ v w z ð ŋ ʃ ʒ θ".split(" ")
+    .map((symbol): [string, string] => [symbol, symbol]),
+]);
 
 function parseSound(symbol: string): SpokenSound {
   const stress = symbol.startsWith("ˈ") ? 1 : symbol.startsWith("ˌ") ? 2 : 0;
-  const bare = stress ? symbol.slice(1) : symbol;
-  const sound = BRITFONE_SOUNDS[bare];
-  if (sound === undefined) throw new Error(`Unknown Britfone symbol "${symbol}".`);
-  return { sound: sound ?? bare, stress };
+  const sound = BRITFONE_SOUNDS.get(stress ? symbol.slice(1) : symbol);
+  if (!sound) throw new Error(`Unknown Britfone symbol "${symbol}".`);
+  return { sound, stress };
 }
 
 /** Every pronunciation of each word, by its lowercase spelling. Lines look like `LEISURE(1), l ˈɛ ʒ ə`. */
@@ -45,8 +39,7 @@ export function parseBritfone(text: string): Map<string, SpokenSound[][]> {
     if (!line) continue;
     const [, word, sounds] = /^(.+?)(?:\(\d+\))?, (.+)$/.exec(line.trimEnd()) ?? [];
     if (!word) throw new Error(`Unreadable Britfone line: ${line}`);
-    const spelling = word.toLowerCase();
-    words.set(spelling, [...words.get(spelling) ?? [], sounds.split(" ").map(parseSound)]);
+    ensure(words, word.toLowerCase(), () => []).push(sounds.split(" ").map(parseSound));
   }
   return words;
 }
@@ -85,7 +78,7 @@ export function parseVarcon(text: string): Map<string, string> {
     const american = usual("A"), other = usual("B");
     if (!american || !other) continue;
     const { word } = american.tags.includes("B.") ? american : other;
-    british.set(american.word, (british.get(american.word) ?? new Set()).add(word));
+    ensure(british, american.word, () => new Set<string>()).add(word);
   }
   return new Map([...british].flatMap(([american, senses]) => {
     const [word] = senses;

@@ -9,21 +9,18 @@ a guide for review packets, not a gate. No test reads its rates.
 ## Run
 
 ```sh
-npm run report:sound-sequences -- --aligned "$ALIGNED_DIR/aligned.jsonl" --out /tmp/sound-sequences.md \
+npm run report:sound-sequences -- --out /tmp/sound-sequences.md \
 	[--words 20000] [--first-seed 2604000] [--min-count 10] [--top 100]
 ```
 
-`aligned.jsonl` is the aligned corpus that `npm run align:writer-roots` writes
-([Writer alignment](cmu-writer-alignment.md)). Use the corpus that the writer
-tables record. The report prints the corpus's SHA-256 and says whether it
-matches. The output file must not exist. Two runs on the same commit give the
-same bytes. Keep the output out of the repository and put the numbers in the PR
+You need the tag `archive/pr-568`, which holds the dictionary's roots. The
+output file must not exist. Two runs on the same commit give the same bytes.
+Keep the output out of the repository and put the numbers in the PR
 description ([where evidence lives](experiments.md#where-evidence-lives)).
 
 ## What it counts
 
-- **Roots.** The dictionary side is every root of the aligned corpus, one vote
-  each, counted at run time. The sample is `word.lexical.root` of
+- **Roots.** The dictionary side is the 20,851 audited roots, one vote each. The sample is `word.lexical.root` of
   `generateWord({ seed })` for `--words` consecutive seeds.
 - **Syllables.** One parser splits both sides again, so a sequence's boundaries
   depend on its sounds and not on which side split it. Each consonant run
@@ -74,8 +71,8 @@ reduces to /ə/, while the dictionary maps CMU's unstressed `AH0` to /ə/.
 
 ## Code
 
-`evaluation/corpus/sound-sequences.ts` holds the parser, the sequences and the
-ranking as pure functions. It names no sound. `evaluation/corpus/sound-sequences-cli.ts`
-reads the corpus, draws the sample and writes the report.
+`evaluation/corpus/sound-sequences.ts` holds the sequences and the ranking as
+pure functions that name no sound, and the command that draws the sample and
+writes the report.
 `evaluation/review/sound-sequences.test.ts` checks the mechanics on made-up
 roots.

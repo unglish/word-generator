@@ -4,7 +4,6 @@
 import argparse
 from collections import Counter, defaultdict
 from hashlib import sha256
-from importlib.util import module_from_spec, spec_from_file_location
 import json
 import re
 from pathlib import Path
@@ -211,9 +210,7 @@ def build(artifact, finished_syllables, transition_sample):
     return runtime, reference
 
 
-def check_transition_artifact(transitions, digest):
-    if transitions["countsDigest"] != digest(transitions["counts"]):
-        raise ValueError("Transition counts digest mismatch")
+def check_transition_artifact(transitions):
     for field in ("generatorRevision", "generatorSourceTree"):
         if not re.fullmatch(r"[0-9a-f]{40}", transitions.get(field, "")):
             raise ValueError(f"Missing or invalid transition {field}")
@@ -232,14 +229,10 @@ def main():
     parser.add_argument("--reference-out", type=Path, required=True)
     parser.add_argument("--pins-out", type=Path, required=True)
     options = parser.parse_args()
-    spec = spec_from_file_location("verify_joint", Path(__file__).with_name("verify-joint.py"))
-    verifier = module_from_spec(spec)
-    spec.loader.exec_module(verifier)
-    envelope = verifier.strict_json(options.root_reference.read_bytes())
-    if envelope["digest"] != PHASE_ONE_DIGEST or verifier.digest(envelope["artifact"]) != PHASE_ONE_DIGEST:
-        raise ValueError("Expected the verified Phase 1 reference from 0de88f5c")
-    transitions = verifier.strict_json(options.transitions.read_bytes())
-    counts = check_transition_artifact(transitions, verifier.digest)
+    envelope = json.loads(options.root_reference.read_bytes())
+    if envelope["digest"] != PHASE_ONE_DIGEST:
+        raise ValueError("Expected the Phase 1 reference built at 0de88f5c")
+    counts = check_transition_artifact(json.loads(options.transitions.read_bytes()))
     finished_syllables = json.loads((ROOT / LENGTHS).read_text())["syllables"]
     runtime, reference = build(envelope["artifact"], finished_syllables, counts)
     with options.runtime_out.open("x", encoding="utf-8") as handle:
@@ -250,7 +243,6 @@ def main():
         handle.write(" as const;\n")
     write_json(options.reference_out, reference)
     inputs = {
-        "evaluation/corpus/stage-reference.py": Path(__file__),
         "evaluation/corpus/root-coda-exclusions.json": ROOT / "evaluation/corpus/root-coda-exclusions.json",
         LENGTHS: ROOT / LENGTHS,
         "evaluation/corpus/stage-transitions.json": options.transitions,

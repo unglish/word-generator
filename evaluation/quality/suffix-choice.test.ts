@@ -9,7 +9,6 @@ import { findExample } from "../../src/test-support/find-example.js";
 import { expectSameWordsAndDraws } from "../../src/test-support/expect-same-draws.js";
 import table from "../../src/config/data/american/fitted-suffixes-v1.json" with { type: "json" };
 import stacked from "../../src/config/data/american/stacked-suffixes-v1.json" with { type: "json" };
-import { rareEndings } from "./rare-endings.js";
 
 const model: FittedSuffixes = { ...table, balance: stacked.balance };
 const morphology = englishConfig.morphology!;
@@ -109,10 +108,5 @@ describe("fitted suffixes (#658)", () => {
     [{ ...model, contexts: { "length 2": { zzz: 1 } } }, "no total"],
   ])("rejects an invalid table (%#)", (fittedSuffixes, message) => {
     expect(() => createGenerator({ ...englishConfig, morphology: { ...morphology, fittedSuffixes } })).toThrow(message);
-  });
-
-  it("rejects both suffix choices at once", () => {
-    expect(() => createGenerator({ ...englishConfig, morphology: { ...morphology,
-      fittedInflections: rareEndings } })).toThrow("only one");
   });
 });

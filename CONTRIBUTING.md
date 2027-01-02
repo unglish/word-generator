@@ -164,7 +164,7 @@ British English is the example to follow. A new variety needs:
 
 1. **Vowels** in `src/elements/`. Every variety shares the consonants.
 2. **Dictionary counts** in `src/config/data/<variety>/`. Give its roots to the
-   builders in `evaluation/corpus/`, as `build-british-data.ts` does. Save each
+   builders in `evaluation/corpus/`, as `fitBritish` in `fit.ts` does. Save each
    source's licence as `data/<variety>/<SOURCE>-LICENSE.txt`, so that the package
    ships it.
 3. **A config** in `src/config/`, built by `englishVariety`. If a rule doesn't fit

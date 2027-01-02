@@ -1,191 +1,150 @@
-import { createHash } from "node:crypto";
-import type { Phoneme, Syllable } from "../../src/types.js";
-import { fitIdentity } from "./fit-tables.js";
-import type { inferSyllables } from "./syllabified-reference.js";
-import type { MappedPhone } from "./variety-adapter.js";
+/** Spell real roots with a writer, and count how often it gets them right (#604 W2). */
+import type { LanguageConfig } from "../../src/config/language.js";
+import { englishConfig } from "../../src/config/english.js";
+import "../../src/core/writers/builtin.js";
+import { configSections } from "../../src/core/config-sections.js";
+import { createWriter, writeRoot } from "../../src/core/writers/registry.js";
+import type { Syllable } from "../../src/types.js";
+import { createSeededRng, type RNG } from "../../src/utils/random.js";
+import { FOLD_COUNT, FOLD_KEY, foldOf, hash32 } from "./folds.js";
+import type { CorpusRoot } from "./roots.js";
+import { bump, type Tally } from "./tallies.js";
 
-export const REAL_WORD_SCORE_VERSION = "writer-real-word-score-v1";
-export const FOLD_COUNT = 10;
-export const FOLD_KEY = "writer-real-word-fold-v1";
 export const SEED_KEY = "writer-real-word-seed-v1";
-export const BUCKETS = ["1", "2", "3", "4+"] as const;
-export type Bucket = typeof BUCKETS[number];
 export const REDUCED_VOWEL = "ə";
 
-const hashU32 = (text: string) => createHash("sha256").update(text).digest().readUInt32BE(0);
-
-/** A spelling's hold-out fold depends on the spelling alone, never on list position. */
-export const foldOf = (spelling: string) => hashU32(`${FOLD_KEY}:${spelling}`) % FOLD_COUNT;
-
 /** A target's writer seed depends on its spelling and the replicate alone. */
-export const writerSeed = (spelling: string, replicate: number) => hashU32(`${SEED_KEY}:${replicate}:${spelling}`);
-
-export const bucketOf = (syllableCount: number): Bucket => syllableCount >= 4 ? "4+" : String(syllableCount) as Bucket;
+export const writerSeed = (spelling: string, replicate: number): number => hash32(`${SEED_KEY}:${replicate}:${spelling}`);
 
 /** Letter trigrams with `^` and `$` word-edge markers. */
 export function trigrams(spelling: string): string[] {
   const marked = `^${spelling}$`;
-  return Array.from({ length: Math.max(0, marked.length - 2) }, (_, i) => marked.slice(i, i + 3));
+  return Array.from({ length: spelling.length }, (_, i) => marked.slice(i, i + 3));
 }
 
-export interface TrigramReference {
-  spellings: ReadonlySet<string>;
-  total: ReadonlyMap<string, number>;
-  byFold: ReadonlyArray<ReadonlyMap<string, number>>;
-}
-
-export function trigramReference(spellings: readonly string[]): TrigramReference {
-  const total = new Map<string, number>();
-  const byFold = Array.from({ length: FOLD_COUNT }, () => new Map<string, number>());
+/** The ordinary spellings, and how often each trigram occurs in them: in all, and in each fold. */
+export function trigramReference(spellings: readonly string[]) {
+  const total: Tally = new Map();
+  const byFold = Array.from({ length: FOLD_COUNT }, (): Tally => new Map());
   for (const spelling of spellings) {
-    const fold = byFold[foldOf(spelling)];
     for (const trigram of trigrams(spelling)) {
-      total.set(trigram, (total.get(trigram) ?? 0) + 1);
-      fold.set(trigram, (fold.get(trigram) ?? 0) + 1);
+      bump(total, trigram);
+      bump(byFold[foldOf(spelling)], trigram);
     }
   }
   return { spellings: new Set(spellings), total, byFold };
 }
+type TrigramReference = ReturnType<typeof trigramReference>;
 
 /** Rare: some trigram occurs in no reference spelling outside the held-out fold. */
-export function isRare(reference: TrigramReference, spelling: string, heldOutFold: number): boolean {
-  const heldOut = reference.byFold[heldOutFold];
-  return trigrams(spelling).some(trigram => (reference.total.get(trigram) ?? 0) - (heldOut.get(trigram) ?? 0) < 1);
+export const isRare = ({ total, byFold }: TrigramReference, spelling: string, heldOutFold: number): boolean =>
+  trigrams(spelling).some(trigram => (total.get(trigram) ?? 0) === (byFold[heldOutFold].get(trigram) ?? 0));
+
+const phonemes = new Map([...englishConfig.phonology.phonemes].reverse().map(phoneme => [phoneme.sound, phoneme]));
+const STRESS_MARKS = { 0: undefined, 1: "ˈ", 2: "ˌ" } as const;
+
+/** What a writer spells: the root in the generator's phonemes. A one-syllable root is stressed, as generated ones are. */
+export function writerInput({ spelling, syllables }: CorpusRoot): Syllable[] {
+  const phonemesOf = (slot: CorpusRoot["syllables"][number]["onset"]) => slot.map(({ sound }) => {
+    const phoneme = phonemes.get(sound);
+    if (!phoneme) throw new Error(`The generator has no /${sound}/, which ${spelling} needs.`);
+    return phoneme;
+  });
+  return syllables.map(({ onset, nucleus, coda, stress }) => {
+    const mark = syllables.length === 1 ? "ˈ" : STRESS_MARKS[stress];
+    return { onset: phonemesOf(onset), nucleus: phonemesOf([nucleus]), coda: phonemesOf(coda), ...(mark && { stress: mark }) };
+  });
 }
-
-export type RootSyllables = { status: "mapped"; syllables: Syllable[] } | { status: "unmapped"; sounds: string[] };
-
-const stressMark = (phone: MappedPhone): Syllable["stress"] =>
-  phone.stress === 1 ? "ˈ" : phone.stress === 2 ? "ˌ" : undefined;
 
 /**
- * Writer input for one inferred root. Sounds follow the E2 fitting identity
- * (`fitIdentity`). Each syllable takes its nucleus's CMU stress. A one-syllable
- * root takes primary stress, as every generated monosyllable does.
+ * Spell roots the way the generator spells a bare lexical root, without root
+ * selection, affixes or the root rime check. This is the only call into the
+ * writer, through the writer seam (`docs/writer-seam.md`).
  */
-export function rootSyllables(phones: readonly MappedPhone[], analysis: ReturnType<typeof inferSyllables>,
-  phonemeOf: (sound: string) => Phoneme | undefined): RootSyllables {
-  if (analysis.status !== "inferred") throw new Error("Writer input requires an inferred syllabification.");
-  const unmapped: string[] = [];
-  const slot = (indices: readonly number[]) => indices.flatMap(index => {
-    const sound = fitIdentity(phones[index]);
-    const phoneme = sound === null ? undefined : phonemeOf(sound);
-    if (!phoneme) unmapped.push(phones[index].raw);
-    return phoneme ? [phoneme] : [];
-  });
-  const syllables = analysis.syllables.map(({ onset, nucleus, coda }) => {
-    const stress = analysis.syllables.length === 1 ? "ˈ" : stressMark(phones[nucleus[0]]);
-    return { onset: slot(onset), nucleus: slot(nucleus), coda: slot(coda), ...(stress ? { stress } : {}) };
-  });
-  return unmapped.length ? { status: "unmapped", sounds: unmapped } : { status: "mapped", syllables };
+export function createRootSpeller(config: LanguageConfig): (root: readonly Syllable[], rand: RNG) => string {
+  const writer = createWriter(configSections(config).spelling);
+  // Each call gets its own slots, so a writer that changes them cannot affect the next replicate.
+  return (root, rand) => writeRoot(writer, { syllables: root.map(syllable =>
+    ({ ...syllable, onset: [...syllable.onset], nucleus: [...syllable.nucleus], coda: [...syllable.coda] })), rand })
+    .written.clean.toLowerCase();
 }
-
-export const hasReducedVowel = (syllables: readonly Syllable[]) =>
-  syllables.some(syllable => syllable.nucleus.some(phoneme => phoneme.sound === REDUCED_VOWEL));
 
 export interface ScoringTarget {
   spelling: string;
-  syllableCount: number;
-  reducedVowel: boolean;
+  syllables: readonly Syllable[];
 }
+/** What the writer made of one target in one replicate, or why it made nothing. */
+type Outcome =
+  | { status: "failed"; message: string }
+  | { status: "spelled"; exact: boolean; writerRare: boolean; realWord: boolean; duplicate: boolean };
 
-export const MEASURES = ["exact", "writerRare", "dictionaryRare", "realWord", "duplicate"] as const;
-export type Measure = typeof MEASURES[number];
-
-export interface Cell {
-  targets: number;
-  /** Per replicate: targets whose writer call returned a spelling. */
-  spelled: number[];
-  /** Per replicate count for the writer measures, and one count for `dictionaryRare`. */
-  counts: Record<Measure, number[]>;
+export interface ScoredTarget {
+  target: ScoringTarget;
+  dictionaryRare: boolean;
+  /** One per replicate. */
+  outcomes: Outcome[];
 }
-
-export const GROUPS = ["all", "withoutReduced", "withReduced"] as const;
-export type Group = typeof GROUPS[number];
-export const ROWS = [...BUCKETS, "all"] as const;
-export type Row = typeof ROWS[number];
-
-export interface ScoreResult {
-  replicates: number;
-  cells: Record<Group, Record<Row, Cell>>;
-  errors: Array<{ spelling: string; replicate: number; message: string }>;
-}
-
-function emptyCell(replicates: number): Cell {
-  const zeros = () => Array<number>(replicates).fill(0);
-  return { targets: 0, spelled: zeros(), counts: { exact: zeros(), writerRare: zeros(), dictionaryRare: [0], realWord: zeros(), duplicate: zeros() } };
-}
-
-const groupsOf = (target: ScoringTarget): Group[] => ["all", target.reducedVowel ? "withReduced" : "withoutReduced"];
 
 /**
- * Spell every target once per replicate and count the measures. Duplicates
- * are counted across all targets in the same replicate. A thrown writer call
- * is recorded as an error, with its message, and leaves that target out of
+ * Spell every target once per replicate. Duplicates are found across all
+ * targets in the same replicate. A call that throws leaves its target out of
  * that replicate.
  */
-export function scoreRealWords<T extends ScoringTarget>(targets: readonly T[], reference: TrigramReference,
-  spell: (target: T, seed: number) => string, replicates: number): ScoreResult {
+export function scoreRealWords(
+  targets: readonly ScoringTarget[], reference: TrigramReference,
+  spell: (target: ScoringTarget, rand: RNG) => string, replicates: number,
+): ScoredTarget[] {
   if (!Number.isSafeInteger(replicates) || replicates < 1 || replicates % 2 === 0) {
     throw new Error("Replicates must be a positive odd integer so the median is one replicate's value.");
   }
-  const cells = Object.fromEntries(GROUPS.map(group =>
-    [group, Object.fromEntries(ROWS.map(row => [row, emptyCell(replicates)]))])) as ScoreResult["cells"];
-  const errors: ScoreResult["errors"] = [];
-  const keys = targets.map(target => groupsOf(target).flatMap(group =>
-    [cells[group][bucketOf(target.syllableCount)], cells[group].all]));
-
-  for (const [index, target] of targets.entries()) {
-    const rare = isRare(reference, target.spelling, foldOf(target.spelling));
-    for (const cell of keys[index]) {
-      cell.targets++;
-      if (rare) cell.counts.dictionaryRare[0]++;
-    }
-  }
+  const scored = targets.map((target): ScoredTarget =>
+    ({ target, dictionaryRare: isRare(reference, target.spelling, foldOf(target.spelling)), outcomes: [] }));
   for (let replicate = 0; replicate < replicates; replicate++) {
-    const outputs = targets.map(target => {
+    const uses: Tally = new Map();
+    const attempts = targets.map((target): { status: "failed"; message: string } | { status: "spelled"; spelling: string } => {
       try {
-        return spell(target, writerSeed(target.spelling, replicate));
+        const spelling = spell(target, createSeededRng(writerSeed(target.spelling, replicate)));
+        bump(uses, spelling);
+        return { status: "spelled", spelling };
       } catch (error) {
-        errors.push({ spelling: target.spelling, replicate, message: error instanceof Error ? error.message : String(error) });
-        return null;
+        return { status: "failed", message: error instanceof Error ? error.message : String(error) };
       }
     });
-    const uses = new Map<string, number>();
-    for (const output of outputs) if (output !== null) uses.set(output, (uses.get(output) ?? 0) + 1);
-    for (const [index, target] of targets.entries()) {
-      const output = outputs[index];
-      if (output === null) continue;
-      const hits: Record<Exclude<Measure, "dictionaryRare">, boolean> = {
-        exact: output === target.spelling,
-        writerRare: isRare(reference, output, foldOf(target.spelling)),
-        realWord: output !== target.spelling && reference.spellings.has(output),
-        duplicate: (uses.get(output) ?? 0) > 1,
-      };
-      for (const cell of keys[index]) {
-        cell.spelled[replicate]++;
-        for (const [measure, hit] of Object.entries(hits) as Array<[Measure, boolean]>) if (hit) cell.counts[measure][replicate]++;
-      }
+    for (const [index, attempt] of attempts.entries()) {
+      const { spelling: expected } = targets[index];
+      scored[index].outcomes.push(attempt.status === "failed" ? attempt : {
+        status: "spelled",
+        exact: attempt.spelling === expected,
+        writerRare: isRare(reference, attempt.spelling, foldOf(expected)),
+        realWord: attempt.spelling !== expected && reference.spellings.has(attempt.spelling),
+        duplicate: (uses.get(attempt.spelling) ?? 0) > 1,
+      });
     }
   }
-  return { replicates, cells, errors };
+  return scored;
 }
 
-/** Per-replicate percentages, sorted ascending. */
-export function rates(cell: Cell, measure: Measure): number[] {
-  if (measure === "dictionaryRare") return cell.targets ? [100 * cell.counts.dictionaryRare[0] / cell.targets] : [];
-  return cell.counts[measure].flatMap((count, replicate) =>
-    cell.spelled[replicate] ? [100 * count / cell.spelled[replicate]] : []).sort((a, b) => a - b);
+type WriterMeasure = Exclude<keyof Extract<Outcome, { status: "spelled" }>, "status">;
+
+const percent = (part: number, whole: number): number[] => whole ? [100 * part / whole] : [];
+
+/** The percentage of spelled targets that have a measure, for each replicate that spelled any, lowest first. */
+export function rates(scored: readonly ScoredTarget[], measure: WriterMeasure): number[] {
+  const replicates = scored[0]?.outcomes.length ?? 0;
+  return Array.from({ length: replicates }, (_, replicate) => {
+    const spelled = scored.flatMap(({ outcomes: { [replicate]: outcome } }) => outcome.status === "spelled" ? [outcome] : []);
+    return percent(spelled.filter(outcome => outcome[measure]).length, spelled.length);
+  }).flat().sort((a, b) => a - b);
 }
 
+/** The median, and the range if there is more than one value. */
 export function formatRate(values: readonly number[]): string {
   if (!values.length) return "–";
-  const median = values[Math.floor(values.length / 2)].toFixed(1);
-  if (values.length === 1) return `${median}%`;
-  return `${median}% (${values[0].toFixed(1)}–${values.at(-1)!.toFixed(1)})`;
+  const [low, median, high] = [0, Math.floor(values.length / 2), values.length - 1].map(at => values[at].toFixed(1));
+  return values.length === 1 ? `${median}%` : `${median}% (${low}–${high})`;
 }
 
-export const DEFINITIONS = [
+const DEFINITIONS = [
   "Each writer measure is the median over the replicates, with the lowest and highest replicate in brackets.",
   "Its denominator is the roots the writer spelled in that replicate. A writer call that throws counts as an error and leaves the root out of that replicate.",
   "",
@@ -198,30 +157,41 @@ export const DEFINITIONS = [
   "",
   `The reference is the ordinary spelling list. A spelling's fold is the first four bytes of SHA-256 of \`${FOLD_KEY}:<spelling>\`, read as an unsigned big-endian integer, modulo ${FOLD_COUNT}.`,
   `The writer's seed for a root in replicate r is the first four bytes of SHA-256 of \`${SEED_KEY}:<r>:<spelling>\`, read the same way and passed to \`createSeededRng\`. Replicates count from 0.`,
-] as const;
+];
 
-const GROUP_TITLES: Record<Group, string> = {
-  all: "All roots",
-  withoutReduced: `Roots without a reduced vowel (/${REDUCED_VOWEL}/)`,
-  withReduced: `Roots with a reduced vowel (/${REDUCED_VOWEL}/)`,
-};
-
-function table(cells: Record<Row, Cell>): string[] {
-  const header = "| Root syllables | Roots | Exact | Writer rare | Dictionary rare | Real word | Duplicate |";
-  const lines = [header, "| --- | ---: | ---: | ---: | ---: | ---: | ---: |"];
-  for (const row of ROWS) {
-    const cell = cells[row];
-    const label = row === "all" ? "All" : row === "4+" ? "4 or more" : row;
-    lines.push(`| ${label} | ${cell.targets} | ${MEASURES.map(measure => formatRate(rates(cell, measure))).join(" | ")} |`);
-  }
-  return lines;
-}
+const hasReducedVowel = ({ target }: ScoredTarget): boolean =>
+  target.syllables.some(({ nucleus }) => nucleus.some(({ sound }) => sound === REDUCED_VOWEL));
+const GROUPS: [title: string, holds: (scored: ScoredTarget) => boolean][] = [
+  ["All roots", () => true],
+  [`Roots without a reduced vowel (/${REDUCED_VOWEL}/)`, scored => !hasReducedVowel(scored)],
+  [`Roots with a reduced vowel (/${REDUCED_VOWEL}/)`, hasReducedVowel],
+];
+const LENGTHS: [label: string, holds: (syllables: number) => boolean][] = [
+  ["1", n => n === 1], ["2", n => n === 2], ["3", n => n === 3], ["4 or more", n => n >= 4], ["All", () => true],
+];
 
 /** `preamble` holds the run's inputs and population; the rest is fixed by the score. */
-export function formatReport(result: ScoreResult, preamble: readonly string[]): string {
-  const lines = ["# Writer real-word score", "", ...preamble, "", "## Definitions", "", ...DEFINITIONS];
-  for (const group of GROUPS) lines.push("", `## ${GROUP_TITLES[group]}`, "", ...table(result.cells[group]));
-  lines.push("", "## Writer errors", "", `${result.errors.length} of ${result.cells.all.all.targets * result.replicates} calls threw.`);
-  for (const { spelling, replicate, message } of result.errors) lines.push(`- \`${spelling}\`, replicate ${replicate}: ${message}`);
-  return lines.join("\n") + "\n";
+export function formatReport(scored: readonly ScoredTarget[], preamble: readonly string[]): string {
+  const row = (label: string, rows: readonly ScoredTarget[]) => {
+    const dictionaryRare = percent(rows.filter(target => target.dictionaryRare).length, rows.length);
+    const cells = [rates(rows, "exact"), rates(rows, "writerRare"), dictionaryRare, rates(rows, "realWord"), rates(rows, "duplicate")];
+    return `| ${label} | ${rows.length} | ${cells.map(formatRate).join(" | ")} |`;
+  };
+  const errors = Array.from({ length: scored[0]?.outcomes.length ?? 0 }, (_, replicate) =>
+    scored.flatMap(({ target, outcomes: { [replicate]: outcome } }) =>
+      outcome.status === "failed" ? [`- \`${target.spelling}\`, replicate ${replicate}: ${outcome.message}`] : [])).flat();
+  return [
+    "# Writer real-word score", "", ...preamble, "", "## Definitions", "", ...DEFINITIONS,
+    ...GROUPS.flatMap(([title, holds]) => {
+      const group = scored.filter(holds);
+      return [
+        "", `## ${title}`, "",
+        "| Root syllables | Roots | Exact | Writer rare | Dictionary rare | Real word | Duplicate |",
+        "| --- | ---: | ---: | ---: | ---: | ---: | ---: |",
+        ...LENGTHS.map(([label, fits]) => row(label, group.filter(({ target }) => fits(target.syllables.length)))),
+      ];
+    }),
+    "", "## Writer errors", "",
+    `${errors.length} of ${scored.reduce((total, { outcomes }) => total + outcomes.length, 0)} calls threw.`, ...errors,
+  ].join("\n") + "\n";
 }

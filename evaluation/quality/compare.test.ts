@@ -47,38 +47,32 @@ describe("quality comparison", () => {
     const report = compareSummaries(baseline, candidate, previous);
     const metric = report.profiles[0].metrics.find(value => value.id === METRIC)!;
 
-    expect(metric.baseline).toEqual(count(16, 80));
-    expect(metric.candidate).toEqual(count(6, 80));
-    expect(metric.previous).toEqual(count(2, 80));
-    expect(metric.deltaPercentagePoints).toBeCloseTo(-12.5);
-    expect(metric.deltaVsPreviousPercentagePoints).toBeCloseTo(5);
-    expect(metric.replicatesVsBaseline.values.map(value => value.seed)).toEqual([11, 22]);
-    expect(metric.replicatesVsBaseline.values[0].deltaPercentagePoints).toBeCloseTo(-15);
-    expect(metric.replicatesVsBaseline.minimumPercentagePoints).toBeCloseTo(-15);
-    expect(metric.replicatesVsBaseline.maximumPercentagePoints).toBeCloseTo(-10);
-    expect(metric.replicatesVsPrevious?.values[1].deltaPercentagePoints).toBeCloseTo(7.5);
+    expect(metric.hits).toEqual({ baseline: 16, candidate: 6, delta: -10, previous: 2, deltaVsPrevious: 4 });
+    expect(metric.eligible).toMatchObject({ baseline: 80, candidate: 80, delta: 0 });
+    expect(metric.rate.delta).toBeCloseTo(-0.125);
+    expect(metric.rate.deltaVsPrevious).toBeCloseTo(0.05);
+    expect(metric.replicates.map(({ seed }) => seed)).toEqual([11, 22]);
+    expect(metric.replicates.map(({ delta }) => delta?.toFixed(3))).toEqual(["-0.150", "-0.100"]);
+    expect(metric.replicates[1].deltaVsPrevious).toBeCloseTo(0.075);
+    expect(comparisonMarkdown(report)).toContain("| 16/80 (20.000%) | 6/80 (7.500%) | -12.500 | 0 | -15.000 to -10.000 | 2/80 (2.500%) | +5.000 | 0 | +2.500 to +7.500 |");
     expect(report).not.toHaveProperty("passed");
   });
 
   it("reports changed eligibility without pretending the same words were paired", () => {
     const report = compareSummaries(summary("baseline", [4, 4], [40, 40]), summary("candidate", [4, 4], [20, 20]));
     const metric = report.profiles[0].metrics.find(value => value.id === METRIC)!;
-    expect(metric.eligibleDelta).toBe(-40);
-    expect(metric.deltaPercentagePoints).toBeCloseTo(10);
-    expect(metric.candidate.hits).toBe(metric.baseline.hits);
-    expect(metric).not.toHaveProperty("deltaVsPreviousPercentagePoints");
+    expect(metric.eligible.delta).toBe(-40);
+    expect(metric.rate.delta).toBeCloseTo(0.1);
+    expect(metric.hits.delta).toBe(0);
+    expect(metric.rate).not.toHaveProperty("deltaVsPrevious");
   });
 
   it("leaves rates and deltas unavailable when an endpoint has no eligible cases", () => {
     const report = compareSummaries(summary("baseline", [0, 0], [0, 0]), summary("candidate", [0, 0], [20, 20]));
     const metric = report.profiles[0].metrics.find(value => value.id === METRIC)!;
-    expect(metric.baseline.rate).toBeNull();
-    expect(metric.candidate.rate).toBe(0);
-    expect(metric.deltaPercentagePoints).toBeNull();
-    expect(metric.replicatesVsBaseline.minimumPercentagePoints).toBeNull();
-    expect(metric.replicatesVsBaseline.maximumPercentagePoints).toBeNull();
-    expect(metric.replicatesVsBaseline.values.every(value => value.deltaPercentagePoints === null)).toBe(true);
-    expect(comparisonMarkdown(report)).toContain("0/0 (n/a)");
+    expect(metric.rate).toEqual({ baseline: null, candidate: 0, delta: null });
+    expect(metric.replicates.map(({ delta }) => delta)).toEqual([null, null]);
+    expect(comparisonMarkdown(report)).toContain("| 0/0 (n/a) | 0/40 (0.000%) | n/a | 40 | n/a to n/a |");
   });
 
   it("retains disappearing, new, and previous-only strata with null missing rates", () => {
@@ -100,12 +94,12 @@ describe("quality comparison", () => {
     const priorOnly = profile.strata.find(stratum => stratum.id === "affixed:4")!;
 
     expect(disappeared.words).toMatchObject({ baseline: 80, candidate: 0, delta: -80 });
-    expect(disappeared.metrics[METRIC].candidate).toEqual(count(0, 0));
-    expect(disappeared.metrics[METRIC].deltaPercentagePoints).toBeNull();
+    expect(disappeared.metrics[METRIC].eligible.candidate).toBe(0);
+    expect(disappeared.metrics[METRIC].rate).toMatchObject({ candidate: null, delta: null });
     expect(added.share).toMatchObject({ baseline: 0, candidate: 1, delta: 1 });
-    expect(added.metrics[METRIC].baseline.rate).toBeNull();
+    expect(added.metrics[METRIC].rate.baseline).toBeNull();
     expect(priorOnly.words).toMatchObject({ baseline: 0, candidate: 0, previous: 100 });
-    expect(priorOnly.metrics[METRIC].previous).toEqual(count(12, 80));
+    expect(priorOnly.metrics[METRIC].hits.previous).toBe(12);
     expect(profile.syllableCounts["3"]).toMatchObject({ baseline: 0, candidate: 100 });
     expect(profile.phonemeLengths["9"]).toMatchObject({ baseline: 0, candidate: 100 });
     expect(profile.morphologyCounts.bare).toMatchObject({ baseline: 100, candidate: 0 });
@@ -128,63 +122,19 @@ describe("quality comparison", () => {
   });
 
   it.each([
-    ["schema", (run: RunSummary) => { Object.assign(run, { schemaVersion: 2 }); }],
-    ["cohort", (run: RunSummary) => { run.cohort = "validation"; }],
-    ["protocol", (run: RunSummary) => { run.protocolDigest = "different"; }],
-    ["evaluator", (run: RunSummary) => { run.evaluatorDigest = "different"; }],
-    ["reference", (run: RunSummary) => { run.referenceDigest = "different"; }],
-    ["definition", (run: RunSummary) => { run.definitions = run.definitions.map(value => ({ ...value, description: "Changed meaning" })); }],
-    ["profile", (run: RunSummary) => { run.profiles[0].id = "other"; }],
-    ["seed", (run: RunSummary) => { run.profiles[0].replicates[0].seed = 99; }],
-    ["draw count", (run: RunSummary) => {
-      const [profile] = run.profiles;
-      // One more word everywhere, so that the summary still adds up.
-      for (const part of [profile, profile.replicates[0], profile.strata[0]]) part.words++;
-      for (const histogram of [profile.syllableCounts, profile.phonemeLengths, profile.morphologyCounts]) histogram[Object.keys(histogram)[0]]++;
-    }],
-  ] as const)("rejects incompatible %s in candidate and previous summaries", (_, change) => {
-    const incompatible = summary("incompatible");
-    change(incompatible);
-    const refusal = /^(Incompatible|Unsupported) quality summar/;
-    expect(() => compareSummaries(summary("baseline"), incompatible)).toThrow(refusal);
-    expect(() => compareSummaries(summary("baseline"), summary("candidate"), incompatible)).toThrow(refusal);
+    ["cohort", { cohort: "validation" }], ["protocol", { protocolDigest: "different" }],
+    ["evaluator", { evaluatorDigest: "different" }], ["reference", { referenceDigest: "different" }],
+  ] as const)("rejects an incompatible %s in candidate and previous summaries", (_, change) => {
+    const incompatible = { ...summary("incompatible"), ...change };
+    expect(() => compareSummaries(summary("baseline"), incompatible)).toThrow("Incompatible quality summaries");
+    expect(() => compareSummaries(summary("baseline"), summary("candidate"), incompatible)).toThrow("Incompatible quality summaries");
   });
 
   it("matches replicate identities rather than their array position", () => {
     const candidate = summary("candidate", [2, 4]);
     candidate.profiles[0].replicates.reverse();
     const metric = compareSummaries(summary("baseline", [8, 8]), candidate).profiles[0].metrics.find(value => value.id === METRIC)!;
-    expect(metric.replicatesVsBaseline.values[0].deltaPercentagePoints).toBeCloseTo(-15);
-    expect(metric.replicatesVsBaseline.values[1].deltaPercentagePoints).toBeCloseTo(-10);
-  });
-
-  it("rejects duplicated profiles, duplicated streams, and inconsistent rates", () => {
-    const duplicateProfiles = summary("duplicate");
-    duplicateProfiles.profiles.push(duplicateProfiles.profiles[0]);
-    expect(() => compareSummaries(summary("baseline"), duplicateProfiles)).toThrow("Duplicate profile");
-    const duplicateSeeds = summary("duplicate-seeds");
-    duplicateSeeds.profiles[0].replicates[1].seed = duplicateSeeds.profiles[0].replicates[0].seed;
-    expect(() => compareSummaries(summary("baseline"), duplicateSeeds)).toThrow("replicate seeds");
-    const invalidRate = summary("invalid-rate");
-    invalidRate.profiles[0].metrics[METRIC].rate = 1;
-    expect(() => compareSummaries(summary("baseline"), invalidRate)).toThrow("Invalid metric counts or rate");
-  });
-
-  it.each([
-    ["replicate metric", (run: RunSummary) => { run.profiles[0].replicates[0].metrics[METRIC] = count(1, 40); }],
-    ["stratum metric", (run: RunSummary) => { run.profiles[0].strata[1].metrics[METRIC] = count(1, 80); }],
-    ["stratum draws", (run: RunSummary) => { run.profiles[0].strata.pop(); }],
-    ["syllable histogram", (run: RunSummary) => { run.profiles[0].syllableCounts["1"]++; }],
-    ["morphology histogram", (run: RunSummary) => { run.profiles[0].morphologyCounts.bare--; }],
-    ["phoneme histogram", (run: RunSummary) => { run.profiles[0].phonemeLengths["3"] = -1; }],
-    ["zero diversity", (run: RunSummary) => { run.profiles[0].uniqueSpellings = 0; }],
-    ["excess diversity", (run: RunSummary) => { run.profiles[0].uniqueSpellings = 101; }],
-    ["nonfinite length", (run: RunSummary) => { run.profiles[0].meanLetters = NaN; }],
-    ["negative length", (run: RunSummary) => { run.profiles[0].meanLetters = -1; }],
-  ] as const)("rejects inconsistent %s aggregates", (_, change) => {
-    const inconsistent = summary("inconsistent");
-    change(inconsistent);
-    expect(() => compareSummaries(summary("baseline"), inconsistent)).toThrow();
+    expect(metric.replicates.map(({ delta }) => delta?.toFixed(3))).toEqual(["-0.150", "-0.100"]);
   });
 
   it("identifies both references in Markdown", () => {

@@ -63,9 +63,8 @@ request checks stay fast and deterministic (see `CONTRIBUTING.md`).
 
 For selection changes, pass the same `baseline/` and `candidate/` directories
 to `npm run quality:uci` to compare surface pronunciations by realized root
-length and inspect the largest changes with their traces. The scorer also
-accepts paired v1 captures when their lexicon-default schedule matches the
-current protocol and their traces record word-level stream keys.
+length and inspect the largest changes with their traces. It takes any two
+captures of one protocol whose traces record word-level stream keys.
 [UCI review packet](uci-review-packet.md)
 
 ## Capture another revision
@@ -130,9 +129,9 @@ requires each to serialize byte for byte as it does in that run's
 `review-samples.json.gz`. Otherwise it refuses before writing anything and names
 the first diverging draw, for example `regenerated lexicon-default seed 69212153
 draw 3 differs from its committed review sample`. A passing probe is recorded in
-the manifest's `fidelityProbes`. Incomplete local directories without a manifest
-are skipped. A missing Git-tracked manifest, an invalid completed run, or damaged
-matching review samples still stops capture and names the run directory.
+the manifest's `fidelityProbes`. Directories without a manifest are skipped. An
+invalid run or damaged matching review samples stop the capture and name the run
+directory.
 The historical regeneration of `3fd474d` passed this probe against both
 committed cohorts and reproduced their summaries. A development regeneration on
 linux/x64 with a newer Node patch release also passed and matched. The v1 replay
@@ -217,8 +216,10 @@ For a later candidate such as `step-02`, add
 `--previous memory/quality-runs/step-01` to measure changes since `step-01`
 alongside changes since the baseline. Reports contain exact counts and rates,
 percentage-point changes against both references, eligible-denominator changes,
-and descriptive per-stream delta ranges. JSON also retains all morphology/length
-strata and distribution bins so improvements caused by a changed output mixture
+and descriptive per-stream delta ranges. JSON gives each number as `baseline`,
+`candidate`, `delta` and, with a previous step, `previous` and `deltaVsPrevious`.
+Its rates are fractions. It also retains all morphology/length strata and
+distribution bins so improvements caused by a changed output mixture
 remain visible. The report makes no automatic universal pass/fail claim.
 
 Comparison refuses mismatched cohorts, protocols, evaluators, metric definitions,

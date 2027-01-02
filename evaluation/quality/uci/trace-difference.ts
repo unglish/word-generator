@@ -1,89 +1,48 @@
+/** Finds where two traces of one draw part. This locates a difference without saying what caused it. */
 import { isDeepStrictEqual } from "node:util";
 import type { StageSnapshot, SyllableSnapshot, WordTrace } from "../../../src/core/trace.js";
+import { renderPhone } from "../../../src/utils/pronunciation.js";
 
-type Slot = "onset" | "nucleus" | "coda";
-interface Location { stageIndex: number; stage: string; snapshot: "before" | "after"; syllableIndex: number }
-interface ObservedPhone { sound: string; aspirated: boolean; reduced: boolean }
+/** The first place where the recorded stages differ: another stage, or one syllable of the same stage. */
 export type StageDifference =
-  | { kind: "stage"; stageIndex: number; before: string | null; after: string | null }
-  | (Location & { kind: "syllable"; before: boolean; after: boolean })
-  | (Location & { kind: "stress"; before: SyllableSnapshot["stress"] | null; after: SyllableSnapshot["stress"] | null })
-  | (Location & { kind: "phone"; slot: Slot; phoneIndex: number; before: ObservedPhone | null; after: ObservedPhone | null });
+  | { kind: "stage"; stage: number; before: string | null; after: string | null }
+  | { kind: "syllable"; stage: string; snapshot: "before" | "after"; syllable: number; before: string | null; after: string | null };
 
-function phoneAt(syllable: SyllableSnapshot, slot: Slot, index: number): ObservedPhone | null {
-  const sound = syllable[slot][index];
-  if (sound === undefined) return null;
-  return {
-    sound,
-    aspirated: syllable.aspirated?.some(mark => mark.segment === slot && mark.index === index) ?? false,
-    reduced: slot === "nucleus" && (syllable.reducedNuclei?.includes(index) ?? false),
-  };
+/** A syllable's stress and sounds, with a dot between its parts: `ˈst.ɪ.ŋ`. */
+function renderSyllable(syllable: SyllableSnapshot | undefined): string | null {
+  if (!syllable) return null;
+  const { stress = "", aspirated = [], reducedNuclei = [] } = syllable;
+  const slots = (["onset", "nucleus", "coda"] as const).map(slot => syllable[slot].map((sound, index) => {
+    const isAspirated = aspirated.some(mark => mark.segment === slot && mark.index === index);
+    return renderPhone(sound, isAspirated) + (slot === "nucleus" && reducedNuclei.includes(index) ? "(reduced)" : "");
+  }).join(""));
+  return stress + slots.join(".");
 }
 
-function syllableDifference(before: SyllableSnapshot | undefined, after: SyllableSnapshot | undefined, at: Location): StageDifference | null {
-  if (!before || !after) return { kind: "syllable", ...at, before: Boolean(before), after: Boolean(after) };
-  for (const slot of ["onset", "nucleus", "coda"] as const) {
-    for (let index = 0; index < Math.max(before[slot].length, after[slot].length); index++) {
-      const left = phoneAt(before, slot, index), right = phoneAt(after, slot, index);
-      if (!isDeepStrictEqual(left, right)) return { kind: "phone", ...at, slot, phoneIndex: index, before: left, after: right };
-    }
-  }
-  if (before.stress !== after.stress) return { kind: "stress", ...at, before: before.stress ?? null, after: after.stress ?? null };
-  return null;
-}
-
-/** Compare observations in trace order. This locates a difference without assigning its cause. */
-export function firstStageDifference(before: StageSnapshot[], after: StageSnapshot[]): StageDifference | null {
-  for (let stageIndex = 0; stageIndex < Math.max(before.length, after.length); stageIndex++) {
-    const left = before[stageIndex], right = after[stageIndex];
-    if (left?.name !== right?.name) return { kind: "stage", stageIndex, before: left?.name ?? null, after: right?.name ?? null };
+export function firstStageDifference(before: readonly StageSnapshot[], after: readonly StageSnapshot[]): StageDifference | null {
+  for (let stage = 0; stage < Math.max(before.length, after.length); stage++) {
+    const left = before.at(stage), right = after.at(stage);
+    if (!left || left.name !== right?.name) return { kind: "stage", stage, before: left?.name ?? null, after: right?.name ?? null };
     for (const snapshot of ["before", "after"] as const) {
-      const a = left[snapshot], b = right[snapshot];
-      for (let syllableIndex = 0; syllableIndex < Math.max(a.length, b.length); syllableIndex++) {
-        const change = syllableDifference(a[syllableIndex], b[syllableIndex], { stageIndex, stage: left.name, snapshot, syllableIndex });
-        if (change) return change;
+      for (let syllable = 0; syllable < Math.max(left[snapshot].length, right[snapshot].length); syllable++) {
+        const was = renderSyllable(left[snapshot][syllable]), is = renderSyllable(right[snapshot][syllable]);
+        if (was !== is) return { kind: "syllable", stage: left.name, snapshot, syllable, before: was, after: is };
       }
     }
   }
   return null;
 }
 
-/** Other trace sections are independent records. Their order does not imply the order of generator events. */
-function differingSections(before: WordTrace, after: WordTrace) {
-  const sections = new Set([...Object.keys(before), ...Object.keys(after)] as (keyof WordTrace)[]);
-  return [...sections].sort().flatMap(section => {
-    const a = before[section], b = after[section];
-    if (isDeepStrictEqual(a, b)) return [];
-    let firstIndex: number | null = null;
-    if (Array.isArray(a) && Array.isArray(b)) {
-      const length = Math.min(a.length, b.length);
-      let index = 0;
-      while (index < length && isDeepStrictEqual(a[index], b[index])) index++;
-      firstIndex = index;
-    }
-    return [{ section, firstIndex }];
-  });
-}
-
-export function compareSelectedAttempts(before: number, after: number) {
-  const scope: "same-attempt" | "different-winners" = before === after ? "same-attempt" : "different-winners";
-  return { scope, before, after };
-}
-
 export function traceChanges(before: WordTrace, after: WordTrace) {
-  if (!before.selection || !after.selection) throw new Error("Both traces need a selected root attempt.");
-  const attemptComparison = compareSelectedAttempts(before.selection.selectedAttempt, after.selection.selectedAttempt);
-  const events = (trace: WordTrace, names: readonly string[]) => trace.structural.filter(event => names.includes(event.event));
-  const differ = (...names: string[]) => !isDeepStrictEqual(events(before, names), events(after, names));
-  const stage = firstStageDifference(before.stages, after.stages);
+  const differ = (read: (trace: WordTrace) => unknown): boolean => !isDeepStrictEqual(read(before), read(after));
+  const eventNames = new Set([...before.structural, ...after.structural].map(({ event }) => event));
+  const sections = new Set([...Object.keys(before), ...Object.keys(after)]);
   return {
-    attemptComparison,
-    firstStageDifference: stage,
-    differingSectionsWithMatchingSnapshots: stage ? null : differingSections(before, after),
-    selectedAttempt: attemptComparison.scope === "different-winners",
-    retries: before.attempts !== after.attempts || before.selection?.attemptsExecuted !== after.selection?.attemptsExecuted,
-    structuralBoundary: differ("boundaryDrop", "risingCodaBoundaryDrop", "sspBoundaryDrop", "junctionBoundaryDrop"),
-    vowelHiatus: differ("vowelHiatusFallback", "morphPrefixHiatusFallback", "morphSuffixHiatusFallback", "morphHiatusDecision"),
-    aspiration: differ("aspirationDecision"),
+    firstStageDifference: firstStageDifference(before.stages, after.stages),
+    /** The structural events that differ between the traces. */
+    events: [...eventNames].filter(name => differ(trace => trace.structural.filter(({ event }) => event === name))).sort(),
+    /** The parts of the trace that differ. Their order does not say which came first. */
+    sections: [...sections].filter(section => differ(trace => Object.entries(trace).find(([key]) => key === section)?.[1])).sort(),
   };
 }
+export type TraceChanges = ReturnType<typeof traceChanges>;

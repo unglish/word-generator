@@ -1,295 +1,241 @@
-import { renderPhone } from "../../../src/utils/pronunciation.js";
-import type { Packet } from "./packet.js";
-import { compareSelectedAttempts, type StageDifference } from "./trace-difference.js";
+/** Writes a packet as Markdown. */
+import type { Manifest } from "../model.js";
+import {
+  changedFields, changeIn, measureOf, spreadOver,
+  type ArmComparison, type ArmSummary, type ChangeField, type Measures, type Packet, type ScoredWord, type Summaries,
+} from "./packet.js";
+import type { Ranked } from "./scorer.js";
+import { ARMS, type Arm, type Measure, type Share, type Spread } from "./statistics.js";
+import type { StageDifference, TraceChanges } from "./trace-difference.js";
 
-type Comparison = Packet["summaries"]["pooled"]["overall"];
-type Side = Comparison["before"];
-type Example = Packet["examples"][number];
-type Word = Example["before"];
-type SeedRanges = Packet["summaries"]["seedDeltaRanges"]["overall"];
-type Changes = Packet["summaries"]["pooled"]["outputChanges"]["overall"];
-type ChangedDraw = Packet["changedDraws"][number];
-type Mover = Packet["movers"][number]["positive"][number];
-type Capture = Packet["captures"]["before"];
-type Guide = Packet["guide"];
-type GuideArm = Guide["pooled"]["before"];
-type GuideRange = Guide["seedRanges"]["before"][keyof Guide["seedRanges"]["before"]];
+type Format = (value: Measure) => string;
+const orDash = (show: (value: number) => string): Format => value => value === null ? "—" : show(value);
+const number = orDash(value => value.toFixed(3));
+const points = orDash(value => (100 * value).toFixed(3));
+const percent = orDash(value => `${(100 * value).toFixed(2)}%`);
+const signedPoints = orDash(value => `${value > 0 ? "+" : ""}${(100 * value).toFixed(2)}`);
+const perTenThousand = orDash(value => (value * 10_000).toFixed(3));
+const code = (value: string): string => `\`${value.replaceAll("|", "\\|").replaceAll("`", "'")}\``;
+const ratio = ({ numerator, denominator }: Share): string => `${numerator}/${denominator}`;
+const ratioAndRate = (value: Share): string => `${ratio(value)} (${percent(value.rate)})`;
 
-const number = (value: number | null) => value === null ? "—" : value.toFixed(3);
-const points = (value: number | null) => value === null ? "—" : number(100 * value);
-const code = (value: string) => `\`${value.replaceAll("|", "\\|").replaceAll("`", "'")}\``;
+const row = (...cells: (string | number)[]): string => `| ${cells.join(" | ")} |`;
+/** A table whose columns from `firstNumber` up to `firstNote` hold numbers and whose others hold text. */
+const table = (columns: string, firstNumber: number, rows: readonly string[], firstNote = Infinity): string[] =>
+  [`| ${columns} |`, row(...columns.split(" | ").map((_, i) => i < firstNumber || i >= firstNote ? "---" : "---:")), ...rows, ""];
 
-function side(side: Side): string[] {
-  const { median, below10 } = side.bigram;
-  return [String(side.draws), String(side.ineligible), String(side.noPeers), number(side.unigram.median), number(median),
-    `${below10.numerator}/${below10.denominator}`];
-}
+const form = ({ spelling, ipa }: ScoredWord): string => `${code(spelling)} /${ipa.replaceAll("|", "\\|")}/`;
 
-function delta(comparison: Comparison): string[] {
-  return [number(comparison.delta.unigramMedian), number(comparison.delta.bigramMedian), points(comparison.delta.bigramBelow10Rate)];
-}
-
-function summaryRow(label: string, comparison: Comparison): string {
-  return `| ${[label, ...side(comparison.before), ...side(comparison.after), ...delta(comparison)].join(" | ")} |`;
-}
-
-function summaryTable() {
+function word(scored: ScoredWord): string {
+  const { surface, realSpelling } = scored;
+  const annotated = `${form(scored)} · root ${scored.rootSyllables}`;
+  if (surface.kind === "ineligible") return `${annotated} · ${surface.unmapped.length ? "unmapped phones" : "empty surface"}`;
+  const { phones, rarePairs, realPronunciation, score } = surface;
+  const ranked = (label: string, { raw, percentile }: Ranked) => `${label} ${number(raw)} / ${number(percentile)}`;
   return [
-    "| Root syllables | Before N | Unmapped/empty | No peers | U median | B median | B < 10 | After N | Unmapped/empty | No peers | U median | B median | B < 10 | Δ U median | Δ B median | Δ B tail (pp) |",
-    "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
-  ];
-}
-
-function range(ranges: SeedRanges, key: keyof SeedRanges, format = number) {
-  const values = ranges[key];
-  return values ? `${format(values.min)} to ${format(values.max)} (${values.seeds} seeds)` : "—";
-}
-
-function rangeRow(label: string, ranges: SeedRanges): string {
-  return `| ${[label, range(ranges, "unigramMedian"), range(ranges, "bigramMedian"), range(ranges, "bigramBelow10Rate", points)].join(" | ")} |`;
-}
-
-function form(word: Word): string {
-  return `${code(word.spelling)} /${word.ipa.replaceAll("|", "\\|")}/`;
-}
-
-function word(word: Word): string {
-  const { surface } = word;
-  const annotated = `${form(word)} · root ${word.rootSyllables}`;
-  if (surface.kind === "ineligible") return `${annotated} · ${surface.reason}`;
-  const { fold, peers, unigram, bigram } = surface.score;
-  const { trigram, rarePairs, realPronunciation } = surface.guide;
-  const flags = [...rarePairs.length ? [`rare ${rarePairs.map(pair => code(pair.symbols.join(" "))).join(", ")}`] : [],
-    ...realPronunciation ? ["dictionary pronunciation"] : [], ...word.realSpelling ? ["dictionary spelling"] : []];
-  return `${annotated} · ${code(surface.phones.join(" "))} · fold ${fold} / ${peers} peers · U ${number(unigram.raw)} / ${number(unigram.percentile)} · B ${number(bigram.raw)} / ${number(bigram.percentile)} · T ${number(trigram.raw)} / ${number(trigram.percentile)}${flags.map(flag => ` · ${flag}`).join("")}`;
-}
-
-function exampleRow(example: Example): string {
-  return `| ${example.seed}/${example.drawIndex} | ${word(example.before)} | ${word(example.after)} | ${number(example.bigramDelta)} |`;
+    annotated, code(phones.join(" ")), `fold ${score.fold} / ${score.peers} peers`,
+    ranked("U", score.unigram), ranked("B", score.bigram), ranked("T", score.trigram),
+    ...rarePairs.length ? [`rare ${rarePairs.map(({ symbols }) => code(symbols.join(" "))).join(", ")}`] : [],
+    ...realPronunciation ? ["dictionary pronunciation"] : [], ...realSpelling ? ["dictionary spelling"] : [],
+  ].join(" · ");
 }
 
 export function formatStageDifference(change: StageDifference | null): string {
-  if (!change) return "Recorded syllable snapshots match";
-  if (change.kind === "stage") return `Stage ${change.stageIndex + 1} · before ${change.before ?? "absent"}, after ${change.after ?? "absent"}`;
-  const location = `${code(change.stage)} (${change.snapshot}), syllable ${change.syllableIndex + 1}`;
-  if (change.kind === "syllable") return `${location} present only ${change.after ? "after" : "before"}`;
-  if (change.kind === "stress") return `${location}, stress before ${change.before ?? "unset"}, after ${change.after ?? "unset"}`;
-  const phone = (p: typeof change.before) => p ? code(renderPhone(p.sound, p.aspirated)) + (p.reduced ? " (reduced)" : "") : "absent";
-  const slot = `${location}, ${change.slot} ${change.phoneIndex + 1}`;
-  const left = phone(change.before), right = phone(change.after);
-  if (left === right && change.before && change.after) {
-    const encoding = (p: NonNullable<typeof change.before>) => `${code(p.sound)} with aspiration flag ${p.aspirated}`;
-    return `${slot} ${left} in both snapshots (before ${encoding(change.before)}, after ${encoding(change.after)})`;
+  if (!change) return "recorded syllables match";
+  switch (change.kind) {
+  case "stage": return `stage ${change.stage + 1} is ${change.before ?? "absent"} before and ${change.after ?? "absent"} after`;
+  case "syllable": {
+    const [before, after] = [change.before, change.after].map(syllable => syllable === null ? "absent" : code(syllable));
+    return `${code(change.stage)} (${change.snapshot}), syllable ${change.syllable + 1} before ${before}, after ${after}`;
   }
-  return `${slot} before ${left}, after ${right}`;
-}
-
-function traceSummary(changes: ChangedDraw["trace"], before: Word, after: Word): string {
-  // Earlier v2 packets recorded the indices on the draw arms.
-  const attempts = changes.attemptComparison ?? compareSelectedAttempts(before.selectedAttempt, after.selectedAttempt);
-  const label = attempts.scope === "different-winners"
-    ? `Different winning attempts (before ${attempts.before}, after ${attempts.after})`
-    : `Same winning attempt ${attempts.before}`;
-  const parts = [label, formatStageDifference(changes.firstStageDifference)];
-  const sections = changes.differingSectionsWithMatchingSnapshots;
-  if (sections) {
-    if (!sections.length) return `${label} · selected word traces match`;
-    parts.push(`differences in ${sections.map(({ section, firstIndex }) => firstIndex === null ? section : `${section} (entry ${firstIndex + 1})`).join(", ")}`);
   }
-  if (changes.retries) parts.push("retry count changed");
-  if (changes.structuralBoundary) parts.push("boundary events differ");
-  if (changes.vowelHiatus) parts.push("hiatus events differ");
-  if (changes.aspiration) parts.push("aspiration events differ");
-  return parts.join(" · ");
 }
 
-function outputRow(label: string, c: Changes): string {
-  return `| ${label} | ${c.draws} | ${c.any} | ${c.spelling} | ${c.ipa} | ${c.projectedPhones}/${c.comparableProjections} | ${c.projectionEligibility} | ${c.rootSyllables} | ${c.selectedAttempt} |`;
+function traceSummary({ firstStageDifference, events, sections }: TraceChanges, before: ScoredWord, after: ScoredWord): string {
+  const attempts = before.selectedAttempt === after.selectedAttempt ? `Same winning attempt ${before.selectedAttempt}`
+    : `Different winning attempts (before ${before.selectedAttempt}, after ${after.selectedAttempt})`;
+  return [
+    attempts, formatStageDifference(firstStageDifference),
+    ...events.length ? [`events differ: ${events.join(", ")}`] : [],
+    ...firstStageDifference || !sections.length ? [] : [`differences in ${sections.join(", ")}`],
+  ].join(" · ");
 }
 
-function outputSection(packet: Packet): string[] {
-  const { summaries, changedDraws, generatedPairs } = packet;
-  const { overall, byBeforeRoot } = summaries.pooled.outputChanges;
-  const lines = [
+const FIELD_NAMES: Record<ChangeField, string> = {
+  spelling: "spelling", ipa: "IPA", projectedPhones: "projected phones",
+  projectionEligibility: "projection eligibility", rootSyllables: "root syllables", selectedAttempt: "winning attempt",
+};
+
+function changeSection({ summaries: { pooled, bySeed }, changedDraws, draws }: Packet): string[] {
+  const counts = (label: string, c: Summaries["pooled"]["changes"]) =>
+    row(label, c.draws, c.any, c.spelling, c.ipa, `${c.projectedPhones}/${c.comparableProjections}`,
+      c.projectionEligibility, c.rootSyllables, c.selectedAttempt);
+  const sample = changedDraws.slice(0, 20);
+  return [
     "## Changes across paired draws", "",
-    "Spelling and emitted IPA are compared on every draw. Projected-phone differences use pairs with complete projections in both arms. A draw can change several fields.",
-    "", "| Sample | Draws | Any field | Spelling | IPA | Projected phones / comparable | Projection eligibility | Root syllables | Winning attempt |",
-    "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
-    outputRow("All", overall), ...byBeforeRoot.map(c => outputRow(`Before root ${c.bucket}`, c)),
-    ...summaries.bySeed.map(seed => outputRow(`Seed ${seed.seed}`, seed.outputChanges.overall)), "",
+    "Spelling and emitted IPA are compared on every draw. Projected-phone differences use pairs with complete projections in both arms. A draw can change several fields.", "",
+    ...table("Sample | Draws | Any field | Spelling | IPA | Projected phones / comparable | Projection eligibility | Root syllables | Winning attempt", 1, [
+      counts("All", pooled.changes), ...pooled.changesByRoot.map(c => counts(`Before root ${c.bucket}`, c)),
+      ...bySeed.map(({ seed, changes }) => counts(`Seed ${seed}`, changes)),
+    ]),
+    ...sample.length ? [
+      `Showing ${sample.length} of ${changedDraws.length} changed draws in protocol order. The JSON lists every changed draw and its row index.`,
+      "Each trace describes its winning root attempt. When different attempts win, the observations below compare two independently generated attempts. Explaining why selection changed requires evidence from matching attempts.", "",
+      ...table("Seed/draw | Before | After | Changed fields | Winning attempts and trace observations", 5, sample.map(({ seed, drawIndex, rowIndex, trace }) => {
+        const { before, after } = draws[rowIndex], fields = changedFields(draws[rowIndex]).map(field => FIELD_NAMES[field]);
+        return row(`${seed}/${drawIndex}`, form(before), form(after), fields.join(", "), traceSummary(trace, before, after));
+      })),
+    ] : [],
   ];
-  if (changedDraws.length) {
-    const sample = changedDraws.slice(0, 20);
-    const fieldNames = { spelling: "spelling", ipa: "IPA", projectedPhones: "projected phones",
-      rootSyllables: "root syllables", selectedAttempt: "winning attempt", projectionEligibility: "projection eligibility" };
-    lines.push(`Showing ${sample.length} of ${changedDraws.length} changed draws in protocol order. The JSON lists every changed draw and its row index.`,
-      "Each trace describes its winning root attempt. When different attempts win, the observations below compare two independently generated attempts. Explaining why selection changed requires evidence from matching attempts.",
-      "", "| Seed/draw | Before | After | Changed fields | Winning attempts and trace observations |", "| --- | --- | --- | --- | --- |");
-    for (const change of sample) {
-      const { before, after } = packet.draws[change.rowIndex];
-      lines.push(`| ${change.seed}/${change.drawIndex} | ${form(before)} | ${form(after)} | ${change.fields.map(field => fieldNames[field]).join(", ")} | ${traceSummary(change.trace, before, after)} |`);
-    }
-    lines.push("");
-  }
-  lines.push("## Adjacent sound pairs in generated output", "",
-    `Across ${generatedPairs.comparableDraws} mutually projectable draws (${generatedPairs.excludedDraws} excluded), before had ${generatedPairs.tokens.before} adjacent tokens and after had ${generatedPairs.tokens.after}. Repeats count at every position within a word.`, "");
-  const ordered = generatedPairs.pairs.filter(p => p.delta !== 0).sort((a, b) => b.delta - a.delta);
-  if (!ordered.length) return [...lines, "All pair counts match.", ""];
-  // Stable sorting keeps the canonical pair order for equal-sized changes.
-  const decreases = ordered.filter(p => p.delta < 0).sort((a, b) => a.delta - b.delta);
-  lines.push(`${ordered.length} distinct pairs changed count. Up to five gains and five losses are shown. The JSON includes every observed pair and its share of each arm’s tokens.`,
-    "", "| Sound pair | Before tokens | After tokens | Change in tokens | Before per 10,000 tokens | After per 10,000 tokens |", "| --- | ---: | ---: | ---: | ---: | ---: |");
-  const perTenThousand = (share: number | null) => share === null ? "—" : (share * 10_000).toFixed(3);
-  for (const p of [...ordered.filter(p => p.delta > 0).slice(0, 5), ...decreases.slice(0, 5)]) {
-    lines.push(`| ${code(p.symbols.join(" "))} | ${p.before} | ${p.after} | ${p.delta > 0 ? "+" : ""}${p.delta} | ${perTenThousand(p.beforeShare)} | ${perTenThousand(p.afterShare)} |`);
-  }
-  return [...lines, ""];
 }
 
-function rawBigramDelta(before: Word["surface"], after: Word["surface"]): string {
-  if (before.kind !== "scored" || after.kind !== "scored") return "—";
-  const delta = (after.score.bigram.raw - before.score.bigram.raw).toFixed(6);
-  return before.score.fold === after.score.fold ? delta : `${delta} (different held-out models, folds ${before.score.fold} → ${after.score.fold})`;
+function soundPairSection({ generatedPairs: { comparableDraws, excludedDraws, tokens, pairs } }: Packet): string[] {
+  const gains = pairs.filter(({ delta }) => delta > 0).sort((a, b) => b.delta - a.delta);
+  const losses = pairs.filter(({ delta }) => delta < 0).sort((a, b) => a.delta - b.delta);
+  return [
+    "## Adjacent sound pairs in generated output", "",
+    `Across ${comparableDraws} mutually projectable draws (${excludedDraws} excluded), before had ${tokens.before} adjacent tokens and after had ${tokens.after}. Repeats count at every position within a word.`, "",
+    ...gains.length + losses.length ? [
+      `${gains.length + losses.length} distinct pairs changed count. Up to five gains and five losses are shown. The JSON includes every observed pair and its share of each arm’s tokens.`, "",
+      ...table("Sound pair | Before tokens | After tokens | Change in tokens | Before per 10,000 tokens | After per 10,000 tokens", 1,
+        [...gains.slice(0, 5), ...losses.slice(0, 5)].map(({ symbols, before, after, delta, beforeShare, afterShare }) =>
+          row(code(symbols), before, after, `${delta > 0 ? "+" : ""}${delta}`,
+            perTenThousand(beforeShare), perTenThousand(afterShare)))),
+    ] : ["All pair counts match.", ""],
+  ];
 }
 
-function moverRow(mover: Mover): string {
-  const { before, after } = mover;
-  const pair = mover.changedReferencePairs[0];
-  const contribution = (c: typeof pair.before) => c ? `${code(c.symbols.join(" "))} ${c.count}/${c.reaching}` : "absent";
-  const reference = pair ? `Position ${pair.position + 1} · ${contribution(pair.before)} → ${contribution(pair.after)}` : "Same positional pairs";
-  const rawDelta = rawBigramDelta(before.surface, after.surface);
-  return `| ${mover.seed}/${mover.drawIndex} | ${word(before)} | ${word(after)} | ${number(mover.bigramDelta)} | ${rawDelta} | ${reference} | ${traceSummary(mover.changes, before, after)} |`;
+function rankTable(overall: ArmComparison, byRoot: Summaries["pooled"]["byRoot"]): string[] {
+  const arm = ({ draws, ineligible, noPeers, unigram, bigram }: ArmSummary) =>
+    [draws, ineligible, noPeers, number(unigram.median), number(bigram.median), ratio(bigram.below10)];
+  const line = (label: string, comparison: ArmComparison) => row(label, ...arm(comparison.before), ...arm(comparison.after),
+    number(changeIn("unigramMedian", comparison)), number(changeIn("bigramMedian", comparison)), points(changeIn("bigramBelow10", comparison)));
+  return table(
+    "Root syllables | Before N | Unmapped/empty | No peers | U median | B median | B < 10 | After N | Unmapped/empty | No peers | U median | B median | B < 10 | Δ U median | Δ B median | Δ B tail (pp)",
+    1, [line("All", overall), ...byRoot.map(bucket => line(bucket.bucket, bucket))]);
 }
 
-function environment(env: Capture["environment"]): string {
-  return `${env.node} · ${env.platform}/${env.arch} · lock ${code(env.packageLockDigest)}`;
-}
+const range = (value: Spread, show: Format): string =>
+  value ? `${show(value.min)} to ${show(value.max)} (${value.seeds} seeds)` : "—";
+const rangeAndMean = (value: Spread, show: Format): string =>
+  value ? `${show(value.min)} to ${show(value.max)} (mean ${show(value.mean)})` : "—";
 
-function provenance(name: string, capture: Capture): string {
-  const engine = capture.rootEngine.status === "declared" ? `${code(capture.rootEngine.label)} (declared)` : "unverified";
-  const generation = environment(capture.environment), evaluation = environment(capture.evaluationEnvironment);
-  return `| ${name} ${code(capture.id)} | ${code(capture.generatorCommit)} (${capture.dirty ? "dirty" : "clean"}) · source ${code(capture.generatorSourceSha256)} | ${code(capture.effectiveConfigSha256)} | ${engine} | ${generation}${generation === evaluation ? "" : ` · evaluation ${evaluation}`} |`;
-}
+const GUIDE_MEASURES: [label: string, name: keyof Measures, show: Format, showChange: Format][] = [
+  ["T median", "trigramMedian", number, number], ["T < 10", "trigramBelow10", percent, signedPoints],
+  ["Rare pair", "rarePair", percent, signedPoints], ["Dictionary pronunciation", "realPronunciation", percent, signedPoints],
+  ["Dictionary spelling", "realSpelling", percent, signedPoints],
+];
+const DUPLICATES = [["Duplicate spelling", "duplicateSpelling"], ["Duplicate IPA", "duplicateIpa"]] as const;
 
-const ratio = (value: { numerator: number; denominator: number }) => `${value.numerator}/${value.denominator}`;
-const percent = (value: number | null) => value === null ? "—" : `${(100 * value).toFixed(2)}%`;
-const signedPoints = (value: number | null) => value === null ? "—" : `${value > 0 ? "+" : ""}${(100 * value).toFixed(2)}`;
-
-function guideCells(arm: GuideArm, duplicates: string[]): string[] {
-  return [number(arm.trigram.median), `${ratio(arm.trigram.below10)} (${percent(arm.trigram.below10.rate)})`,
-    `${ratio(arm.rarePair)} (${percent(arm.rarePair.rate)})`, `${ratio(arm.realPronunciation)} (${percent(arm.realPronunciation.rate)})`,
-    `${ratio(arm.realSpelling)} (${percent(arm.realSpelling.rate)})`, ...duplicates];
-}
-
-function guideHeader(): string[] {
-  return ["| Sample | Arm | T median | T < 10 | Rare pair | Dictionary pronunciation | Dictionary spelling | Duplicate spelling | Duplicate IPA |",
-    "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"];
-}
-
-function spread(value: GuideRange, format: (value: number | null) => string): string {
-  return value ? `${format(value.min)} to ${format(value.max)} (mean ${format(value.mean)})` : "—";
-}
-
-function guideSection(guide: Guide, metric: Packet["metric"]["guide"]): string[] {
-  const { pooled, bySeed, seedRanges, rarePairs } = guide;
-  const { reference } = metric.rarePair;
-  const dup = (d: { draws: number; distinct: number; rate: number | null }) => `${d.draws - d.distinct}/${d.draws} (${percent(d.rate)})`;
-  const lines = [
+function guideSection({ summaries: { pooled, bySeed }, rarePairs, metric }: Packet): string[] {
+  const { trigram, rarePair } = metric;
+  const line = (sample: string, arm: string, { trigram: ranks, ...summary }: ArmSummary, duplicates: string[]) => row(
+    sample, arm, number(ranks.median),
+    ...[ranks.below10, summary.rarePair, summary.realPronunciation, summary.realSpelling].map(ratioAndRate), ...duplicates,
+  );
+  const duplicateSpreads = DUPLICATES.map(([label, name]) =>
+    ({ label, spreads: spreadOver(bySeed, (seed, arm) => seed.duplicates[arm][name].rate) }));
+  const pooledLine = (arm: Arm) => line("Pooled", arm, pooled.overall[arm],
+    duplicateSpreads.map(({ spreads }) => `${rangeAndMean(spreads[arm], percent)} per seed`));
+  const spreadRow = (label: string, spreads: ReturnType<typeof spreadOver>, show: Format, showChange: Format, pooledChange: Measure) =>
+    row(label, rangeAndMean(spreads.before, show), rangeAndMean(spreads.after, show), rangeAndMean(spreads.change, showChange),
+      showChange(pooledChange));
+  return [
     "## Guide metrics", "",
-    `Context for UCI, not thresholds. A UCI gain that comes with more dictionary words, duplicates or rare pairs needs a look at the words. T is the held-out phone trigram percentile (${metric.version}, additive smoothing ${metric.trigram.smoothing} over ${metric.trigram.vocabulary} outcomes). A rare pair is an adjacent pair found in at most ${metric.rarePair.maxReferenceRows} reference spellings' pronunciations; ${ratio(reference)} reference words (${percent(reference.rate)}) contain one once their own vote is removed. Rare-pair, trigram and dictionary-pronunciation rates use projectable draws. Spelling and duplicate rates use every draw. Duplicates repeat an earlier draw of the same seed.`,
-    "", ...guideHeader(),
+    `Context for UCI, not thresholds. A UCI gain that comes with more dictionary words, duplicates or rare pairs needs a look at the words. T is the held-out phone trigram percentile (additive smoothing ${trigram.smoothing} over ${trigram.vocabulary} outcomes). A rare pair is an adjacent pair found in at most ${rarePair.maxReferenceRows} reference spellings' pronunciations; ${ratio(rarePair.reference)} reference words (${percent(rarePair.reference.rate)}) contain one once their own vote is removed. Rare-pair, trigram and dictionary-pronunciation rates use projectable draws. Spelling and duplicate rates use every draw. Duplicates repeat an earlier draw of the same seed.`, "",
+    ...table("Sample | Arm | T median | T < 10 | Rare pair | Dictionary pronunciation | Dictionary spelling | Duplicate spelling | Duplicate IPA", 2, [
+      ...ARMS.map(pooledLine),
+      ...bySeed.flatMap(({ seed, overall, duplicates }) => ARMS.map(arm =>
+        line(`Seed ${seed}`, arm, overall[arm], DUPLICATES.map(([, name]) => ratioAndRate(duplicates[arm][name]))))),
+    ]),
+    "Seed-to-seed spread of each arm and of the after − before change. Rates are in percent, changes in percentage points, trigram medians in percentile points.", "",
+    ...table("Metric | Before across seeds | After across seeds | Change across seeds | Pooled change", 4, [
+      ...GUIDE_MEASURES.map(([label, name, show, showChange]) => {
+        const spreads = spreadOver(bySeed, ({ overall }, arm) => measureOf(name, overall[arm]));
+        return spreadRow(label, spreads, show, showChange, changeIn(name, pooled.overall));
+      }),
+      ...duplicateSpreads.map(({ label, spreads }) => spreadRow(label, spreads, percent, signedPoints, null)),
+    ]),
+    `${rarePairs.distinct} distinct rare pairs occur. The most frequent in each arm, by draws containing them:`, "",
+    ...table("Arm | Sound pair | Reference spellings | Before draws | After draws", 2, ARMS.flatMap(arm => rarePairs.top[arm].map(({ symbols, referenceRows, before, after }) =>
+      row(arm, code(symbols.join(" ")), referenceRows, before, after)))),
   ];
-  for (const arm of ["before", "after"] as const) {
-    const range = seedRanges[arm];
-    lines.push(`| Pooled | ${arm} | ${guideCells(pooled[arm], [`${spread(range.duplicateSpellingRate, percent)} per seed`, `${spread(range.duplicateIpaRate, percent)} per seed`]).join(" | ")} |`);
-  }
-  for (const seed of bySeed) {
-    for (const arm of ["before", "after"] as const) {
-      lines.push(`| Seed ${seed.seed} | ${arm} | ${guideCells(seed[arm], [dup(seed[arm].duplicates.spelling), dup(seed[arm].duplicates.ipa)]).join(" | ")} |`);
-    }
-  }
-  const delta = seedRanges.delta;
-  lines.push("", "Seed-to-seed spread of each arm and of the after − before change. Rates are in percent, changes in percentage points, trigram medians in percentile points.", "",
-    "| Metric | Before across seeds | After across seeds | Change across seeds | Pooled change |", "| --- | --- | --- | --- | ---: |");
-  const rows = [
-    ["T median", "trigramMedian", number, number], ["T < 10", "trigramBelow10Rate", percent, signedPoints],
-    ["Rare pair", "rarePairRate", percent, signedPoints], ["Dictionary pronunciation", "realPronunciationRate", percent, signedPoints],
-    ["Dictionary spelling", "realSpellingRate", percent, signedPoints], ["Duplicate spelling", "duplicateSpellingRate", percent, signedPoints],
-    ["Duplicate IPA", "duplicateIpaRate", percent, signedPoints],
-  ] as const;
-  for (const [label, key, format, change] of rows) {
-    const pooledChange = change(pooled.delta[key]);
-    lines.push(`| ${label} | ${spread(seedRanges.before[key], format)} | ${spread(seedRanges.after[key], format)} | ${spread(delta[key], change)} | ${pooledChange} |`);
-  }
-  lines.push("", `${rarePairs.distinct} distinct rare pairs occur. The most frequent in each arm, by draws containing them:`, "",
-    "| Arm | Sound pair | Reference spellings | Before draws | After draws |", "| --- | --- | ---: | ---: | ---: |");
-  for (const arm of ["before", "after"] as const) {
-    for (const pair of rarePairs.top[arm]) {
-      lines.push(`| ${arm} | ${code(pair.symbols.join(" "))} | ${pair.referenceRows} | ${pair.before} | ${pair.after} |`);
-    }
-  }
-  return [...lines, ""];
 }
+
+function seedSection({ summaries: { bySeed, pooled } }: Packet): string[] {
+  const changes = (label: string, comparisonOf: (seed: Summaries["bySeed"][number]) => ArmComparison) => {
+    const spreadOf = (name: keyof Measures, show: Format) =>
+      range(spreadOver(bySeed, (seed, arm) => measureOf(name, comparisonOf(seed)[arm])).change, show);
+    return row(label, spreadOf("unigramMedian", number), spreadOf("bigramMedian", number), spreadOf("bigramBelow10", points));
+  };
+  return [
+    "## Paired seeds", "",
+    ...table("Seed | Median paired difference U | Matched U pairs | Median paired difference B | Matched B pairs", 1, bySeed.map(({ seed, paired: { unigram, bigram } }) =>
+      row(seed, number(unigram.medianChange), unigram.pairs, number(bigram.medianChange), bigram.pairs))),
+    ...table("Root syllables | Range Δ U median | Range Δ B median | Range Δ B tail (pp)", 1, [
+      changes("All", seed => seed.overall), ...pooled.byRoot.map(({ bucket }, index) => changes(bucket, seed => seed.byRoot[index])),
+    ]),
+    ...bySeed.flatMap(({ seed, overall, byRoot }) => [`### Seed ${seed}`, "", ...rankTable(overall, byRoot)]),
+  ];
+}
+
+function rawChange({ surface: before }: ScoredWord, { surface: after }: ScoredWord): string {
+  if (before.kind !== "scored" || after.kind !== "scored") return "—";
+  const change = (after.score.bigram.raw - before.score.bigram.raw).toFixed(6), { fold } = before.score;
+  return fold === after.score.fold ? change : `${change} (different held-out models, folds ${fold} → ${after.score.fold})`;
+}
+
+type Mover = Packet["movers"][number]["higher"][number];
+function moverRow({ seed, drawIndex, before, after, change, trace, changedReferencePairs: [pair] }: Mover): string {
+  const counted = (contribution: typeof pair.before) =>
+    contribution ? `${code(contribution.symbols.join(" "))} ${contribution.count}/${contribution.reaching}` : "absent";
+  return row(`${seed}/${drawIndex}`, word(before), word(after), number(change), rawChange(before, after),
+    pair ? `Position ${pair.position + 1} · ${counted(pair.before)} → ${counted(pair.after)}` : "Same positional pairs",
+    traceSummary(trace, before, after));
+}
+
+function moverSection({ movers }: Packet): string[] {
+  const direction = (title: string, rows: readonly Mover[]) => [
+    `#### ${title}`, "",
+    ...rows.length ? table("Seed/draw | Before | After | Δ B percentile | Δ B raw | First changed pair in full dictionary | Winning attempts and trace observations", 3, rows.map(moverRow), 5)
+      : ["No movers in this direction.", ""],
+  ];
+  return [
+    "## Biggest percentile changes", "",
+    "Ranked by the unrounded pair-percentile change within each before-root group. A change in phone count or fold can change the comparison group. The first changed pair shows counts at that absolute position in the same full dictionary for both words. JSON includes every changed position, the original held-out contributions and both selected attempts’ traces. Use a random-draw replay to establish what caused an event to change.", "",
+    ...movers.flatMap(({ bucket, higher, lower }) =>
+      [`### Before root ${bucket}`, "", ...direction("Higher pair percentile", higher), ...direction("Lower pair percentile", lower)]),
+  ];
+}
+
+const environment = ({ node, platform, arch, packageLockDigest }: Manifest["environment"]): string =>
+  `${node} · ${platform}/${arch} · lock ${code(packageLockDigest)}`;
 
 export function renderPacket(packet: Packet): string {
   const { schedule, summaries, captures, metric } = packet;
-  const lines = [
-    "# Surface positional UCI comparison",
-    "",
-    `Paired ${schedule.profile} / ${schedule.cohort} with ${schedule.drawsPerSeed} draws per seed.`,
-    "",
-    "| Capture | Generator revision and source | Config | Root engine | Capture environment |", "| --- | --- | --- | --- | --- |",
-    provenance("Before", captures.before), provenance("After", captures.after), "",
-    ...(environment(captures.before.environment) === environment(captures.after.environment) ? [] :
-      ["Generation environments differ. Word differences can reflect the runtime or dependencies as well as the generator change.", ""]),
-    `Capture protocol ${code(captures.before.protocolSha256)}, reference ${code(metric.reference.descriptorSha256)}, scorer ${code(metric.scorer.sourceSha256)}.`,
-    "",
-    "U and B are unigram and bigram. The medians use matched percentiles. The tail counts percentiles strictly below 10 among draws with peers. Deltas are after minus before. Root strata use the realized lexical-root length in each arm.",
-    "",
-    ...outputSection(packet),
-    "## Pooled",
-    "",
-    ...summaryTable(),
-    summaryRow("All", summaries.pooled.overall),
-    ...summaries.pooled.rootBuckets.map(bucket => summaryRow(bucket.bucket, bucket)),
-    "",
-    ...guideSection(packet.guide, metric.guide),
-    "## Paired seeds",
-    "",
-    "| Seed | Median paired difference U | Matched U pairs | Median paired difference B | Matched B pairs |",
-    "| --- | ---: | ---: | ---: | ---: |",
-    ...summaries.bySeed.map(({ seed, paired }) => `| ${seed} | ${number(paired.unigram.deltaMedian)} | ${paired.unigram.pairs} | ${number(paired.bigram.deltaMedian)} | ${paired.bigram.pairs} |`),
-    "",
-    "| Root syllables | Range Δ U median | Range Δ B median | Range Δ B tail (pp) |",
-    "| --- | ---: | ---: | ---: |",
-    rangeRow("All", summaries.seedDeltaRanges.overall),
-    ...summaries.seedDeltaRanges.rootBuckets.map(bucket => rangeRow(bucket.bucket, bucket)),
-    "",
-  ];
-  for (const seed of summaries.bySeed) {
-    lines.push(`### Seed ${seed.seed}`, "", ...summaryTable(), summaryRow("All", seed.overall),
-      ...seed.rootBuckets.map(bucket => summaryRow(bucket.bucket, bucket)), "");
-  }
-  lines.push("## First four paired draws per seed", "",
-    "Each pronunciation shows spelling, IPA, realized root syllables, projected phones, fold, peer count, each metric’s raw score / percentile (U, B and the trigram T), any rare pairs and any match with a dictionary pronunciation or spelling.",
-    "",
-    "| Seed/draw | Before | After | Δ B percentile |",
-    "| --- | --- | --- | ---: |",
-    ...packet.examples.map(example => exampleRow(example)), "",
-    "## Biggest percentile changes", "",
-    "Ranked by the unrounded pair-percentile change within each before-root group. A change in phone count or fold can change the comparison group. The first changed pair shows counts at that absolute position in the same full dictionary for both words. JSON includes every changed position, the original held-out contributions and both selected attempts’ traces. Use a random-draw replay to establish what caused an event to change.",
-    "");
-  for (const bucket of packet.movers) {
-    lines.push(`### Before root ${bucket.beforeRootBucket}`, "");
-    for (const [name, movers] of [["Higher pair percentile", bucket.positive], ["Lower pair percentile", bucket.negative]] as const) {
-      lines.push(`#### ${name}`, "");
-      if (movers.length) {
-        lines.push("| Seed/draw | Before | After | Δ B percentile | Δ B raw | First changed pair in full dictionary | Winning attempts and trace observations |",
-          "| --- | --- | --- | ---: | ---: | --- | --- |", ...movers.map(moverRow), "");
-      } else {
-        lines.push("No movers in this direction.", "");
-      }
-    }
-  }
-  return lines.join("\n");
+  const capture = (name: string, { manifest, rootEngine }: Packet["captures"]["before"]) => {
+    const { generator, environment: generated, evaluationEnvironment: evaluated = generated } = manifest;
+    return row(`${name} ${code(manifest.id)}`,
+      `${code(generator.commit)} (${generator.dirty ? "dirty" : "clean"}) · source ${code(generator.sourceDigest)}`,
+      rootEngine === null ? "not recorded" : code(rootEngine),
+      environment(generated) + (environment(generated) === environment(evaluated) ? "" : ` · evaluation ${environment(evaluated)}`));
+  };
+  return [
+    "# Surface positional UCI comparison", "",
+    `Paired ${schedule.profile} / ${schedule.cohort} with ${schedule.drawsPerSeed} draws per seed.`, "",
+    ...table("Capture | Generator revision and source | Root engine | Capture environment", 4,
+      [capture("Before", captures.before), capture("After", captures.after)]),
+    ...environment(captures.before.manifest.environment) === environment(captures.after.manifest.environment) ? []
+      : ["Generation environments differ. Word differences can reflect the runtime or dependencies as well as the generator change.", ""],
+    `Capture protocol ${code(captures.before.manifest.protocolDigest)}, reference ${code(metric.referenceSha256)}, scorer ${code(metric.scorer)}.`, "",
+    "U and B are unigram and bigram. The medians use matched percentiles. The tail counts percentiles strictly below 10 among draws with peers. Deltas are after minus before. Root strata use the realized lexical-root length in each arm.", "",
+    ...changeSection(packet), ...soundPairSection(packet),
+    "## Pooled", "", ...rankTable(summaries.pooled.overall, summaries.pooled.byRoot),
+    ...guideSection(packet), ...seedSection(packet),
+    "## First four paired draws per seed", "",
+    "Each pronunciation shows spelling, IPA, realized root syllables, projected phones, fold, peer count, each metric’s raw score / percentile (U, B and the trigram T), any rare pairs and any match with a dictionary pronunciation or spelling.", "",
+    ...table("Seed/draw | Before | After | Δ B percentile", 3, packet.examples.map(({ seed, drawIndex, before, after, change }) =>
+      row(`${seed}/${drawIndex}`, word(before), word(after), number(change)))),
+    ...moverSection(packet),
+  ].join("\n");
 }

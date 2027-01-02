@@ -12,10 +12,10 @@ run fitted all three. English's come from `src/config/data/american/`.
 ## Regenerate the tables
 
 ```sh
-npm run fit:writer-tables -- --source "$CMU_SOURCE" --phase-one "$ROOT_JSON"
+npm run fit:writer-tables
 ```
 
-The inputs are the ones the aligner takes. The command runs the aligner once
+You need the tag `archive/pr-568`, which holds the roots. The command runs the aligner once
 and overwrites three tables in `src/config/data/american/`. These are
 `fitted-pair-bigram-v2.json`, `fitted-pair-trigram-v2.json` and
 `fitted-pair-join-v1.json`. Use `--out-dir` to write them elsewhere.
@@ -584,7 +584,7 @@ and the [writer interface](writer-seam.md) for custom settings.
 
 ## Score
 
-`npm run score:writer-real-words -- … --writer fitted-pair-trigram` scores it
+`npm run score:writer-real-words -- --out … --writer fitted-pair-trigram` scores it
 on the same roots.
 The tables are fitted on every fold, so these numbers are in sample: a root's
 own spelling is in the table that spells it. The more context a

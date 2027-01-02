@@ -46,23 +46,15 @@ class StageReferenceTest(unittest.TestCase):
             with self.subTest(tokens=tokens):
                 self.assertEqual(stage.vowel_pairs(tokens.split()), expected)
 
-    def test_transition_provenance_and_count_digest(self):
-        from hashlib import sha256
-        import json
-
-        def digest(counts):
-            return sha256(json.dumps(counts, sort_keys=True).encode()).hexdigest()
-
+    def test_transition_provenance(self):
         counts = {str(root): {str(root): 30_000} for root in self.measured}
         artifact = {
-            "counts": counts, "countsDigest": digest(counts), "sampleSize": 30_000,
+            "counts": counts, "sampleSize": 30_000,
             "seedBase": 491004, "generatorRevision": "a" * 40, "generatorSourceTree": "b" * 40,
         }
-        self.assertEqual(stage.check_transition_artifact(artifact, digest), counts)
-        with self.assertRaisesRegex(ValueError, "digest mismatch"):
-            stage.check_transition_artifact({**artifact, "countsDigest": "z" * 64}, digest)
+        self.assertEqual(stage.check_transition_artifact(artifact), counts)
         with self.assertRaisesRegex(ValueError, "generatorRevision"):
-            stage.check_transition_artifact({**artifact, "generatorRevision": "HEAD"}, digest)
+            stage.check_transition_artifact({**artifact, "generatorRevision": "HEAD"})
 
     def test_missing_tail_row_fails(self):
         del self.counts["8"]

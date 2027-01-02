@@ -1,26 +1,17 @@
 import { spawnSync } from "node:child_process";
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { describe, expect, it } from "vitest";
 import { parseCmuPhone, parseCmuRecords, selectCompatibleCmu } from "../corpus/cmu.js";
 import { buildReference } from "./wordlikeness/model.js";
 
-describe("lossless CMU source records", () => {
-  it.each(["", "\n", "\r\n\n", ";;; note\r\n  Cat K AE1 T  # comment  \nlast L AE1 S T", "a AH0\r"])("retains every input character: %j", text => {
-    const records = parseCmuRecords(text);
-    expect(records.map(record => record.raw + record.ending).join("")).toBe(text);
-    expect(records.map(record => record.line)).toEqual(records.map((_, index) => index + 1));
-  });
-
-  it("retains labels, alternatives, comments and uninterpreted tokens", () => {
-    const records = parseCmuRecords("  Cat(02) K AE2 T XX  # retained  \r\n;;; whole comment\n\n");
-    expect(records[0]).toMatchObject({ kind: "entry", line: 1, label: "Cat(02)", variant: "02", headword: "cat", spelling: null,
-      comment: { offset: 20, text: "  # retained  " },
-      tokens: [{ raw: "K", phone: { kind: "consonant", base: "K" } }, { raw: "AE2", phone: { kind: "vowel", base: "AE", stress: 2 } },
-        { raw: "T", phone: { kind: "consonant", base: "T" } }, { raw: "XX", phone: null }],
-    });
-    expect(records.slice(1).map(record => record.kind)).toEqual(["comment", "blank"]);
+describe("CMU source records", () => {
+  it("reads rows with their source lines, without comments and blank lines", () => {
+    expect(parseCmuRecords("  Cat(02) K AE2 T XX  # note  \r\n;;; whole comment\n\nlast L AE1 S T")).toEqual([
+      { line: 1, label: "Cat(02)", tokens: ["K", "AE2", "T", "XX"] },
+      { line: 4, label: "last", tokens: ["L", "AE1", "S", "T"] },
+    ]);
   });
 
   it.each(["AH", "AH3", "AH10", "B1", "ah0", "X", "1", "", "ER-1"])("does not coerce malformed phone %j", token => {
@@ -41,8 +32,6 @@ describe("wordlikeness compatibility population", () => {
     const selected = selectCompatibleCmu(parseCmuRecords(text));
     expect(selected.entries.map(entry => [entry.spelling, entry.tokens])).toEqual([["cat", ["K", "AE1", "T"]], ["other", ["AH0", "DH", "ER0"]]]);
     expect(selected.excluded).toEqual({ alternate_pronunciation: 2, non_ascii_spelling: 3, unsupported_pronunciation: 2, duplicate_spelling: 1, no_vowel: 1 });
-    expect(selected.rejections.map(item => item.line)).toEqual([1, 2, 3, 4, 5, 6, 8, 9, 10]);
-    expect(selected.entries.length + selected.rejections.length).toBe(11);
     expect(buildReference(text, "fixture").corpus.excluded).toEqual(selected.excluded);
   });
 
@@ -76,21 +65,7 @@ describe("wordlikeness compatibility population", () => {
   });
 });
 
-describe("source and implementation provenance at the CLI", () => {
-  it("rejects wrong raw input before writing an audit", async () => {
-    const directory = await mkdtemp(join(tmpdir(), "cmu-source-test-"));
-    try {
-      const source = join(directory, "wrong.dict");
-      const output = join(directory, "audit.json");
-      await writeFile(output, "preserve-existing-output");
-      await writeFile(source, "cat K AE1 T\n");
-      const result = spawnSync(process.execPath, ["--import", "tsx", "evaluation/corpus/audit.ts", "--source", source, "--out", output], { encoding: "utf8" });
-      expect(result.status).not.toBe(0);
-      expect(result.stderr).toContain("Raw source checksum");
-      expect(await readFile(output, "utf8")).toBe("preserve-existing-output");
-    } finally { await rm(directory, { recursive: true, force: true }); }
-  });
-
+describe("implementation provenance at the CLI", () => {
   it("keeps the historical model tied to its original implementation", async () => {
     const directory = await mkdtemp(join(tmpdir(), "cmu-provenance-test-"));
     try {

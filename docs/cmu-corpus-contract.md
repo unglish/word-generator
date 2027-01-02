@@ -8,15 +8,12 @@ population, counts, syllabification, probabilities or score interpretation.
 The source is CMU revision `74790861f652b15e4ac49015a90074ad62a27690`,
 `cmudict.dict`, SHA-256
 `81917843c7f44ce2b094ac63873c2c7a4cf802040792c455ba3ca406891c3d22`.
-The existing license remains beside the #304 model. New audit output must verify
-the raw bytes before parsing, use exclusive creation and include source, policy,
-parser, selected-entry and license identities. It does not download a mutable
-source or fall back to demo percentages.
+The existing license remains beside the #304 model. Every tool checks the raw
+bytes before it reads them. None downloads a source or falls back to another.
 
-The parser retains source lines, endings, original labels, variant labels,
-comments and each original phone token. Token interpretations distinguish vowel
-stress 0, 1 and 2. Unsupported tokens remain visible; a selector must reject the
-whole unsupported pronunciation instead of silently deleting a token.
+The parser keeps each record's line, label and phone tokens, and reads vowel
+stress as 0, 1 or 2. A pronunciation with an unsupported token is rejected whole;
+no token is silently deleted.
 
 The compatibility policy retains #304's exact first-exclusion order: numbered
 alternative, non-ASCII-letter spelling, unsupported pronunciation, no vowel,
@@ -44,8 +41,9 @@ counting and semantic comparisons are independent. Its corruption checks cover
 truncated source, changed entry identity/units/exclusions, changed model counts,
 reordered score rows and a forged score digest.
 
-Run the audit and reproduction commands in
-[wordlikeness evaluation](wordlikeness-evaluation.md). Shared parser fixtures
+Run the reproduction commands in
+[wordlikeness evaluation](wordlikeness-evaluation.md). The audit tools are at the
+tag `archive/evidence-pre-cleanup`. Shared parser fixtures
 run with `npm run test:review`; strict checking uses `npm run review:typecheck`.
 The frozen score artifact the tests read stays in
 `evaluation/experiments/cmu-shared-parser/`; the compact source/audit/model proof

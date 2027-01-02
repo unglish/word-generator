@@ -127,11 +127,13 @@ artifacts and the complete comparison proof are kept at
 
 ```bash
 curl -fL https://raw.githubusercontent.com/cmusphinx/cmudict/74790861f652b15e4ac49015a90074ad62a27690/cmudict.dict -o /tmp/wordlikeness-cmudict.dict
-node --import tsx evaluation/corpus/audit.ts --source /tmp/wordlikeness-cmudict.dict --out /tmp/cmu-parser-audit.json
 npm run review:wordlikeness -- build --historical-full-cmu --corpus /tmp/wordlikeness-cmudict.dict --out /tmp/reference-v1.json
 npm run review:wordlikeness -- score --model /tmp/reference-v1.json --snapshot evaluation/review/studies/written-v1-baseline.json --snapshot evaluation/review/studies/written-v2-baseline.json --out /tmp/frozen-scores-v1.json
-python3 evaluation/corpus/verify-parser.py --source /tmp/wordlikeness-cmudict.dict --audit /tmp/cmu-parser-audit.json --reference /tmp/reference-v1.json --scores /tmp/frozen-scores-v1.json --out /tmp/cmu-parser-parity.json
 ```
+
+The independent parser check (`evaluation/corpus/audit.ts` and
+`verify-parser.py`) is at the tag `archive/evidence-pre-cleanup`. Run it from a
+checkout of the tag, since it compares implementation fingerprints.
 
 The build command enforces the corpus checksum. Artifacts carry the scoring
 version, corpus revision, preprocessing and smoothing settings, corpus/model

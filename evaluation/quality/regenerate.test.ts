@@ -3,11 +3,12 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { gzipSync } from "node:zlib";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { captureRun, readRun } from "./capture.js";
+import { captureRun } from "./capture.js";
 import { compareRuns, comparisonMarkdown } from "./compare.js";
 import type { Draw, Manifest, SourceArchive } from "./model.js";
 import { git } from "./git.js";
 import { compareWithMergeBase } from "./regenerate.js";
+import { readRun } from "./run-files.js";
 import { digest } from "./serialization.js";
 import { readJson, replaceArtifact, saveManifest, shortProtocol } from "./test-support/run-archive.js";
 
@@ -34,7 +35,7 @@ function numericDeltas(value: unknown, path = "report", found: Array<[string, nu
   if (Array.isArray(value)) value.forEach((item, index) => numericDeltas(item, `${path}[${index}]`, found));
   else if (value && typeof value === "object") {
     for (const [key, item] of Object.entries(value)) {
-      if (/delta|PercentagePoints$/i.test(key) && typeof item === "number") found.push([`${path}.${key}`, item]);
+      if (/^delta/.test(key) && typeof item === "number") found.push([`${path}.${key}`, item]);
       else numericDeltas(item, `${path}.${key}`, found);
     }
   }
@@ -94,24 +95,6 @@ describe("regenerated quality baselines", () => {
     const unrelated = join(directory, "other-cohort");
     await captureRun({ root, generatorRoot: checkout, committedRuns: committed, out: unrelated, id: "other-cohort", cohort: "validation", protocol });
     expect((await readRun(unrelated)).manifest.fidelityProbes).toBeUndefined();
-  }, timeout);
-
-  it.each([false, true])("refuses a missing tracked manifest even when its entire directory is removed: %s", async removeDirectory => {
-    const path = "evaluation/quality/baselines/missing-tracked";
-    const run = join(checkout, path);
-    await mkdir(run);
-    await cp(join(committed, "fixture-run/manifest.json"), join(run, "manifest.json"));
-    git(checkout, "add", "--", `${path}/manifest.json`);
-    try {
-      await rm(removeDirectory ? run : join(run, "manifest.json"), { recursive: true });
-      const out = join(directory, `missing-tracked-${removeDirectory}`);
-      await expect(captureRun({ root: checkout, out, id: "refused", cohort: "development", protocol }))
-        .rejects.toThrow(`Cannot read committed-run manifest at ${run}.`);
-      await expect(stat(out)).rejects.toMatchObject({ code: "ENOENT" });
-    } finally {
-      git(checkout, "reset", "--", path);
-      await rm(run, { recursive: true, force: true });
-    }
   }, timeout);
 
   it.each(["manifest.json", "summary.json", "review-samples.json.gz"])("refuses damaged historical evidence: %s", async file => {

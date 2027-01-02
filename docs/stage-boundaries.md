@@ -160,8 +160,8 @@ type RootEngineFactory = (rules: VarietyRules) => RootEngine;
   ordered list in `VarietyRules.repairs`. Both shipped engines execute it
   between `generateSyllables` and `applyStress`. Omission uses
   `DEFAULT_ROOT_REPAIRS`. An empty list runs zero structural repair stages.
-- **The trace.** `WordTrace.engine` records the id, so `quality:uci
-  --before-engine` can check the engine instead of taking it on trust.
+- **The trace.** `WordTrace.engine` records the id, which `quality:uci`
+  reports.
 - **Engine-private data.** Each factory prepares its own: legacy's cluster
   weights, its post-vowel glide multiplier and its root-final coda tables, or
   a fitted engine's data file.

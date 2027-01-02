@@ -11,7 +11,7 @@ The `vowel-neighbor` fitting assumption labels corpus data. To replay the retire
 No maintainer decision on X5b was recorded on #555 when this tool landed. The
 fitter therefore states the following experimental assumption so it can be
 accepted or revised without changing the tool's shape. Full machine-readable
-copy: `evaluation/corpus/fit-assumption.ts`.
+copy: `evaluation/corpus/fit-assumption.ts` at the tag.
 
 1. **Vowel-neighbor tables.** Fit selection tables around each vowel and its
    neighbouring sounds (V→next, previous→V, vowel-to-vowel interlude). Counts
@@ -33,11 +33,10 @@ and the E2 measurement packet at **`archive/pr-574`** (see
 
 ## Tooling
 
-| Entry | Role |
-| --- | --- |
-| `evaluation/corpus/fit-cli.ts` | Raw counts (surface and distinct), held-out estimation, manifest |
-| `evaluation/corpus/fit-tables.ts` | Vowel-neighbor and audited-min3 slot counting |
-| `evaluation/corpus/fit-estimate.ts` | Raw MLE, add-α, and class-backoff comparison |
+The fitter was a one-off measurement. Its tools (`fit-cli.ts`, `fit-tables.ts`,
+`fit-estimate.ts` and `fit-assumption.ts` in `evaluation/corpus/`) are at the
+tag `archive/pr-574`. `evaluation/corpus/engine-fit.ts` fits the tables that
+English uses; see the [English root engine](e3-engine-bakeoff.md).
 
 ```sh
 # Measurement packet (counts, estimation, letter-filter results, README)
@@ -48,7 +47,7 @@ git show archive/pr-574:evaluation/experiments/e2-vowel-neighbor-fit/README.md
 git show archive/pr-568:evaluation/experiments/x5-syllabified-root-reference/run/mapped-roots.jsonl.gz \
   | gunzip > /tmp/mapped-roots.jsonl
 
-# Counts + estimation (fresh output directory each run)
+# Counts + estimation, from a checkout of the tag (fresh output directory each run)
 node --import tsx evaluation/corpus/fit-cli.ts \
   --mapped-roots /tmp/mapped-roots.jsonl \
   --out /tmp/e2-fit-run

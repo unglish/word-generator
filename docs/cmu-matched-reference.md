@@ -104,10 +104,11 @@ identities must match exactly.
 
 ## Reproduce without replacing historical artifacts
 
-Run these commands from this checkout. `$CMU_SOURCE` is the pinned dictionary
-file, `$ORIGINAL_RUN` is #307's retained original development archive, and
-`$FROZEN_DISTANCE` is that branch's `evaluation/quality/distribution.ts`.
-Outputs must be new paths; commands use exclusive creation.
+Run these commands from a checkout of the tag `archive/evidence-pre-cleanup`, which holds
+the tools. `$CMU_SOURCE` is the pinned dictionary file, `$ORIGINAL_RUN` is
+#307's retained original development archive, and `$FROZEN_DISTANCE` is that
+branch's `evaluation/quality/distribution.ts`. Outputs must be new paths;
+commands use exclusive creation.
 
 ```sh
 node --import tsx evaluation/corpus/joint-cli.ts --source "$CMU_SOURCE" --out /tmp/cmu-joint-new.json
@@ -116,13 +117,11 @@ python3 evaluation/corpus/verify-joint-test.py --source "$CMU_SOURCE" --artifact
 node --import tsx evaluation/corpus/sensitivity-cli.ts --baseline "$ORIGINAL_RUN" --reference /tmp/cmu-joint-new.json --distance-module "$FROZEN_DISTANCE" --out /tmp/cmu-sensitivity-new.json
 python3 evaluation/corpus/verify-sensitivity.py --source "$CMU_SOURCE" --artifact /tmp/cmu-joint-new.json --baseline "$ORIGINAL_RUN" --report /tmp/cmu-sensitivity-new.json --out /tmp/cmu-sensitivity-proof-new.json
 python3 evaluation/corpus/verify-sensitivity-test.py --source "$CMU_SOURCE" --artifact /tmp/cmu-joint-new.json --baseline "$ORIGINAL_RUN" --report /tmp/cmu-sensitivity-new.json
-npx tsc -p tsconfig.corpus.json
-npm run test:review
 ```
 
-The published reference and its baseline manifest stay in
-`evaluation/experiments/cmu-matched-reference/`, because the builders and tests
-read them. The sensitivity study and verification evidence are kept at
+The published reference stays in
+`evaluation/experiments/cmu-matched-reference/`. Every
+[CMU reference](cmu-references.md) is checked against it, and the tests read it. The sensitivity study and verification evidence are kept at
 `archive/evidence-pre-cleanup:evaluation/experiments/cmu-matched-reference/`. Raw dictionary and 200,000-word
 archives are not duplicated in the PR. New measurements do not overwrite the old
 baseline or relabel old scores as if they used the new population. Adopting these

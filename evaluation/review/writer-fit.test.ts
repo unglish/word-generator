@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { AlignedPair, AlignedRoot, AlignedSound } from "../corpus/writer-alignment-corpus.js";
+import type { AlignedPair, AlignedRoot, AlignedSound } from "../corpus/aligned-corpus.js";
 import {
   fitPairBigramTable, fitPairJoinTable, fitPairTrigramTable, hasNoVowelLetter, isLeftOutOfFit, isReadByLetterNames,
   spellsVowelWithoutVowelLetter, withDoubledC,
