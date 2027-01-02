@@ -66,21 +66,18 @@ npm run audit:rejections -- --generator-root /path/to/unchanged-checkout --out m
 npm run audit:rejections -- --out memory/rejection-after.json --compare memory/rejection-before.json
 ```
 
-The `rejection-accounting-v2` probe draws 15,000 words. It runs five fixed
+The `rejection-accounting-v3` probe draws 15,000 words. It runs five fixed
 seeds for each of three profiles (ordinary words, bare roots, and bare
-monosyllables), with 1,000 consecutive draws per seed. When measuring a
-generator that supports both modes, the probe requests lexicon explicitly.
+monosyllables), with 1,000 consecutive draws per seed.
 Before inspecting these results, acceptance requires matching per-stream output
-hashes (excluding traces), RNG call counts, and the next RNG value. For historical
-traces the old attempt index must match the new selected index. New captures must
+hashes (excluding traces), RNG call counts, and the next RNG value. Both must
 also show consistent attempt/rejection totals and histogram multiplicities.
 
-The report keeps a `relaxed` counter for earlier generators. Current runs
-produce exact matches and fallbacks. Reports also include rejection reasons,
+Runs produce exact matches and fallbacks. Reports also include rejection reasons,
 attempt and selected-index histograms, and attempted-versus-selected length bins
 stratified by actual morphology and returned syllable count. This measures the
-selection mechanism; it does not claim better wordlikeness. Historical unknown
-search outcomes remain unknown instead of being reported as zero fallbacks.
+selection mechanism; it does not claim better wordlikeness. A generator from
+before `trace.selection` cannot be probed.
 In probe reports, `proposedLengths` keys (`syllables/phonemes/letters`) describe
 root attempts, while `selectedLengths` keys describe returned words, including
 any affixes. Compare them directly only in bare strata, and normalize each
@@ -88,7 +85,7 @@ distribution by its own observation count. A proposal contributes once per
 attempt; a selected word contributes once per search. Strata use the returned
 word's morphology and syllable count, so proposals within a stratum can have
 different syllable counts.
-The probe records source and evaluator fingerprints, configuration, and traced
+The probe records the commit, source and evaluator fingerprints, and traced
 witnesses; it refuses to overwrite an existing report. Frozen v1 quality-baseline
 metrics cannot retrospectively recover the missing rejection history.
 
