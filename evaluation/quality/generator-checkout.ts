@@ -27,34 +27,14 @@ export async function loadGenerator(generatorRoot: string): Promise<GeneratorChe
   return api;
 }
 
-interface LengthTargets {
-  phonemeLengthWeights: [number, number][];
-  phonemeToSyllableWeights: Record<number, [number, number][]>;
-}
+/** Where a checkout's config holds its root lengths: today, since #594 and before it. The first releases had none. */
+const LENGTH_SETTINGS = ["rootLengths", "targets", "phonemeLengthWeights"];
 
-// Configs group their settings into sections since #594. Earlier releases kept them flat.
-const isSectioned = (config: object): config is { root: object; targets: object } => "root" in config && "targets" in config;
-
-/** A checkout's config with another root engine, in that checkout's own config shape. */
-export const withRootEngine = (config: object, engine: string): object =>
-  isSectioned(config) ? { ...config, root: { ...config.root, engine } } : { ...config, rootEngine: engine };
-
-/** A checkout's root length targets, or undefined for a release that had none. */
-export function lengthTargets(config: object): LengthTargets | undefined {
-  const hasTargets = (holder: object): holder is LengthTargets => "phonemeLengthWeights" in holder;
-  const holder = isSectioned(config) ? config.targets : config;
-  return hasTargets(holder) ? holder : undefined;
-}
-
-/** A checkout's config with other root length targets, in that checkout's own config shape. */
-export const withLengthTargets = (config: object, targets: LengthTargets): object =>
-  isSectioned(config) ? { ...config, targets: { ...config.targets, ...targets } } : { ...config, ...targets };
-
-/** The options as the checkout takes them. Releases without length targets want to be told that they generate a lexicon. */
+/** The options as the checkout takes them. Releases without root lengths want to be told that they generate a lexicon. */
 export function checkoutOptions(
   { englishConfig }: Pick<GeneratorCheckout, "englishConfig">, { mode = "lexicon", ...options }: CheckoutOptions,
 ): CheckoutOptions {
-  if (!lengthTargets(englishConfig)) return { ...options, mode };
+  if (!LENGTH_SETTINGS.some(setting => setting in englishConfig)) return { ...options, mode };
   if (mode === "text") throw new Error("Historical text profiles require a generator checkout that supports text generation.");
   return options;
 }

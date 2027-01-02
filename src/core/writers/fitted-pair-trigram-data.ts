@@ -1,6 +1,6 @@
 /**
  * The pair trigram table (#604 W4), built from the aligned audited roots by
- * `npm run fit:writer-tables` (`evaluation/corpus/build-fitted-writer-data.ts`)
+ * `npm run fit:writer-tables` (`evaluation/corpus/writer-fit.ts`)
  * in the same run as the pair bigram table, whose pair numbers it uses.
  */
 import type { FittedTableSource } from "./fitted-pair-bigram-data.js";

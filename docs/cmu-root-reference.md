@@ -1,5 +1,7 @@
 # Stage references, Phase 1
 
+Written for the engine before 0.6.0; names and files have changed since.
+
 [Issue #490](https://github.com/unglish/word-generator/issues/490) starts with
 `cmu-joint-ascii-first-v1` and measures morphology on a common-word subset.
 The ledger covers every CMU spelling in that population. Each root gets one

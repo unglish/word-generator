@@ -1,9 +1,7 @@
 /** Spell real roots with a writer, and count how often it gets them right (#604 W2). */
 import type { LanguageConfig } from "../../src/config/language.js";
 import { englishConfig } from "../../src/config/english.js";
-import "../../src/core/writers/builtin.js";
-import { configSections } from "../../src/core/config-sections.js";
-import { createWriter, writeRoot } from "../../src/core/writers/registry.js";
+import { createWriter } from "../../src/core/writers/create-writer.js";
 import type { Syllable } from "../../src/types.js";
 import { createSeededRng, type RNG } from "../../src/utils/random.js";
 import { FOLD_COUNT, FOLD_KEY, foldOf, hash32 } from "./folds.js";
@@ -58,15 +56,14 @@ export function writerInput({ spelling, syllables }: CorpusRoot): Syllable[] {
 
 /**
  * Spell roots the way the generator spells a bare lexical root, without root
- * selection, affixes or the root rime check. This is the only call into the
- * writer, through the writer seam (`docs/writer-seam.md`).
+ * selection, affixes or the root rime check.
  */
 export function createRootSpeller(config: LanguageConfig): (root: readonly Syllable[], rand: RNG) => string {
-  const writer = createWriter(configSections(config).spelling);
-  // Each call gets its own slots, so a writer that changes them cannot affect the next replicate.
-  return (root, rand) => writeRoot(writer, { syllables: root.map(syllable =>
-    ({ ...syllable, onset: [...syllable.onset], nucleus: [...syllable.nucleus], coda: [...syllable.coda] })), rand })
-    .written.clean.toLowerCase();
+  const writer = createWriter(config);
+  if (!writer) throw new Error(`${config.name} has no written form to score.`);
+  // Root selection decides whether a spelling gets a second look, so none does here.
+  const input = { trace: undefined, prefixed: false, suffixed: false, onTarget: false };
+  return (syllables, rand) => writer.write({ ...input, syllables, rand }).join("").toLowerCase();
 }
 
 export interface ScoringTarget {

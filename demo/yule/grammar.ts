@@ -1,7 +1,7 @@
 import * as generator from "../../dist/index.js";
-import { toNarrowPhones } from "../../dist/index.js";
+import { toNarrowSound } from "../../dist/index.js";
 import { checkGrammar, createLexicon, write, type Lexicon } from "../grammar/index.js";
-import type { Segment, Syllable as ChimeraSyllable } from "../vocal/chimera/wasm/types.ts";
+import type { Syllable as ChimeraSyllable } from "../vocal/chimera/wasm/types.ts";
 
 export interface FunctionWordSyllable {
   readonly text: string;
@@ -388,32 +388,14 @@ export function soundToChimeraSyllable(
   wordEnd: boolean,
   phraseEnd: boolean,
 ): ChimeraSyllable {
-  const narrowOnset = toNarrowPhones(onset.map((sound) => ({ sound, slot: "onset" })));
-  const narrowRime = toNarrowPhones(
-    rime.map((sound) => ({ sound, slot: VOWEL_START_RE.test(sound) ? "nucleus" : "coda" })),
-  );
-
-  const nucleusParts: string[] = [];
-  const codaPhones: string[] = [];
-  let inNucleus = true;
-  for (const phone of narrowRime) {
-    if (inNucleus && VOWEL_START_RE.test(phone.sound)) {
-      nucleusParts.push(phone.sound);
-    } else {
-      inNucleus = false;
-      codaPhones.push(phone.sound);
-    }
-  }
-
-  const onsetSegs: Segment[] = narrowOnset.map((phone) => ({ ipa: phone.sound }));
-  const nucleusSeg: Segment = { ipa: nucleusParts.join("") || "ə" };
-  const codaSegs: Segment[] = codaPhones.map((ipa) => ({ ipa }));
-
+  const sounds = rime.map((sound) => toNarrowSound(sound));
+  const firstConsonant = sounds.findIndex((sound) => !VOWEL_START_RE.test(sound));
+  const vowels = firstConsonant === -1 ? sounds.length : firstConsonant;
   return {
     text,
-    onset: onsetSegs,
-    nucleus: nucleusSeg,
-    coda: codaSegs,
+    onset: onset.map((sound) => ({ ipa: toNarrowSound(sound) })),
+    nucleus: { ipa: sounds.slice(0, vowels).join("") || "ə" },
+    coda: sounds.slice(vowels).map((ipa) => ({ ipa })),
     wordEnd,
     phraseEnd,
   };

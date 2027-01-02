@@ -3,7 +3,8 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gunzipSync, gzipSync } from "node:zlib";
-import { observeWordIdentity, projectLegacyArpabet, type ObservedWordInput } from "../../../src/phonology/identity.js";
+import { ipaToArpabet } from "../../../src/phonotactic/ipa-to-arpabet.js";
+import type { Word } from "../../../src/types.js";
 import { parseCmuRecords, selectCompatibleCmu } from "../../corpus/cmu.js";
 import { readPinned } from "../../corpus/joint.js";
 import { CMU_SHA256, sha256 } from "../../review/wordlikeness/model.js";
@@ -59,10 +60,9 @@ export async function buildReference(dictionary: string, out?: string): Promise<
 /** A word's sounds in the reference's symbols, or the sounds it has none for. */
 export type Projection = { kind: "projected"; phones: string[] } | { kind: "ineligible"; unmapped: string[] };
 
-export function projectSurface(word: ObservedWordInput): Projection {
-  const { segments, ...observed } = observeWordIdentity(word, { sourceProfile: "english-legacy-v1", layer: "surface" });
-  const { items } = projectLegacyArpabet({ ...observed, segments });
-  const unmapped = items.flatMap(({ token, sourceIndex }) => token === null ? [segments[sourceIndex].rawSound] : []);
-  if (unmapped.length || !items.length) return { kind: "ineligible", unmapped };
-  return { kind: "projected", phones: items.flatMap(({ token }) => token ?? []) };
+export function projectSurface({ syllables }: Pick<Word, "syllables">): Projection {
+  const sounds = syllables.flatMap(({ onset, nucleus, coda }) => [...onset, ...nucleus, ...coda]).map(({ sound }) => sound);
+  const phones = sounds.flatMap(sound => ipaToArpabet(sound) ?? []);
+  return phones.length && phones.length === sounds.length ? { kind: "projected", phones }
+    : { kind: "ineligible", unmapped: sounds.filter(sound => !ipaToArpabet(sound)) };
 }

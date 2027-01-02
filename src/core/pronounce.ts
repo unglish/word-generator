@@ -1,276 +1,67 @@
-import { matchesPhoneme } from "../utils/phonemes.js";
-import type { Phoneme, Syllable, WordGenerationContext } from "../types.js";
-import type { RNG } from "../utils/random.js";
-import type {
-  AspirationPredicate,
-  AspirationTargetSelector,
-  ResolvedAspirationRules,
-  SyllableIndexClass,
-  VowelReductionConfig,
-  VowelReductionRule,
-} from "../config/language.js";
-import { optionalSetting } from "../config/optional-setting.js";
+/** Turns a word's dictionary sounds into the ones a speaker says: puffs of air, weak vowels and dropped sounds. */
+import type { AspirationChances, PronunciationConfig, VowelReductionConfig, VowelReductionRule } from "../config/language.js";
+import type { LexicalForm, Phoneme, Syllable } from "../types.js";
 import { coinFlip } from "../utils/getWeightedOption.js";
-import type { AspirationDecisionTrace, AspirationTargetSegment } from "./trace.js";
-import { clonePhoneme, cloneSyllables } from "./lexical.js";
-import { completesRootNucleusTriple } from "./root-repetition.js";
+import type { Stage } from "./nucleus-repair.js";
+import type { Phonology } from "./phonology.js";
+import { completesVowelTriple } from "./root-repetition.js";
 
-export { coinFlip };
-
-export interface CompiledVowelReductionRule {
-  readonly rule: VowelReductionRule;
-  readonly target: Phoneme | undefined;
+function aspirationRule(syllables: readonly Syllable[], i: number): keyof AspirationChances {
+  const previous: Syllable | undefined = syllables[i - 1];
+  // eslint-disable-next-line no-restricted-syntax -- the config's `afterS` names this sound by definition.
+  if (previous?.coda.at(-1)?.sound === "s") return "afterS";
+  if (i === 0) return "wordInitial";
+  if (syllables[i].stress) return "stressed";
+  return previous?.stress ? "postStressed" : "otherwise";
 }
 
-export interface CompiledVowelReduction {
-  config: VowelReductionConfig;
-  rules: ReadonlyMap<string, CompiledVowelReductionRule>;
+function aspirate(syllables: readonly Syllable[], chances: AspirationChances, { rand, trace }: Stage): void {
+  for (const [i, syllable] of syllables.entries()) {
+    const first: Phoneme | undefined = syllable.onset[0];
+    if (first?.mannerOfArticulation !== "stop" || first.voiced) continue;
+    const rule = aspirationRule(syllables, i);
+    const applied = coinFlip(rand, chances[rule]);
+    if (applied) syllable.onset = syllable.onset.with(0, { ...first, aspirated: true });
+    trace?.structural.push({ event: "aspirationDecision", rule, phoneme: first.sound, probability: chances[rule], applied, syllableIndex: i });
+  }
 }
 
-export interface PronunciationRuntimeConfig {
-  aspiration: ResolvedAspirationRules;
-  /** Absent when reduction is off. */
-  vowelReduction?: CompiledVowelReduction;
-  secondaryStressBan?: readonly string[];
-  /** Sounds dropped from a coda unless the next sound is a vowel. */
-  prevocalicOnly: ReadonlySet<string>;
+/** How much less often a weak vowel joins two others like it in a root. */
+const TRIPLE_VOWEL_MULTIPLIER = 0.2;
+
+const keepsVowel = ({ keepBefore = [] }: VowelReductionRule, { coda }: Syllable): boolean => coda.length > 0 && keepBefore.includes(coda[0].sound);
+
+function reduceVowels(syllables: readonly Syllable[], { root, rootSyllableStart }: LexicalForm, { rules, positionalModifiers }: VowelReductionConfig, phonology: Phonology, { rand }: Stage): void {
+  if (syllables.length === 1) return;
+  const last = syllables.length - 1;
+  const rootEnd = rootSyllableStart + root.length;
+  for (const [i, syllable] of syllables.entries()) {
+    const [vowel] = syllable.nucleus;
+    const rule = syllable.stress ? undefined : rules.find(({ source }) => source === vowel.sound);
+    const target = rule && phonology.phonemeBySound.get(rule.target);
+    const finalChance = i === last || i === rootEnd - 1 ? rule?.finalProbability : undefined;
+    if (!target || (vowel.tense && finalChance === undefined)) continue;
+    const place = i === 0 ? "wordInitial" : i === last ? "wordFinal" : "wordMedial";
+    const chance = keepsVowel(rule, syllable) ? 0 : Math.round(finalChance ?? rule.probability * positionalModifiers[place]);
+    const inRoot = i >= rootSyllableStart && i < rootEnd;
+    const triple = inRoot && completesVowelTriple(syllables.slice(rootSyllableStart, rootEnd), i - rootSyllableStart, target.sound);
+    if (coinFlip(rand, triple ? chance * TRIPLE_VOWEL_MULTIPLIER : chance)) syllable.nucleus = [{ ...target, reduced: true }];
+  }
 }
 
-export function compileVowelReduction(
-  config: VowelReductionConfig | undefined,
-  phonemeBySound: ReadonlyMap<string, Phoneme>,
-): CompiledVowelReduction | undefined {
-  if (!config?.enabled) return undefined;
-  return {
-    config,
-    rules: new Map(config.rules.map((rule) => [rule.source, { rule, target: phonemeBySound.get(rule.target) }])),
-  };
-}
-
-interface AspirationTargetMatch {
-  segment: AspirationTargetSegment;
-  index: number;
-  phoneme: Phoneme;
-}
-
-const applyAspirationMarker = (phoneme: Phoneme): Phoneme => {
-  if (phoneme.aspirated) return phoneme;
-  const aspirated = clonePhoneme(phoneme);
-  aspirated.aspirated = true;
-  return aspirated;
-};
-
-const getSyllableSegment = (syllable: Syllable, segment: AspirationTargetSegment): Phoneme[] => {
-  if (segment === "onset") return syllable.onset;
-  if (segment === "nucleus") return syllable.nucleus;
-  return syllable.coda;
-};
-
-const findAspirationTarget = (
-  syllable: Syllable,
-  selectors: AspirationTargetSelector[],
-): AspirationTargetMatch | undefined => {
-  for (const selector of selectors) {
-    const segment = getSyllableSegment(syllable, selector.segment);
-    const index = selector.index ?? 0;
-    const phoneme = segment[index];
-    if (!phoneme || !matchesPhoneme(phoneme, selector)) continue;
-    return { segment: selector.segment, index, phoneme };
-  }
-  return undefined;
-};
-
-const classifySyllableIndex = (index: number, syllableCount: number): SyllableIndexClass => {
-  if (index === 0) return "initial";
-  if (index === syllableCount - 1) return "final";
-  return "medial";
-};
-
-const matchesAspirationPredicate = (
-  predicate: AspirationPredicate,
-  syllableIndex: number,
-  context: WordGenerationContext,
-): boolean => {
-  const syllables = context.word.syllables;
-  const syllable = syllables[syllableIndex];
-  const previous = syllableIndex > 0 ? syllables[syllableIndex - 1] : undefined;
-
-  if (predicate.wordInitial !== undefined && predicate.wordInitial !== (syllableIndex === 0)) return false;
-  if (predicate.stressed !== undefined && predicate.stressed !== Boolean(syllable.stress)) return false;
-  if (predicate.postStressed !== undefined && predicate.postStressed !== Boolean(previous?.stress)) return false;
-  if (predicate.syllableIndexClass !== undefined
-    && predicate.syllableIndexClass !== classifySyllableIndex(syllableIndex, syllables.length)) return false;
-  if (predicate.previousCodaSounds) {
-    const previousCoda = previous?.coda.at(-1)?.sound;
-    if (!previousCoda || !predicate.previousCodaSounds.includes(previousCoda)) return false;
-  }
-  return true;
-};
-
-const resolveAspirationDecision = (
-  syllableIndex: number,
-  context: WordGenerationContext,
-  rules: ResolvedAspirationRules,
-): { ruleId: string | "fallback"; probability: number } => {
-  for (const rule of rules.rules) {
-    if (matchesAspirationPredicate(rule.when, syllableIndex, context)) {
-      return { ruleId: rule.id, probability: rule.probability };
-    }
-  }
-  return { ruleId: "fallback", probability: rules.fallbackProbability };
-};
-
-const recordAspirationDecision = (context: WordGenerationContext, payload: AspirationDecisionTrace): void => {
-  if (context.trace) context.trace.recordStructural(payload);
-};
-
-const applyAspiration = (context: WordGenerationContext, rules: ResolvedAspirationRules): void => {
-  const syllables = context.word.syllables;
-  if (!context.trace && !rules.enabled) return;
-
-  for (let i = 0; i < syllables.length; i++) {
-    const target = findAspirationTarget(syllables[i], rules.targets);
-    const eligible = !!target;
-
-    if (!rules.enabled || !target) {
-      if (context.trace) {
-        recordAspirationDecision(context, {
-          event: "aspirationDecision",
-          evaluated: false,
-          syllableIndex: i,
-          ruleId: null,
-          probability: null,
-          roll: null,
-          eligible,
-          applied: false,
-          targetSegment: target?.segment ?? null,
-          targetIndex: target?.index ?? null,
-          targetPhoneme: target?.phoneme.sound ?? null,
-        });
-      }
-      continue;
-    }
-
-    const decision = resolveAspirationDecision(i, context, rules);
-    const roll = context.rand() * 100;
-    const applied = roll < decision.probability;
-    if (applied) {
-      getSyllableSegment(syllables[i], target.segment)[target.index] = applyAspirationMarker(target.phoneme);
-    }
-    if (context.trace) {
-      recordAspirationDecision(context, {
-        event: "aspirationDecision",
-        evaluated: true,
-        syllableIndex: i,
-        ruleId: decision.ruleId,
-        probability: decision.probability,
-        roll: Number(roll.toFixed(5)),
-        eligible: true,
-        applied,
-        targetSegment: target.segment,
-        targetIndex: target.index,
-        targetPhoneme: target.phoneme.sound,
-      });
-    }
-  }
-};
-
-/** @internal exported for testing */
-export const _applyAspiration = applyAspiration;
-
-const codaMultiplier = (rule: VowelReductionRule, syllable: Syllable): number => {
-  const following = syllable.coda[0];
-  if (following === undefined) return 1;
-  return optionalSetting(rule, "codaModifiers")?.find((m) => matchesPhoneme(following, m))?.multiplier ?? 1;
-};
-
-const reduceUnstressedVowels = (
-  context: WordGenerationContext,
-  { config, rules }: CompiledVowelReduction,
-  rand: RNG,
-  secondaryStressBan?: readonly string[],
-): void => {
-  const { word, rootRepetition } = context;
-  const syllables = word.syllables;
-  if (syllables.length <= 1) return;
-
-  const rootFinal = word.lexical
-    ? word.lexical.rootSyllableStart + word.lexical.root.length - 1
-    : syllables.length - 1;
-  const lexical = word.lexical;
-  const tripleReductionMultiplier = rootRepetition?.tripleReductionMultiplier ?? 1;
-  const minimumNucleusSyllables = rootRepetition?.minimumNucleusSyllables ?? 3;
-  const root = lexical && lexical.root.length >= minimumNucleusSyllables && tripleReductionMultiplier !== 1
-    ? { start: lexical.rootSyllableStart, end: lexical.rootSyllableStart + lexical.root.length }
-    : undefined;
-
-  for (let si = 0; si < syllables.length; si++) {
-    const syllable = syllables[si];
-    const final = si === syllables.length - 1 || si === rootFinal;
-    if (syllable.stress === "ˈ") continue;
-    if (syllable.stress === "ˌ" && !config.reduceSecondaryStress) continue;
-
-    let positionalMod = 1.0;
-    if (config.positionalModifiers) {
-      if (si === 0) positionalMod = config.positionalModifiers.wordInitial ?? 1.0;
-      else if (si === syllables.length - 1) positionalMod = config.positionalModifiers.wordFinal ?? 1.0;
-      else positionalMod = config.positionalModifiers.wordMedial ?? 1.0;
-    }
-
-    for (let i = 0; i < syllable.nucleus.length; i++) {
-      const vowel = syllable.nucleus[i];
-      const entry = rules.get(vowel.sound);
-      if (!entry) continue;
-      const { rule, target } = entry;
-      const finalProbability = final ? optionalSetting(rule, "finalProbability") : undefined;
-      if (vowel.tense && finalProbability === undefined) continue;
-      if (syllable.stress === "ˌ" && secondaryStressBan?.includes(rule.target)) continue;
-
-      let prob = (finalProbability ?? rule.probability * positionalMod) * codaMultiplier(rule, syllable);
-      if (syllable.stress === "ˌ" && config.secondaryStressProbability != null) {
-        prob *= config.secondaryStressProbability / 100;
-      }
-      prob = Math.min(100, Math.max(0, Math.round(prob)));
-      if (i === 0 && vowel.sound !== rule.target && root && completesRootNucleusTriple(syllables, si, rule.target, root)) {
-        prob *= tripleReductionMultiplier;
-      }
-
-      if (!target) continue;
-      if (coinFlip(rand, prob)) {
-        const reduced = clonePhoneme(target);
-        reduced.reduced = true;
-        syllable.nucleus[i] = reduced;
-      }
-    }
-  }
-};
-
-/** @internal exported for testing */
-export const _reduceUnstressedVowels = reduceUnstressedVowels;
-
-function dropUnlessPrevocalic(syllables: Syllable[], sounds: ReadonlySet<string>): void {
-  syllables.forEach((syllable, i) => {
+/** Drop sounds such as the British "r" unless a vowel follows. */
+function dropUnlessPrevocalic(syllables: readonly Syllable[], sounds: readonly string[]): void {
+  for (const [i, syllable] of syllables.entries()) {
     const vowelFollows = syllables[i + 1]?.onset.length === 0;
-    syllable.coda = syllable.coda.filter(({ sound }, j) =>
-      !sounds.has(sound) || (vowelFollows && j === syllable.coda.length - 1));
-  });
+    syllable.coda = syllable.coda.filter(({ sound }, j) => !sounds.includes(sound) || (vowelFollows && j === syllable.coda.length - 1));
+  }
 }
 
-export const realizePronunciation = (
-  context: WordGenerationContext,
-  pronunciation: PronunciationRuntimeConfig,
-): void => {
-  if (context.word.lexical) {
-    context.word.syllables = cloneSyllables(context.word.lexical.syllables);
-  }
-  applyAspiration(context, pronunciation.aspiration);
-  if (pronunciation.vowelReduction) {
-    reduceUnstressedVowels(
-      context,
-      pronunciation.vowelReduction,
-      context.rand,
-      pronunciation.secondaryStressBan,
-    );
-  }
-  dropUnlessPrevocalic(context.word.syllables, pronunciation.prevocalicOnly);
-};
+/** Change `syllables`, a copy of the word's lexical ones, in place. */
+export function pronounce(
+  syllables: readonly Syllable[], lexical: LexicalForm, { aspiration, vowelReduction, prevocalicOnly }: PronunciationConfig, phonology: Phonology, stage: Stage,
+): void {
+  if (aspiration) aspirate(syllables, aspiration, stage);
+  if (vowelReduction) reduceVowels(syllables, lexical, vowelReduction, phonology, stage);
+  if (prevocalicOnly) dropUnlessPrevocalic(syllables, prevocalicOnly);
+}

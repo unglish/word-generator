@@ -1,646 +1,236 @@
-import type { NonBareMorphologyPlan } from "./morphology/plan.js";
-import type {
-  LexicalForm,
-  Phoneme,
-  Syllable,
-  Word,
-  WordGenerationContext,
-  WordGenerationOptions,
-} from "../types.js";
-import { createDefaultRng, createSeededRng, type RNG } from "../utils/random.js";
-import {
-  type LanguageConfig,
-  type MorphologyConfig,
-  type StressedRootOpening,
-  type WrittenFormConstraints,
-} from "../config/language.js";
-import { optionalSetting } from "../config/optional-setting.js";
-import { compileVowelReduction, realizePronunciation, type PronunciationRuntimeConfig } from "./pronounce.js";
-import { repairConsonantLetters } from "./consonant-letter-cap.js";
-import { clearBannedSecondaryStress } from "./stress-repair.js";
-import {
-  repairAffixBoundaryNucleus,
-  repairStressedNuclei,
-  UnrepairableStress,
-  type NucleusRepairPolicy,
-} from "./nucleus-repair.js";
-import { RejectionTraceCollector } from "./rejection-trace.js";
-import { matchesOpening, preservesOtherSoundsAndLetters, tryOpening } from "./selected-ending.js";
-import { chooseRootAttempt } from "./root-attempt-search.js";
-import { assertRootRimeCompatibility } from "./rime-compatibility.js";
-import {
-  chooseSecondSuffix,
-  drawsSuffixes,
-  planMorphology,
-  changeRepairedVowel,
-  prepareMorphology,
-  prepareSecondSuffix,
-  resolvePlanForRoot,
-  suffixVowels,
-  writeMorphology,
-  type PreparedMorphology,
-} from "./morphology/index.js";
-import { clonePhoneme, cloneSyllables } from "./lexical.js";
+/** Makes words: plans one, finds a root of the planned size, joins its affixes, spells it and says it. */
+import type { LanguageConfig, StressedRootOpening } from "../config/language.js";
+import type { LexicalForm, Phoneme, Syllable, Word, WordGenerationOptions } from "../types.js";
 import { renderPronunciation } from "../utils/pronunciation.js";
+import { createDefaultRng, createSeededRng, type RNG } from "../utils/random.js";
+import { createAffixer, type AffixedWord } from "./affixed-word.js";
+import { createJointRimeOnsetEngine } from "./engines/joint-rime-onset.js";
+import { createPhonotacticsEngine } from "./engines/phonotactics.js";
+import { planAffixes, type AffixPlan } from "./morphology/plan.js";
+import { allowedRootVowel, UnrepairableStress } from "./nucleus-repair.js";
+import { buildPhonology } from "./phonology.js";
+import { pronounce } from "./pronounce.js";
+import type { RootPlan } from "./root-engine.js";
+import { createRootLengths } from "./root-lengths.js";
 import {
-  MAX_FORCED_SYLLABLE_COUNT,
-  ROOT_ATTEMPT_CRITERIA,
-  scoreGenerationAttempt,
-} from "./length-semantics.js";
-import { sampleRootLengths, type RootLengthPolicy } from "./syllable-sampling.js";
-import { TraceCollector, traceStage, type SelectionTrace } from "./trace.js";
-import {
-  BETWEEN_STAGES,
-  createWordStreamsFromKey,
-  drawStreamKey,
-  formatStreamKey,
-  inStage,
-  STAGE_STREAM_SCHEME,
-  type StreamContext,
-  type StreamKey,
-  type AttemptStreams,
-  type WordStreams,
+  createAttemptStreams, createWordStreams, drawStreamKey, formatStreamKey, STAGE_STREAM_SCHEME, type AttemptStreams, type StreamKey,
 } from "./stage-streams.js";
-import type { PhonotacticTables } from "./phonotactic-tables.js";
-import {
-  NoLegalRoot,
-  type RootBuildInput,
-  type RootEngine,
-  type RootPhonology,
-  type RootTargets,
-} from "./root-engine.js";
-import { validatedSections, type ConfigSections, type PronunciationSection } from "./config-sections.js";
-import { createRootParts, type RootParts } from "./engines/registry.js";
-import "./engines/builtin.js";
-import {
-  createWriter,
-  writeChecked,
-  writeRoot,
-  type Writer,
-  type WriterInput,
-} from "./writers/registry.js";
-import "./writers/builtin.js";
-import type { BaseSpelling } from "./base-spelling.js";
-import { screenWords } from "./word-search.js";
-import { shareGroup, WordHarmony } from "./vowel-harmony.js";
+import { recordRepair, traceStage, type RootSize, type WordTrace } from "./trace.js";
+import { EVERY_WORD, screenWords, type WordScreen } from "./word-search.js";
+import { createWriter } from "./writers/create-writer.js";
+import { joinLetters, type WriterInput } from "./writers/writer.js";
 
-export interface GeneratorRuntime extends PhonotacticTables {
-  rootEngine: RootEngine;
-  resolvedStress: RootPhonology["stress"];
-  resolvedPronunciation: PronunciationRuntimeConfig;
-  writer: Writer;
-  nucleusRepair: NucleusRepairPolicy;
-  stressedRootOpening?: StressedRootOpening;
-  rootRepetition: PronunciationSection["rootRepetition"];
-  morphology?: MorphologyConfig;
-  writtenFormConstraints: WrittenFormConstraints;
-  rootLengthPolicy: RootLengthPolicy;
-  /** Holding this object lets other generators find and share the engine and tables. */
-  rootParts: RootParts;
+/** Roots to draw before keeping the one whose size is nearest to the plan. */
+const MAX_ATTEMPTS = 20;
+/** Times to look for another root when no vowel can carry an affix's stress. Enough even if one root in a thousand works. */
+const MAX_REDRAWS = 10_000;
+/** The most syllables `options.syllableCount` may ask a root to have. */
+const MAX_SYLLABLES = 7;
+const MAX_BATCH = 1_000_000;
+
+/** Options that change a word apart from its random key. */
+export type KeyedOptions = Omit<WordGenerationOptions, "seed" | "rand">;
+
+interface DrawnRoot {
+  readonly syllables: readonly Syllable[];
+  readonly streams: AttemptStreams;
+  readonly trace: WordTrace | undefined;
+  /** Whether it has as many sounds as planned. */
+  readonly onTarget: boolean;
+  readonly attempt: number;
 }
 
-export function buildRuntime(config: LanguageConfig): GeneratorRuntime {
-  return runtimeFrom(validatedSections(config));
-}
+/** A lexical form whose phonemes are still the inventory's. */
+type SharedForm = { readonly [Part in keyof LexicalForm]: Readonly<LexicalForm[Part]> };
 
-/** Build a generator from the sections of a valid config. */
-export function runtimeFrom({ root, phonology, targets, pronunciation, spelling, morphology }: ConfigSections): GeneratorRuntime {
-  const rootParts = createRootParts({ root, phonology });
-  const { tables, stress: resolvedStress, nucleusRepair } = rootParts.phonology;
-  const resolvedPronunciation: PronunciationRuntimeConfig = {
-    aspiration: pronunciation.aspiration,
-    vowelReduction: compileVowelReduction(pronunciation.vowelReduction, tables.phonemeBySound),
-    secondaryStressBan: resolvedStress.nucleus.secondaryStressBan,
-    prevocalicOnly: new Set(pronunciation.prevocalicOnly),
-  };
-  const { maxOnsetLength, maxCodaLength } = tables;
-  const writer = createWriter(spelling);
-  if (tables.vowelHarmony && morphology && drawsSuffixes(morphology)) {
-    if ((writer.scope ?? "root") === "root") {
-      throw new Error("phonology.vowelHarmony changes suffix vowels, so suffixes need the direct writer or no writer.");
-    }
-    for (const suffix of morphology.suffixes) {
-      if (!shareGroup(tables.vowelHarmony, suffixVowels(suffix, tables.positionPhonemes))) {
-        throw new Error(`Suffix "-${suffix.written}" lists vowels from two phonology.vowelHarmony groups. List them all from one group: they change to match the root.`);
-      }
-    }
-  }
-  return {
-    ...tables,
-    rootParts,
-    rootEngine: rootParts.engine,
-    stressedRootOpening: pronunciation.stressedRootOpening,
-    rootRepetition: pronunciation.rootRepetition,
-    morphology,
-    writtenFormConstraints: spelling.constraints,
-    nucleusRepair,
-    resolvedStress,
-    resolvedPronunciation,
-    writer,
-    rootLengthPolicy: {
-      ...targets,
-      maxOnsetLength,
-      maxCodaLength,
-    },
-  };
-}
+const sizeOf = (syllables: readonly Syllable[]): RootSize => ({
+  syllables: syllables.length,
+  phonemes: syllables.reduce((sum, { onset, nucleus, coda }) => sum + onset.length + nucleus.length + coda.length, 0),
+});
 
-type AttemptContext = WordGenerationContext & StreamContext & {
-  targetPhonemeCount: number;
-  /** Consonants that a suffix has added to the root. The target does not count them. */
-  addedConsonants: number;
-  attemptIndex: number;
-  targets: RootTargets;
+/** A syllable with its own phonemes, so that whoever gets the word can change it. */
+const detachSyllable = ({ onset, nucleus, coda, stress }: Syllable): Syllable => {
+  const copy = (phonemes: readonly Phoneme[]) => phonemes.map(({ ...phoneme }) => {
+    if (phoneme.nucleusWordPosition) phoneme.nucleusWordPosition = { ...phoneme.nucleusWordPosition };
+    return phoneme;
+  });
+  return { onset: copy(onset), nucleus: copy(nucleus), coda: copy(coda), stress };
 };
 
-export interface WordGenerator {
-  generateWord: (options?: WordGenerationOptions) => Word;
-  /** Every word draws from one stream, so a seed gives the same batch each time. */
-  generateWords: (count: number, options?: WordGenerationOptions) => Word[];
+const startsWith = (root: readonly Syllable[], { source, following }: StressedRootOpening): boolean => root.length === 2
+  && root[0].stress === "ˈ" && !root[0].onset.length && root[0].nucleus[0].sound === source
+  && (root[0].coda.at(0) ?? root[1].onset.at(0))?.sound === following;
+
+function requireCount(name: string, value: number, least: number, most: number): number {
+  if (!Number.isInteger(value) || value < least || value > most) throw new RangeError(`${name} must be a whole number from ${least} to ${most}.`);
+  return value;
 }
 
-function resolveRng(options: WordGenerationOptions): RNG {
-  return options.rand ?? (options.seed !== undefined ? createSeededRng(options.seed) : createDefaultRng());
+/** Zero leaves the length open, as leaving the option out does. */
+const syllableCountOf = ({ syllableCount }: KeyedOptions): number | undefined =>
+  syllableCount === undefined || syllableCount === 0 ? undefined : requireCount("options.syllableCount", syllableCount, 1, MAX_SYLLABLES);
+
+const rngOf = ({ rand, seed }: WordGenerationOptions): RNG =>
+  rand ?? (seed === undefined ? createDefaultRng() : createSeededRng(seed));
+
+export interface LanguageRuntime {
+  /** The word with this key. */
+  readonly makeWord: (key: StreamKey, options?: KeyedOptions) => Word;
+  /** The same, unless the screen rules it out before it is finished. */
+  readonly tryWord: (key: StreamKey, options: KeyedOptions, screen: WordScreen) => Word | undefined;
+  readonly screen: (words: readonly string[]) => WordScreen;
 }
 
-interface ResolvedGenerationOptions {
-  rand: RNG;
-  syllableCount: number;
-  options: WordGenerationOptions;
-}
+export function createRuntime(config: LanguageConfig): LanguageRuntime {
+  const { root: rootConfig, morphology, pronunciation = {} } = config;
+  const phonology = buildPhonology(config);
+  const engine = rootConfig.engine === "phonotactics" ? createPhonotacticsEngine(rootConfig, phonology) : createJointRimeOnsetEngine(rootConfig, phonology);
+  const drawSize = createRootLengths(config.rootLengths, phonology.limits);
+  const writer = createWriter(config);
+  const affixer = morphology && createAffixer(morphology, phonology);
 
-function resolveGenerationOptions(options: WordGenerationOptions): ResolvedGenerationOptions {
-  return {
-    rand: resolveRng(options),
-    syllableCount: resolveForcedSyllableCount(options),
-    options,
-  };
-}
-
-function countPhonemes(syllables: Syllable[]): number {
-  let total = 0;
-  for (const syl of syllables) {
-    total += syl.onset.length + syl.nucleus.length + syl.coda.length;
-  }
-  return total;
-}
-
-function spellLexicalRoot(
-  rt: GeneratorRuntime,
-  context: AttemptContext,
-  root: Syllable[],
-  morphology?: PreparedMorphology,
-): BaseSpelling {
-  assertRootRimeCompatibility(root, rt.nucleusRepair.rimes);
-  const input: WriterInput = {
-    syllables: root,
-    rand: context.rand,
-    trace: context.trace,
-    following: morphology?.suffixWritten,
-    affixed: morphology !== undefined,
-    prefixed: !!morphology?.prefixWritten,
-    acceptsLength: () => countPhonemes(root) - context.addedConsonants === context.targetPhonemeCount,
-  };
-  if (rt.writer.scope === "none") return writeRoot(rt.writer, input).spelling;
-  const { written, spelling } = traceStage(context.trace, "generateWrittenForm", input, () => writeRoot(rt.writer, input));
-  context.word.written = written;
-  return spelling;
-}
-
-function realizeSurface(rt: GeneratorRuntime, context: WordGenerationContext): void {
-  traceStage(context.trace, "generatePronunciation", context.word, () =>
-    realizePronunciation(context, rt.resolvedPronunciation));
-}
-
-/** Copy repaired vowels to the lexical root. Returns whether its last syllable had one. */
-function carryRootStressRepairs(
-  lexicalRoot: Syllable[],
-  assembled: Syllable[],
-  nucleiBeforeRepair: Phoneme[][],
-  rootSyllableStart: number,
-): boolean {
-  let repaired = false;
-  for (let rootIndex = 0; rootIndex < lexicalRoot.length; rootIndex++) {
-    const finalIndex = rootSyllableStart + rootIndex;
-    const finalSyllable = assembled[finalIndex];
-    repaired = false;
-    for (let index = 0; index < finalSyllable.nucleus.length; index++) {
-      if (finalSyllable.nucleus[index] === nucleiBeforeRepair[finalIndex][index]) continue;
-      lexicalRoot[rootIndex].nucleus[index] = clonePhoneme(finalSyllable.nucleus[index]);
-      repaired = true;
-    }
-    if (repaired) lexicalRoot[rootIndex].stress = finalSyllable.stress;
-  }
-  return repaired;
-}
-
-interface AffixedRoot {
-  root: Syllable[];
-  morphology: PreparedMorphology;
-}
-
-type SpelledRoot = (Pick<LexicalForm, "root"> | AffixedRoot) & { baseSpelling: BaseSpelling };
-
-function selectedOpening(rt: GeneratorRuntime, spelled: SpelledRoot, affixes?: NonBareMorphologyPlan) {
-  const opening = rt.stressedRootOpening;
-  if (!affixes && opening && matchesOpening(spelled.root, opening)
-    && spelled.baseSpelling.surface().startsWith(opening.letter)) {
-    return opening;
-  }
-  return undefined;
-}
-
-function isAffixedRoot(spelled: SpelledRoot): spelled is AffixedRoot & { baseSpelling: BaseSpelling } {
-  return "morphology" in spelled;
-}
-
-interface SelectedAttempt {
-  context: AttemptContext;
-  morphology?: PreparedMorphology;
-  root: Syllable[];
-  baseSpelling: BaseSpelling;
-}
-
-function resolveAffixedRoot(
-  rt: GeneratorRuntime,
-  context: AttemptContext,
-  morphPlan: NonBareMorphologyPlan,
-): AffixedRoot {
-  const traceCollector = context.trace;
-  return inStage(context, "preview_morphology", () => {
-    const resolved = rt.morphology
-      ? resolvePlanForRoot(rt.morphology, morphPlan, context.word.syllables, context.rand)
-      : undefined;
-    const activePlan = resolved?.plan ?? morphPlan;
-    if (traceCollector?.morphologyTrace && resolved && (resolved.hostRedraws.length || resolved.inflection || resolved.suffixChoice)) {
-      traceCollector.morphologyTrace.prefix = activePlan.prefix?.written;
-      traceCollector.morphologyTrace.suffix = activePlan.suffix?.written;
-      traceCollector.morphologyTrace.syllableReduction = resolved.syllableReduction;
-      if (resolved.hostRedraws.length) traceCollector.morphologyTrace.hostRedraws = resolved.hostRedraws;
-      if (resolved.inflection) traceCollector.morphologyTrace.inflection = resolved.inflection;
-      if (resolved.suffixChoice) traceCollector.morphologyTrace.suffixChoice = resolved.suffixChoice;
-    }
-    const harmony = new WordHarmony(rt.vowelHarmony, context.word.syllables);
-    if (rt.vowelHarmony && activePlan.suffix) harmony.settle(suffixVowels(activePlan.suffix, rt.positionPhonemes));
-    if (activePlan.suffix?.openFinalNucleusReplacements?.length) {
-      context.addedConsonants = repairAffixBoundaryNucleus(
-        context,
-        rt.nucleusRepair,
-        rt.positionPhonemes.coda,
-        activePlan.suffix.openFinalNucleusReplacements,
-        activePlan.suffix.written,
-        harmony,
-      );
-    }
-    const lexicalRoot = cloneSyllables(context.word.syllables);
-    const prepared = traceStage(
-      traceCollector,
-      "assembleMorphology",
-      context.word,
-      () => prepareMorphology(rt, context, activePlan, harmony),
-    );
-    const rootSyllableStart = prepared.rootSyllableStart;
-    const repairStress = (affixes: UnrepairableStress["affixes"]) => {
-      const nucleiBeforeRepair = context.word.syllables.map((s) => [...s.nucleus]);
-      try {
-        repairStressedNuclei(context, rt.nucleusRepair, { syllables: lexicalRoot, start: rootSyllableStart, harmony });
-      } catch (error) {
-        if (error instanceof UnrepairableStress) error.affixes = affixes;
-        throw error;
-      }
-      clearBannedSecondaryStress(context, rt.resolvedStress.nucleus);
-      const finalVowelChanged = carryRootStressRepairs(lexicalRoot, context.word.syllables, nucleiBeforeRepair, rootSyllableStart);
-      if (finalVowelChanged && !prepared.second) {
-        changeRepairedVowel(rt, context, prepared, lexicalRoot.length);
-      }
-    };
-    traceStage(traceCollector, "repairFinalStressedNuclei", context.word, () =>
-      repairStress(prepared.suffixMovedStress ? { suffix: activePlan.suffix } : activePlan));
-    const second = rt.morphology && activePlan.suffix && morphPlan.secondRoll !== undefined
-      ? chooseSecondSuffix(rt.morphology, activePlan.suffix, context.word.syllables.at(-1), morphPlan.secondRoll)
-      : undefined;
-    if (second) {
-      prepareSecondSuffix(rt, context, prepared, second);
-      // The second suffix can promote a root vowel or demote a primary to a forbidden secondary.
-      repairStress({ suffix: second });
-      if (traceCollector?.morphologyTrace) traceCollector.morphologyTrace.secondSuffix = second.written;
-    }
-    return { root: lexicalRoot, morphology: prepared };
+  const startTrace = (key: StreamKey, size: RootSize): WordTrace => ({
+    random: { scheme: STAGE_STREAM_SCHEME, key: formatStreamKey(key) }, engine: rootConfig.engine, writer: config.spelling?.writer,
+    syllableCount: size.syllables, targetPhonemeCount: size.phonemes, syllablePlans: [],
+    structural: [], stages: [], graphemeSelections: [], repairs: [],
   });
-}
 
-function spellBareWord(rt: GeneratorRuntime, context: AttemptContext): SpelledRoot {
-  const syllables = context.word.syllables;
-  const baseSpelling = inStage(context, "spell", () => spellLexicalRoot(rt, context, syllables));
-  context.word.lexical = { root: syllables, syllables, rootSyllableStart: 0 };
-  inStage(context, "render_pronunciation", () => realizeSurface(rt, context));
-  return { root: syllables, baseSpelling };
-}
-
-function spellAttempt(rt: GeneratorRuntime, context: AttemptContext, affixed: AffixedRoot | undefined): SpelledRoot {
-  if (!affixed) return spellBareWord(rt, context);
-  const { root, morphology } = affixed;
-  const baseSpelling = inStage(context, "spell", () => spellLexicalRoot(rt, context, root, morphology));
-  return { ...affixed, baseSpelling };
-}
-
-function selectAttempt(context: AttemptContext, spelled: SpelledRoot): SelectedAttempt {
-  const { root, baseSpelling } = spelled;
-  if (!isAffixedRoot(spelled)) {
-    const lexicalRoot = cloneSyllables(root);
-    context.word.lexical = { root: lexicalRoot, syllables: cloneSyllables(root), rootSyllableStart: 0 };
-    return { context, root: lexicalRoot, baseSpelling };
-  }
-  const { morphology } = spelled;
-  context.word.lexical = {
-    root,
-    syllables: cloneSyllables(context.word.syllables),
-    rootSyllableStart: morphology.rootSyllableStart,
-  };
-  return { context, morphology, root, baseSpelling };
-}
-
-function spellAffixes(rt: GeneratorRuntime, context: AttemptContext, prepared: PreparedMorphology): void {
-  if (rt.writer.scope === "none") return;
-  if (rt.writer.scope === "word") {
-    // The root spelling belongs to the attempt. Only the winner needs the full word.
-    const { word, trace } = context;
-    word.written = inStage(context, "spell", () => traceStage(trace, "spellAffixedWord", word, () =>
-      writeChecked(rt.writer, { syllables: word.syllables, trace, rand: context.rand }).written));
-    return;
-  }
-  const root = context.word.lexical?.root;
-  if (!root) throw new Error("An affixed word's lexical form is built before its morphology is written");
-  const morphology = writeMorphology(context, prepared, root);
-  const { maxConsonantLetters: maxCons, policy } = rt.writtenFormConstraints;
-  if (maxCons) {
-    const activeParts = morphology.parts.filter((part) => part.text);
-    const cleanParts = activeParts.map((part) => part.text);
-    const hyphParts: string[] = [];
-    for (let i = 0; i < cleanParts.length; i++) {
-      hyphParts.push(cleanParts[i]);
-      if (i < cleanParts.length - 1) hyphParts.push("");
+  /** Draw roots until one has the planned number of sounds. `round` gives each search its own roots. */
+  function findRoot(plan: RootPlan, key: StreamKey, traced: boolean, round: number): DrawnRoot {
+    const sizes: RootSize[] = [];
+    let best: { root: DrawnRoot; distance: number } | undefined;
+    for (let attempt = round * MAX_ATTEMPTS; attempt < (round + 1) * MAX_ATTEMPTS && best?.distance !== 0; attempt++) {
+      const streams = createAttemptStreams(key, attempt);
+      const trace = traced ? startTrace(key, plan) : undefined;
+      const syllables = engine.buildRoot(plan, streams, trace);
+      const size = sizeOf(syllables);
+      const distance = Math.abs(size.phonemes - plan.phonemes);
+      if (trace) sizes.push(size);
+      if (!best || distance < best.distance) best = { root: { syllables, streams, trace, onTarget: distance === 0, attempt }, distance };
     }
-    if (policy !== "preserve-phones") repairConsonantLetters(cleanParts, hyphParts, maxCons);
-    for (let i = 0; i < activeParts.length; i++) activeParts[i].text = cleanParts[i];
-    context.word.written.clean = cleanParts.join("");
-    context.word.written.hyphenated = hyphParts.join("");
+    if (!best) throw new Error("No root was drawn.");
+    const { root } = best;
+    if (root.trace) root.trace.selection = { accepted: root.onTarget, selectedAttempt: root.attempt, sizes };
+    return root;
   }
-  const realization = context.trace?.morphologyTrace?.realization;
-  if (realization) realization.emittedParts = morphology.parts.map((part) => ({ ...part }));
-}
 
-function finishWord(
-  rt: GeneratorRuntime,
-  { context, morphology }: SelectedAttempt,
-  key: StreamKey,
-  selection: SelectionTrace | undefined,
-): Word {
-  const traceCollector = context.trace;
-  const morphApplied = !!morphology;
-  if (morphology) {
-    spellAffixes(rt, context, morphology);
-    inStage(context, "render_pronunciation", () => realizeSurface(rt, context));
-  }
-  context.word.pronunciation = renderPronunciation(context.word.syllables);
-  if (traceCollector && selection) {
-    traceCollector.random = { scheme: STAGE_STREAM_SCHEME, key: formatStreamKey(key) };
-    traceCollector.engine = rt.rootEngine.id;
-    traceCollector.writer = rt.writer.id;
-    traceCollector.syllableCount = context.syllableCount;
-    traceCollector.targetPhonemeCount = context.targetPhonemeCount;
-    traceCollector.syllablePlans = context.syllablePlans;
-    traceCollector.selection = selection;
-    context.word.trace = traceCollector.toTrace(morphApplied);
-  }
-  return context.word;
-}
-
-/** The draws before any root is built: its length and the word's affixes. */
-function planWord(
-  rt: GeneratorRuntime,
-  wordStreams: WordStreams,
-  syllableCount: number,
-  options: Pick<WordGenerationOptions, "morphology">,
-) {
-  const applyMorph = options.morphology ?? true;
-  const morphConfig = applyMorph && rt.morphology?.enabled ? rt.morphology : undefined;
-  const constraintsRand = wordStreams.word("set_constraints");
-  const rootLengths = sampleRootLengths(
-    rt.rootLengthPolicy,
-    constraintsRand,
-    syllableCount > 0 ? syllableCount : undefined,
-  );
-  const morphPlan = morphConfig
-    ? planMorphology(morphConfig, wordStreams.word("plan_morphology"), rootLengths.syllables)
-    : undefined;
-  const affixPlan: NonBareMorphologyPlan | undefined = morphPlan && morphPlan.plan.template !== "bare" ? { ...morphPlan.plan } : undefined;
-  if (affixPlan?.suffix && morphConfig && optionalSetting(morphConfig, "secondSuffixes")) {
-    affixPlan.secondRoll = wordStreams.word("plan_second_suffix")();
-  }
-  return { rootLengths, morphPlan, affixPlan, constraintsRand };
-}
-
-/** Enough to find a root even if only one in a thousand works. */
-const MAX_HARMONY_REDRAWS = 10_000;
-
-const affixNames = ({ prefix, suffix }: NonNullable<UnrepairableStress["affixes"]>): string =>
-  [prefix && `"${prefix.written}-"`, suffix && `"-${suffix.written}"`].filter(Boolean).join(" and ");
-
-function generateOneWordFromKey(
-  rt: GeneratorRuntime,
-  key: StreamKey,
-  syllableCount: number,
-  options: Omit<WordGenerationOptions, "seed" | "rand">,
-): Word {
-  const enableTrace = options.trace ?? false;
-  const wordStreams = createWordStreamsFromKey(key);
-  const { rootLengths, morphPlan, affixPlan, constraintsRand } = planWord(rt, wordStreams, syllableCount, options);
-  const { phonemes: targetPhonemeCountRoot, syllables: sampledSyllableCount } = rootLengths;
-  const rootTargets: RootTargets = { ...rootLengths, edges: rt.rootEngine.sampleEdges(rootLengths, constraintsRand) };
-  const rejectionTrace = enableTrace ? new RejectionTraceCollector(ROOT_ATTEMPT_CRITERIA) : undefined;
-
-  const proposeExactly = (attempt: number, streams: AttemptStreams, targets: RootTargets) => {
-    const traceCollector = enableTrace ? new TraceCollector() : undefined;
-    if (traceCollector && morphPlan) {
-      traceCollector.morphologyTrace = {
-        template: morphPlan.plan.template,
-        prefix: morphPlan.plan.prefix?.written,
-        suffix: morphPlan.plan.suffix?.written,
-        syllableReduction: morphPlan.syllableReduction,
-      };
+  /** Spell a word of two syllables such as "ekker" with the vowel that its first letter reads as. */
+  function rereadOpening(root: readonly Syllable[], letters: readonly string[], input: Omit<WriterInput, "syllables" | "rand">, replay: () => RNG): readonly Syllable[] {
+    const opening = pronunciation.stressedRootOpening;
+    if (!opening || letters[0] !== opening.letter || !startsWith(root, opening) || config.phonology.stressBans?.primaryBan?.includes(opening.target)) return root;
+    const target = allowedRootVowel(phonology, root, 0, opening.target);
+    if (!target || !writer) return root;
+    const reread = root.with(0, { ...root[0], nucleus: [target] });
+    const same = writer.write({ ...input, syllables: reread, rand: replay(), trace: undefined }).every((group, i) => group === letters[i]);
+    if (same && input.trace) {
+      input.trace.graphemeSelections[0].phoneme = target.sound;
+      recordRepair(input.trace, "readStressedOpening", opening.source, opening.target, opening.letter);
     }
-    const context: AttemptContext = {
-      attemptIndex: attempt,
-      targets,
-      rand: BETWEEN_STAGES,
-      streams,
-      word: { syllables: [], pronunciation: "", written: { clean: "", hyphenated: "" } },
-      syllableCount: sampledSyllableCount,
-      currSyllableIndex: 0,
-      rootRepetition: rt.rootRepetition,
-      targetPhonemeCount: targetPhonemeCountRoot,
-      addedConsonants: 0,
-      trace: traceCollector,
-    };
-    runPipeline(rt, context, affixPlan, () => wordStreams.freshWord("engine_word"), targets);
+    return same ? reread : root;
+  }
+
+  function finish(made: SharedForm, written: Word["written"], { streams, trace }: DrawnRoot): Word {
+    const lexical = { ...made, root: made.root.map(detachSyllable), syllables: made.syllables.map(detachSyllable) };
+    const draft = { syllables: lexical.syllables.map(detachSyllable) };
+    traceStage(trace, "generatePronunciation", draft, () =>
+      pronounce(draft.syllables, lexical, pronunciation, phonology, { rand: streams("render_pronunciation"), trace }));
     return {
-      context,
-      lengths: { syllables: context.word.syllables.length, phonemes: countPhonemes(context.word.syllables) },
+      syllables: draft.syllables, pronunciation: renderPronunciation(draft.syllables), written, lexical, ...(trace && { trace }),
     };
-  };
-  /** Harmony can rule out every root with the drawn edge lengths, so try the other lengths before giving up. */
-  const propose = (attempt: number, stream = attempt, edges = rootTargets.edges) => {
-    const tried = new Set<string>();
-    for (let streams = wordStreams.attempt(stream); ; streams = wordStreams.freshAttempt(stream)) {
-      try {
-        return proposeExactly(attempt, streams, { ...rootTargets, edges });
-      } catch (error) {
-        if (!rt.vowelHarmony || !(error instanceof NoLegalRoot)) throw error;
-        tried.add(JSON.stringify(edges));
-        for (let draws = 0; tried.has(JSON.stringify(edges)); draws++) {
-          if (draws === MAX_HARMONY_REDRAWS) throw error;
-          edges = rt.rootEngine.sampleEdges(rootLengths, constraintsRand);
-        }
-      }
+  }
+
+  function finishBare(drawn: DrawnRoot, key: StreamKey): Word {
+    const { syllables, streams, trace, onTarget, attempt } = drawn;
+    const replay = () => createAttemptStreams(key, attempt)("spell");
+    const input = { trace, prefixed: false, suffixed: false, onTarget };
+    const letters = writer?.write({ ...input, syllables, rand: streams("spell") }) ?? [];
+    const root = onTarget ? rereadOpening(syllables, letters, input, replay) : syllables;
+    const lexical = { root, syllables: root, rootSyllableStart: 0 };
+    return finish(lexical, writer ? joinLetters(root, letters) : { clean: "", hyphenated: "" }, drawn);
+  }
+
+  function finishAffixed(word: AffixedWord, drawn: DrawnRoot): Word {
+    const { root, syllables, rootSyllableStart } = word;
+    const { streams, trace, onTarget } = drawn;
+    const whole = writer?.scope === "word";
+    const spelled = whole ? syllables : root;
+    const letters = writer?.write({ syllables: spelled, rand: streams("spell"), trace, prefixed: word.prefix !== undefined, suffixed: word.suffix !== undefined, onTarget });
+    const lexical = { root, syllables, rootSyllableStart };
+    if (!letters) return finish(lexical, { clean: "", hyphenated: "" }, drawn);
+    const base = joinLetters(spelled, letters);
+    if (whole || !affixer) return finish(lexical, base, drawn);
+    const { parts, ...written } = affixer.write(word, base.clean);
+    if (trace?.morphology) trace.morphology.parts = [...parts];
+    return finish(lexical, written, drawn);
+  }
+
+  /** Everything about a word that holds for each of its roots. */
+  function planWord(key: StreamKey, options: KeyedOptions): { plan: RootPlan; affixes: AffixPlan | undefined } {
+    const streams = createWordStreams(key);
+    const constraints = streams("set_constraints");
+    const size = drawSize(constraints, syllableCountOf(options));
+    const affixes = morphology && (options.morphology ?? true) ? planAffixes(morphology, size.syllables, streams) : undefined;
+    const effect = affixes?.suffix?.stressEffect.kind;
+    const suffixed = effect === undefined ? "no" : effect === "none" || effect === "pull-distant" ? "neutral" : "other";
+    return { plan: { ...size, edges: engine.drawEdges(size, constraints), suffixed }, affixes };
+  }
+
+  /** Join the affixes to a root, unless no vowel can carry the stress they put on it. */
+  function affixRoot({ syllables, streams, trace }: DrawnRoot, affixes: AffixPlan): AffixedWord | undefined {
+    try {
+      return affixer?.affix(affixes, syllables, { rand: streams("preview_morphology"), trace }, trace?.morphology);
+    } catch (error) {
+      if (error instanceof UnrepairableStress) return undefined;
+      throw error;
     }
-  };
-  const spell = (context: AttemptContext) => {
-    let affixed: AffixedRoot | undefined;
-    const stressable = new Set<number>();
-    const attempt = context.attemptIndex;
-    let harmonyRedraws = 0;
-    // Try another root with the same affix plan only if replacing the vowel was impossible.
-    while (affixPlan) {
-      try {
-        affixed = resolveAffixedRoot(rt, context, affixPlan);
-        break;
-      } catch (error) {
-        if (!(error instanceof UnrepairableStress)) throw error;
-        if (rt.vowelHarmony) {
-          // Whether a root works depends on its vowel group and on which suffix form it takes, so draw a new one.
-          if (harmonyRedraws === MAX_HARMONY_REDRAWS) {
-            throw new Error(`None of ${MAX_HARMONY_REDRAWS + 1} roots had a legal vowel for the stress of ${affixNames(error.affixes ?? affixPlan)}.`);
-          }
-          harmonyRedraws++;
-          const edges = rt.rootEngine.sampleEdges(rootLengths, constraintsRand);
-          context = propose(attempt, attempt + harmonyRedraws * ROOT_ATTEMPT_CRITERIA.maxAttempts, edges).context;
-          if (context.trace?.morphologyTrace) context.trace.morphologyTrace.harmonyRedraws = harmonyRedraws;
-          continue;
-        }
-        if (error.rootIndex === undefined || stressable.has(error.rootIndex)) throw error;
-        // Replay the same shape. Each replay constrains one more position, so at most one per root syllable.
-        stressable.add(error.rootIndex);
-        context = proposeExactly(attempt, wordStreams.freshAttempt(attempt), { ...rootTargets, stressable }).context;
-        if (context.trace?.morphologyTrace) context.trace.morphologyTrace.stressRedraws = [...stressable];
+  }
+
+  function tryWord(key: StreamKey, options: KeyedOptions, screen: WordScreen): Word | undefined {
+    const { plan, affixes } = planWord(key, options);
+    if (!screen.allowsTemplate(affixes?.template ?? "bare")) return undefined;
+    for (let round = 0; round <= MAX_REDRAWS; round++) {
+      const drawn = findRoot(plan, key, options.trace ?? false, round);
+      if (drawn.trace && affixes) drawn.trace.morphology = { template: affixes.template, ...(round > 0 && { stressRedraws: round }) };
+      if (!affixes || affixes.template === "bare") {
+        return screen.allowsRoot(drawn.syllables, undefined, undefined) ? finishBare(drawn, key) : undefined;
       }
+      const word = affixRoot(drawn, affixes);
+      if (word) return screen.allowsRoot(word.root, word.prefix?.affix, word.suffix?.affix) ? finishAffixed(word, drawn) : undefined;
     }
-    const spelled = spellAttempt(rt, context, affixed);
-    const phonemes = countPhonemes(spelled.root) - context.addedConsonants;
-    return {
-      value: { context, spelled },
-      score: scoreGenerationAttempt(phonemes, context.targetPhonemeCount),
-      lengths: { syllables: spelled.root.length, phonemes, letters: context.word.written.clean.length },
-    };
-  };
-
-  const selection = chooseRootAttempt(
-    ROOT_ATTEMPT_CRITERIA,
-    targetPhonemeCountRoot,
-    attempt => propose(attempt),
-    ({ context }) => spell(context),
-    rejectionTrace,
-  );
-  const { context, spelled } = selection.selected.value;
-  const evidence = rejectionTrace?.finish(selection);
-  const original = finishWord(rt, selectAttempt(context, spelled), wordStreams.key, evidence);
-  if (!selection.acceptedBy) return original;
-  const opening = selectedOpening(rt, spelled, affixPlan);
-  if (!opening) return original;
-
-  const winner = selection.selectedAttempt;
-  const alternate = proposeExactly(winner, wordStreams.freshAttempt(winner), context.targets).context;
-  if (!tryOpening(alternate, rt.nucleusRepair, opening)) return original;
-  const candidate = spell(alternate);
-  const { lengths } = selection.selected;
-  if (
-    candidate.lengths.letters !== lengths.letters
-    || candidate.lengths.phonemes !== lengths.phonemes
-    || candidate.lengths.syllables !== lengths.syllables
-  ) {
-    return original;
+    throw new Error(`None of ${MAX_REDRAWS + 1} roots had a vowel that can carry the stress of its affixes.`);
   }
 
-  const replay = candidate.value.spelled;
-  const revised = finishWord(rt, selectAttempt(alternate, replay), wordStreams.key, evidence);
-  return preservesOtherSoundsAndLetters(original, revised, spelled.baseSpelling, replay.baseSpelling, opening)
-    ? revised
-    : original;
-}
-
-function generateOneWord(rt: GeneratorRuntime, { rand, syllableCount, options }: ResolvedGenerationOptions): Word {
-  return generateOneWordFromKey(rt, drawStreamKey(rand), syllableCount, options);
-}
-
-function runPipeline(
-  rt: GeneratorRuntime,
-  context: AttemptContext,
-  affixes: NonBareMorphologyPlan | undefined,
-  wordStream: () => RNG,
-  targets: RootTargets,
-): void {
-  const input: RootBuildInput = {
-    targets,
-    affixes,
-    streams: context.streams,
-    wordStream,
-    trace: context.trace,
-  };
-  const engine = rt.rootEngine;
-  const plans = [...engine.planShape(targets, context.streams("plan_shape"))];
-  if (plans.length !== context.syllableCount) {
-    throw new Error(`Top-down syllable plan mismatch: expected ${context.syllableCount}, got ${plans.length}`);
-  }
-  context.syllablePlans = plans;
-  context.word.syllables = engine.buildRoot(plans, input);
-  context.currSyllableIndex = context.word.syllables.length;
-}
-
-const MAX_BATCH_COUNT = 1_000_000;
-
-function resolveForcedSyllableCount(options: WordGenerationOptions): number {
-  const syllableCount = options.syllableCount;
-  if (syllableCount === undefined || syllableCount === 0) return 0;
-  if (!Number.isInteger(syllableCount) || syllableCount < 1 || syllableCount > MAX_FORCED_SYLLABLE_COUNT) {
-    throw new RangeError(
-      "options.syllableCount must be an integer from 1 to 7 (or 0/undefined for automatic sampling).",
-    );
-  }
-  return syllableCount;
-}
-
-function resolveBatchCount(count: number): number {
-  if (!Number.isInteger(count) || count < 0) throw new RangeError("count must be a non-negative integer.");
-  if (count > MAX_BATCH_COUNT) throw new RangeError(`count must be less than or equal to ${MAX_BATCH_COUNT}.`);
-  return count;
-}
-
-/** Generate words from tables that are already built. */
-export function generatorFrom(rt: GeneratorRuntime): WordGenerator {
   return {
-    generateWord: (options = {}) => generateOneWord(rt, resolveGenerationOptions(options)),
-    generateWords: (count, options = {}) => {
-      const total = resolveBatchCount(count);
-      const resolved = resolveGenerationOptions(options);
-      const results = new Array<Word>(total);
-      for (let i = 0; i < total; i++) results[i] = generateOneWord(rt, resolved);
-      return results;
+    tryWord,
+    makeWord(key, options = {}) {
+      const word = tryWord(key, options, EVERY_WORD);
+      if (!word) throw new Error("A word was ruled out without a search.");
+      return word;
     },
+    screen: (words) => screenWords(words, writer, morphology ?? { prefixes: [], suffixes: [] }),
   };
+}
+
+export interface WordGenerator {
+  readonly generateWord: (options?: WordGenerationOptions) => Word;
+  /** Every word draws from one stream, so a seed gives the same batch each time. */
+  readonly generateWords: (count: number, options?: WordGenerationOptions) => Word[];
 }
 
 export function createGenerator(config: LanguageConfig): WordGenerator {
-  return generatorFrom(buildRuntime(config));
+  const { makeWord } = createRuntime(config);
+  return {
+    generateWord: (options = {}) => makeWord(drawStreamKey(rngOf(options)), options),
+    generateWords: (count, options = {}) => drawBatchKeys(count, options).map((key) => makeWord(key, options)),
+  };
+}
+
+/** The keys of a batch, in order. Words made from them anywhere are the batch's words. */
+export function drawBatchKeys(count: number, options: WordGenerationOptions = {}): StreamKey[] {
+  requireCount("count", count, 0, MAX_BATCH);
+  syllableCountOf(options);
+  const rand = rngOf(options);
+  return Array.from({ length: count }, () => drawStreamKey(rand));
 }
 
 /**
@@ -648,92 +238,12 @@ export function createGenerator(config: LanguageConfig): WordGenerator {
  * cannot be one of `words`. Each call of the result makes one draw, and returns
  * the word if it is one of them. To narrow the search, create another with the same `rand`.
  */
-export function createWordSearch(base: GeneratorRuntime, words: Iterable<string>, options: WordGenerationOptions = {}): () => string | undefined {
-  const { rand, syllableCount } = resolveGenerationOptions(options);
+export function createWordSearch({ tryWord, screen }: LanguageRuntime, words: Iterable<string>, options: WordGenerationOptions = {}): () => string | undefined {
+  const rand = rngOf(options);
   const wanted = new Set(words);
-  const { allows, writer } = screenWords([...wanted], base.writer, base.morphology ?? { prefixes: [], suffixes: [] });
-  const rt = { ...base, writer };
+  const wordScreen = screen([...wanted]);
   return () => {
-    const key = drawStreamKey(rand);
-    const { morphPlan } = planWord(rt, createWordStreamsFromKey(key), syllableCount, options);
-    if (!allows[morphPlan?.plan.template ?? "bare"]) return undefined;
-    const { clean } = generateOneWordFromKey(rt, key, syllableCount, options).written;
-    return wanted.has(clean) ? clean : undefined;
+    const clean = tryWord(drawStreamKey(rand), options, wordScreen)?.written.clean;
+    return clean !== undefined && wanted.has(clean) ? clean : undefined;
   };
-}
-
-export interface CompactWord {
-  clean: string;
-  hyphenated: string;
-  pronunciation: string;
-}
-
-export type KeyedWordGenerationOptions = Omit<WordGenerationOptions, "seed" | "rand">;
-
-function resolveKeyCount(keys: Uint32Array): number {
-  if (keys.length % 2 !== 0) {
-    throw new RangeError("keys length must be even (hi, lo pairs).");
-  }
-  return keys.length >>> 1;
-}
-
-export function drawBatchKeys(count: number, options: WordGenerationOptions = {}): Uint32Array {
-  const total = resolveBatchCount(count);
-  resolveForcedSyllableCount(options);
-  const rand = resolveRng(options);
-  const keys = new Uint32Array(total * 2);
-  for (let i = 0; i < total; i++) {
-    const key = drawStreamKey(rand);
-    keys[i * 2] = key.hi;
-    keys[i * 2 + 1] = key.lo;
-  }
-  return keys;
-}
-
-function mapWordsFromKeys<T>(
-  rt: GeneratorRuntime,
-  keys: Uint32Array,
-  options: KeyedWordGenerationOptions,
-  project: (word: Word) => T,
-): T[] {
-  const total = resolveKeyCount(keys);
-  const syllableCount = resolveForcedSyllableCount(options);
-  const results = new Array<T>(total);
-  for (let i = 0; i < total; i++) {
-    results[i] = project(generateOneWordFromKey(
-      rt,
-      { hi: keys[i * 2], lo: keys[i * 2 + 1] },
-      syllableCount,
-      options,
-    ));
-  }
-  return results;
-}
-
-export function generateWordsFromKeys(
-  rt: GeneratorRuntime,
-  keys: Uint32Array,
-  options: KeyedWordGenerationOptions = {},
-): Word[] {
-  return mapWordsFromKeys(rt, keys, options, (word) => word);
-}
-
-export function generateCompactWordsFromKeys(
-  rt: GeneratorRuntime,
-  keys: Uint32Array,
-  options: KeyedWordGenerationOptions = {},
-): CompactWord[] {
-  return mapWordsFromKeys(rt, keys, options, (word) => ({
-    clean: word.written.clean,
-    hyphenated: word.written.hyphenated,
-    pronunciation: word.pronunciation,
-  }));
-}
-
-export function generateWordStringsFromKeys(
-  rt: GeneratorRuntime,
-  keys: Uint32Array,
-  options: KeyedWordGenerationOptions = {},
-): string[] {
-  return mapWordsFromKeys(rt, keys, options, (word) => word.written.clean);
 }

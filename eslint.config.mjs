@@ -11,19 +11,14 @@ const ANY_LANGUAGE = [
   "src/core/",
   "src/utils/",
   "src/types.ts",
-  "src/config/builtin-ids.ts",
-  "src/config/copy-settings.ts",
   "src/config/language.ts",
-  "src/config/optional-setting.ts",
 ];
 
 /** What the varieties of English share. Each variety's own data comes in through EnglishVariety. */
 const SHARED_ENGLISH = [
-  "src/config/affix-families.ts",
   "src/config/english-roots.ts",
   "src/config/english-suffixes.ts",
   "src/config/english-variety.ts",
-  "src/config/weights.ts",
   "src/elements/english-inventory.ts",
 ];
 
@@ -37,7 +32,7 @@ const VARIETIES = [
 function importBoundary(modules, allowed, message) {
   return {
     files: modules.map((name) => name.endsWith("/") ? `${name}**/*.ts` : name),
-    ignores: ["**/*.test.ts", "**/*.bench.ts"],
+    ignores: ["**/*.test.ts"],
     plugins: { local },
     rules: { "local/imports-only": ["error", { allowed, message }] },
   };
@@ -50,21 +45,6 @@ const ONE_LETTER_STRING = {
   selector: "Literal[value=/^[a-z]:?$/]:not(NewExpression[callee.name='RegExp'] > Literal)",
   message: SOUND_MESSAGE,
 };
-
-/** Keep a module family's own config apart from the language config that `adapters` translates. */
-function languageConfigBoundary(subject, adapters) {
-  return {
-    "@typescript-eslint/no-restricted-imports": ["error", {
-      patterns: [
-        {
-          regex: "(^|/)config/language(\\.js)?$",
-          importNames: ["LanguageConfig"],
-          message: `${subject} take their own config. Translate a LanguageConfig in ${adapters}.`,
-        },
-      ],
-    }],
-  };
-}
 
 export default tseslint.config(
   eslint.configs.recommended,
@@ -104,55 +84,6 @@ export default tseslint.config(
     files: ["src/core/**/*.ts"],
     ignores: ["**/*.test.ts", "src/core/writers/**", "src/core/morphology/**"],
     rules: { "no-restricted-syntax": ["error", IPA_STRING, ONE_LETTER_STRING] },
-  },
-  {
-    // Root engines are built from the config's root section and the shared
-    // phonology. Only config-sections.ts splits a LanguageConfig into those.
-    // Inline import("…").LanguageConfig types are not caught here.
-    files: [
-      "src/core/engines/**/*.ts",
-      "src/core/root-engine.ts",
-      "src/core/shape-planner.ts",
-      "src/core/segment-boundaries.ts",
-      "src/core/phonotactic-tables.ts",
-      "src/core/pronounce.ts",
-      "src/core/cluster-building.ts",
-      "src/core/root-final-codas.ts",
-      "src/core/repair.ts",
-      "src/core/junction.ts",
-      "src/core/nucleus-repair.ts",
-      "src/core/stress-repair.ts",
-      "src/core/root-stress.ts",
-      "src/core/fitted-stress.ts",
-      "src/core/fitted-stress-data.ts",
-      "src/core/segment-selection.ts",
-      "src/core/coda-shape.ts",
-      "src/core/nucleus-position.ts",
-      "src/core/rime-compatibility.ts",
-      "src/core/root-repetition.ts",
-      "src/core/stage-streams.ts",
-      "src/core/trace.ts",
-    ],
-    ignores: [
-      "**/*.test.ts",
-    ],
-    rules: languageConfigBoundary("Root engines", "src/core/config-sections.ts"),
-  },
-  {
-    // Writers and morphology read their own config sections.
-    files: ["src/core/writers/**/*.ts", "src/core/morphology/**/*.ts", "src/core/syllable-sampling.ts"],
-    ignores: ["**/*.test.ts"],
-    rules: languageConfigBoundary("Writers and morphology", "src/core/config-sections.ts"),
-  },
-  {
-    files: ["src/core/engines/**/*.ts"],
-    ignores: ["src/core/engines/builtin.ts", "**/*.test.ts"],
-    rules: {
-      "no-restricted-imports": ["error", { patterns: [{
-        group: ["**/registry.js", "**/builtin.js"],
-        message: "Only builtin.ts registers engine factories.",
-      }] }],
-    },
   },
   {
     files: ["**/*.test.ts", "**/*.spec.ts"],

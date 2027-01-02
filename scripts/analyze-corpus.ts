@@ -10,9 +10,7 @@ import { parseArgs } from "node:util";
 import normalization from "../data/cmu/phoneme-normalization.json";
 import ordinaryPhonemes from "../data/cmu/ordinary/phonemes.json";
 import ordinaryTrigrams from "../data/cmu/ordinary/trigrams.json";
-import { toPercentMap } from "../src/core/distribution-quality.js";
-import { normalizeGeneratedPhoneme } from "../src/core/phoneme-normalization.js";
-import { computePhonemeQualityMetrics } from "../src/core/phoneme-quality.js";
+import { compareUnits, measureUnits, pearson, plainSound } from "../src/core/phoneme-quality.js";
 import { createSeededRng, generateWord } from "../src/index.js";
 import { createWordPool } from "../src/parallel.js";
 import type { Word } from "../src/types.js";
@@ -26,10 +24,8 @@ interface Analysis {
   reference: Counts;
   /** Each ranking leaves out units with a smaller share of the reference, in percent. */
   cutoffPct: { over: number; under: number; gap: number };
-  /** The units of a word as generated. */
+  /** The units of a word, as the reference names them. */
   read(word: Word): string[];
-  /** A unit as the reference names it, or null if the reference could not hold it. */
-  normalize(unit: string): string | null;
 }
 
 export const ANALYSES = {
@@ -37,15 +33,14 @@ export const ANALYSES = {
     title: "Phoneme",
     reference: ordinaryPhonemes,
     cutoffPct: { over: 0.5, under: 0.5, gap: 0.5 },
-    read: word => word.syllables.flatMap(s => [...s.onset, ...s.nucleus, ...s.coda]).map(({ sound }) => sound),
-    normalize: sound => normalizeGeneratedPhoneme(sound, normalization),
+    read: word => word.syllables.flatMap(s => [...s.onset, ...s.nucleus, ...s.coda])
+      .map(({ sound }) => plainSound(sound, normalization.generatedAliases)),
   },
   trigrams: {
     title: "Trigram",
     reference: ordinaryTrigrams,
     cutoffPct: { over: 0.1, under: 0.05, gap: 0 },
     read: word => lettersInRuns(word.written.clean.toLowerCase(), 3),
-    normalize: trigram => /^[a-z]{3}$/.test(trigram) ? trigram : null,
   },
 } satisfies Record<string, Analysis>;
 
@@ -73,24 +68,23 @@ function add(counts: Counts, key: string): void {
 
 /** How the shares of the generated units differ from those in the reference. */
 export function compare(counts: Counts, { reference, cutoffPct }: Pick<Analysis, "reference" | "cutoffPct">) {
-  const generated = toPercentMap(counts);
-  const baseline = toPercentMap(reference);
-  const units = [...new Set([...Object.keys(generated), ...Object.keys(baseline)])].map(unit => {
-    const generatedPct = generated[unit] ?? 0;
-    const baselinePct = baseline[unit] ?? 0;
-    const ratio = baselinePct ? generatedPct / baselinePct : null;
-    return { unit, generatedPct, baselinePct, ratio, gapPct: generatedPct - baselinePct };
+  const units = compareUnits(counts, reference).map(unit => {
+    const { generatedPct, baselinePct } = unit;
+    return { ...unit, ratio: baselinePct ? generatedPct / baselinePct : null, gapPct: generatedPct - baselinePct };
   });
+  const shared = units.filter(({ generatedPct, baselinePct }) => generatedPct && baselinePct);
   type Unit = (typeof units)[number];
   const top = (cutoff: number, score: (unit: Unit) => number) =>
     units.filter(unit => unit.baselinePct >= cutoff).sort((a, b) => score(b) - score(a)).slice(0, 25);
-  const { generatedOnlyPhonemes, ...scores } = computePhonemeQualityMetrics(counts, reference, cutoffPct.over);
   return {
-    ...scores,
+    ...measureUnits(units),
+    /** Only reported: it mostly follows the common units, and does not see a difference in scale. */
+    sharedPearsonR: pearson(shared.map(({ generatedPct }) => generatedPct), shared.map(({ baselinePct }) => baselinePct)),
     topOverRepresented: top(cutoffPct.over, ({ ratio }) => ratio ?? Infinity),
     topUnderRepresented: top(cutoffPct.under, ({ ratio }) => -(ratio ?? Infinity)),
     topAbsoluteGap: top(cutoffPct.gap, ({ gapPct }) => Math.abs(gapPct)),
-    generatedOnly: generatedOnlyPhonemes.slice(0, 25).map(({ phoneme: unit, generatedPct }) => ({ unit, generatedPct })),
+    generatedOnly: units.filter(({ generatedPct, baselinePct }) => generatedPct && !baselinePct)
+      .sort((a, b) => b.generatedPct - a.generatedPct).slice(0, 25),
     units,
   };
 }
@@ -112,10 +106,9 @@ async function main() {
   const morphology = values.morphology === "true";
 
   const counts: Counts = {};
-  const normalizationLosses: Counts = {};
   const firstPlaces = new Map<string, Place>();
   const bySeed = [];
-  const pool = createWordPool({ unref: true });
+  const pool = createWordPool();
   for (const seed of seeds) {
     console.log(`Analyzing seed ${seed} (${countPerSeed.toLocaleString()} words)...`);
     const seedCounts: Counts = {};
@@ -124,19 +117,13 @@ async function main() {
       const words = await pool.generateWords(Math.min(WORDS_PER_CALL, countPerSeed - start), { rand, morphology });
       for (const [i, word] of words.entries()) {
         for (const unit of analysis.read(word)) {
-          const known = analysis.normalize(unit);
-          if (known === null) {
-            add(normalizationLosses, unit);
-            continue;
-          }
-          add(seedCounts, known);
-          add(counts, known);
-          if (!firstPlaces.has(known)) firstPlaces.set(known, { seed, drawIndex: start + i });
+          add(seedCounts, unit);
+          add(counts, unit);
+          if (!firstPlaces.has(unit)) firstPlaces.set(unit, { seed, drawIndex: start + i });
         }
       }
     }
-    const { units: _, ...metrics } = compare(seedCounts, analysis);
-    bySeed.push({ seed, metrics });
+    bySeed.push({ seed, metrics: { ...compare(seedCounts, analysis), units: undefined } });
   }
   await pool.close();
 
@@ -156,7 +143,7 @@ async function main() {
     cutoffPct: analysis.cutoffPct,
   };
   const generatedAt = new Date().toISOString();
-  const report = { generatedAt, config, aggregate, bySeed, units, normalizationLosses, traceWitnesses };
+  const report = { generatedAt, config, aggregate, bySeed, units, traceWitnesses };
 
   const { title } = analysis;
   const pct = (value: number) => `${value.toFixed(4)}%`;
@@ -168,7 +155,7 @@ async function main() {
     "", "## Aggregate Metrics",
     ...Object.entries(aggregate)
       .flatMap(([name, value]) => typeof value === "number" ? [`- ${name}: ${value.toFixed(6)}`] : []),
-    `- Units rejected by normalization: ${Object.values(normalizationLosses).reduce((a, b) => a + b, 0)}`,
+    `- missing from the generated words: ${aggregate.missing.length}`,
     "", `## Generated-Only ${title}s`,
     ...table([title, "Generated"], aggregate.generatedOnly.map(row => [row.unit, pct(row.generatedPct)])),
     ...Object.entries(tables).flatMap(([name, rows]) => [
@@ -179,7 +166,7 @@ async function main() {
     "", "## Per-Seed Worsts",
     ...table(["Seed", "Over-Rep", "Ratio", "Under-Rep", "Ratio", "Generated-only"], bySeed.map(({ seed, metrics }) => {
       const [[over], [under]] = [metrics.topOverRepresented, metrics.topUnderRepresented];
-      return [seed, over.unit, ratio(over.ratio), under.unit, ratio(under.ratio), pct(metrics.nonCmuMassPct)];
+      return [seed, over.unit, ratio(over.ratio), under.unit, ratio(under.ratio), pct(metrics.extraPct)];
     })),
   ]);
 }

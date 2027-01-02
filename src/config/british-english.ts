@@ -9,9 +9,9 @@ import type { FittedEngineTables } from "../core/engines/fitted-data.js";
 import type { FittedStressTable } from "../core/fitted-stress-data.js";
 import type { FittedSpellings } from "../core/writers/fitted-tables.js";
 import { britishVowels } from "../elements/british-vowels.js";
-import { englishConsonants, englishInventory } from "../elements/english-inventory.js";
+import { englishConsonants } from "../elements/english-inventory.js";
 import { englishVariety } from "./english-variety.js";
-import type { BoundarySyllableCondition, BoundaryTransform } from "./language.js";
+import type { BoundaryTransform, SyllableCondition } from "./language.js";
 
 /** One letter spells each of these, unlike the long vowels of *bee* and *day*. */
 const SHORT = ["ɪ", "ɛ", "æ", "ʌ", "ʊ", "ɒ"];
@@ -28,7 +28,7 @@ const DOUBLE_WEAK_L: BoundaryTransform = {
   blockedBy: ["drop-silent-e"],
   boundarySyllable: [{ stress: ["unstressed"], nucleus: { sounds: ["ə", "ɪ"] }, coda: { sounds: ["l"] } }],
 };
-const WEAK_ER: readonly BoundarySyllableCondition[] = [{ stress: ["unstressed"], nucleus: { sounds: ["ə"] }, coda: { sounds: ["r"] } }];
+const WEAK_ER: readonly SyllableCondition[] = [{ stress: ["unstressed"], nucleus: { sounds: ["ə"] }, coda: { sounds: ["r"] } }];
 const ALL_BUT_R = englishConsonants.map(({ sound }) => sound).filter((sound) => sound !== "r");
 
 /**
@@ -45,7 +45,7 @@ export const britishEnglishConfig = englishVariety({
   id: "en-GB",
   name: "British English",
 
-  ...englishInventory(britishVowels),
+  phonemes: [...britishVowels, ...englishConsonants],
   // One letter can also write the vowels of star, war and prefer.
   doublingVowels: [...SHORT, "ɑ", "ɔ", "ɜ"],
   checkedVowels: [...SHORT, ...BEFORE_R],
@@ -79,16 +79,16 @@ export const britishEnglishConfig = englishVariety({
 
   fullAryOry: false,
   izeSpelling: "ise",
-  suffixSpelling: {
+  suffixSpelling: [
     // Travelling, dialled and jewellery, but finalist and specialise.
-    "double-weak-l": { rule: DOUBLE_WEAK_L, affixes: /^(?:ing|ed|er|est|able|ery)$/ },
+    ["ing ed er est able ery", DOUBLE_WEAK_L],
     // Marvellous and libellous, but scandalous and perilous.
-    "double-weak-el": { rule: { ...DOUBLE_WEAK_L, name: "double-weak-el", match: /(e)l$/i }, affixes: /^ous$/ },
+    ["ous", { ...DOUBLE_WEAK_L, match: /(e)l$/i }],
     // Humorous, vaporise and honorary, but colourful and favourable.
-    "our-to-or": { rule: { name: "our-to-or", match: /our$/i, replace: "or", boundarySyllable: WEAK_ER }, affixes: /^(?:ous|ise|ary)$/ },
+    ["ous ise ary", { name: "our-to-or", match: /our$/i, replace: "or", boundarySyllable: WEAK_ER }],
     // Skilful and instalment.
-    "single-l": { rule: { name: "single-l", match: /ll$/i, replace: "l" }, affixes: /^(?:ful|ment)$/ },
-  },
+    ["ful ment", { name: "single-l", match: /ll$/i, replace: "l" }],
+  ],
   // Shares are counts among the 20,848 fitted roots that spell the first sound on its own.
   initialSpellings: [
     { letters: "gn", sound: "n", mostShare: { longer: 3 / 417 } },

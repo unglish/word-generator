@@ -1,118 +1,75 @@
-import { ROOT_EDGE, type FittedPairBigramTable } from "./fitted-pair-bigram-data.js";
-import type { FittedPairTrigramTable } from "./fitted-pair-trigram-data.js";
+/** Holds rare ways to spell a root's first sound, such as the gn of *gnome*, to the share dictionary roots give them. */
+import type { InitialSpelling } from "../../config/language.js";
+import { ROOT_EDGE } from "./fitted-pair-bigram-data.js";
+import type { FittedSpellings } from "./fitted-tables.js";
+import type { Pair } from "./pair-chain.js";
 
-/** A single-sound initial spelling that needs evidence for the following sound. */
-export interface InitialSpelling {
-  readonly letters: string;
-  readonly sound: string;
-  /** Spellings that never stand in for this one. */
-  readonly avoid?: readonly string[];
-  /** The most this spelling may take of the sound's one-sound spellings, by root length. */
-  readonly mostShare?: { readonly oneSyllable?: number; readonly longer?: number };
+/** A root's first sound, as its one-sound spellings compete for it. */
+export interface Opening {
+  readonly singles: readonly Pair[];
+  /** The next sound, keyed with its stress where it ends the root. */
+  readonly next: string;
+  readonly oneSyllable: boolean;
 }
 
-const plain = (sound: string) => sound.replace(/[+-]\$$/, "");
+const plain = (key: string) => key.replace(/[+-]\$$/, "");
 
-/** Compile the root-edge histories once. Keep end stress for the probability
- * cap, but pool it when checking how two initial letters can be read. */
-export function initialSpellingPolicy(
-  table: FittedPairBigramTable,
-  trigrams: FittedPairTrigramTable,
-  rules: readonly InitialSpelling[],
-) {
-  const starts = new Map<number, { rule: InitialSpelling; next: Set<string> }>();
-  for (const rule of rules) {
-    const pair = table.pairs.indexOf(`${rule.letters} ${rule.sound}`);
-    if (pair > ROOT_EDGE) starts.set(pair, { rule, next: new Set() });
-  }
+/** Hold each capped weight to its share of them all, and split the excess among the others. Kept weights take none of it. */
+function capShares(weights: number[], singles: readonly Pair[], capOf: (pair: Pair) => number | "keep" | undefined): void {
+  const own = weights.slice(0, singles.length);
+  const mass = own.reduce((sum, weight) => sum + weight, 0);
+  const capped = own.map((weight, i) => {
+    const cap = capOf(singles[i]);
+    return typeof cap === "number" ? Math.min(weight, mass * cap) : weight;
+  });
+  const released = mass - capped.reduce((sum, weight) => sum + weight, 0);
+  const free = singles.map((pair) => capOf(pair) === undefined);
+  const rest = own.reduce((sum, weight, i) => free[i] ? sum + weight : sum, 0);
+  if (released > 0 && rest > 0) capped.forEach((weight, i) => { weights[i] = free[i] ? weight * (1 + released / rest) : weight; });
+}
+
+export function createInitialSpelling({ bigrams, trigrams }: FittedSpellings, rules: readonly InitialSpelling[]) {
+  const ruleOf = ({ letters, key }: Pair) => rules.find((rule) => rule.letters === letters && rule.sound === key);
+
+  /** The sounds that dictionary roots have after each rare spelling, and how their first two letters read. */
+  const followers = new Set<string>();
   const readings = new Set<string>();
-  for (let i = 0; i < trigrams.histories.length; i += 2) {
-    if (trigrams.histories[i] !== ROOT_EDGE) continue;
-    const first = trigrams.histories[i + 1];
-    const [letters, sound, second] = table.pairs[first].split(" ");
-    const followers = trigrams.follows[i / 2];
-    for (let j = 0; j < followers.length; j += 2) {
-      if (followers[j] === ROOT_EDGE) continue;
-      const [more, next] = table.pairs[followers[j]].split(" ");
-      starts.get(first)?.next.add(next);
-      readings.add(`${(letters + more).slice(0, 2)} ${sound} ${plain(second ?? next)}`);
+  trigrams.follows.forEach((next, i) => {
+    if (trigrams.histories[2 * i] !== ROOT_EDGE) return;
+    const [letters, sound, second] = bigrams.pairs[trigrams.histories[2 * i + 1]].split(" ");
+    for (let k = 0; k < next.length; k += 2) {
+      if (next[k] === ROOT_EDGE) continue;
+      const [more, after] = bigrams.pairs[next[k]].split(" ");
+      if (second === undefined) followers.add(`${letters} ${sound} ${after}`);
+      readings.add(`${(letters + more).slice(0, 2)} ${sound} ${plain(second ?? after)}`);
     }
-  }
+  });
+  const isSeen = ({ letters, key }: Pair, next: string) => followers.has(`${letters} ${key} ${next}`);
 
-  const cappedSounds = new Set(rules.filter(rule => rule.mostShare).map(rule => rule.sound));
-  const caps = { oneSyllable: capsFor("oneSyllable"), longer: capsFor("longer") };
-  function capsFor(length: "oneSyllable" | "longer") {
-    const shares = new Map<number, number>();
-    const kept = new Set<number>();
-    for (const [pair, { rule }] of starts) {
-      const share = rule.mostShare?.[length];
-      if (share === undefined) continue;
-      shares.set(pair, share);
-      for (const letters of rule.avoid ?? []) kept.add(table.pairs.indexOf(`${letters} ${rule.sound}`));
-    }
-    return { shares, kept };
-  }
-
-  function unsupported(pair: number, next: string): boolean {
-    const start = starts.get(pair);
-    return !!start && !start.next.has(next);
-  }
-
-  /** Hold each capped choice to its share of the single-sound mass. The others
-   * split the excess in proportion, which leaves the join odds untouched.
-   * `kept` choices take none of it. */
-  function capShares(
-    singles: readonly number[], weights: Float64Array, mass: number,
-    shareOf: (pair: number) => number | undefined, kept: (pair: number) => boolean = () => false,
-  ): void {
-    let released = 0;
-    let rest = 0;
-    for (const [k, pair] of singles.entries()) {
-      const share = shareOf(pair);
-      if (kept(pair)) continue;
-      if (share === undefined) rest += weights[k];
-      else released += Math.max(0, weights[k] - mass * share);
-    }
-    if (!released || !rest) return;
-    for (const [k, pair] of singles.entries()) {
-      if (kept(pair)) continue;
-      const share = shareOf(pair);
-      if (share === undefined) weights[k] *= 1 + released / rest;
-      else weights[k] = Math.min(weights[k], mass * share);
-    }
-  }
-
-  /** Cap unsupported choices at their share at the root edge. */
-  function limit(
-    next: string, singles: readonly number[], weights: Float64Array, mass: number,
-    prior: (pair: number) => number,
-  ): void {
-    const total = singles.reduce((sum, pair) => sum + prior(pair), 0);
-    if (total) capShares(singles, weights, mass, pair => unsupported(pair, next) ? prior(pair) / total : undefined);
-  }
-
-  /** Cap every spelling that has a set share for roots of this length. */
-  function limitByLength(oneSyllable: boolean, singles: readonly number[], weights: Float64Array, mass: number): void {
-    const { shares, kept } = oneSyllable ? caps.oneSyllable : caps.longer;
-    if (!singles.some(pair => shares.has(pair))) return;
-    capShares(singles, weights, mass, pair => shares.get(pair), pair => kept.has(pair));
-  }
-
-  /** Whether `limitByLength` can change a root that starts with this sound. */
-  const hasLengthCap = (sound: string): boolean => cappedSounds.has(sound);
-
-  function canReplace(pair: number, next: string): boolean {
-    const start = starts.get(pair);
-    if (!start || start.next.has(next)) return false;
-    // Either stress of the same root-final sound supports the original.
-    return !next.endsWith("$") || !start.next.has(plain(next) + (next.endsWith("+$") ? "-$" : "+$"));
-  }
-
-  function supports(pair: number, next: string, group: string, prefix: string): boolean {
-    const rule = starts.get(pair)?.rule;
-    return !!rule && !rules.some(r => r.letters === group) && !rule.avoid?.includes(group)
-      && readings.has(`${prefix} ${rule.sound} ${plain(next)}`);
-  }
-
-  return { canReplace, hasLengthCap, limit, limitByLength, supports };
+  return {
+    /** Cap the spellings that have a set share for roots of this length. */
+    capByLength(weights: number[], { singles, oneSyllable }: Opening): void {
+      const caps = singles.flatMap((pair) => {
+        const rule = ruleOf(pair);
+        const share = rule?.mostShare?.[oneSyllable ? "oneSyllable" : "longer"];
+        return rule && share !== undefined ? [{ pair, share, avoid: rule.avoid ?? [] }] : [];
+      });
+      if (!caps.length) return;
+      capShares(weights, singles, (pair) => caps.some(({ avoid }) => avoid.includes(pair.letters)) ? "keep"
+        : caps.find((cap) => cap.pair === pair)?.share);
+    },
+    /** Cap the rare spellings that no dictionary root has before this sound at their share of all roots. */
+    capUnseen(weights: number[], { singles, next }: Opening, chances: readonly number[]): void {
+      const total = singles.reduce((sum, _, i) => sum + chances[i], 0);
+      capShares(weights, singles, (pair) => ruleOf(pair) && !isSeen(pair, next) ? chances[singles.indexOf(pair)] / total : undefined);
+    },
+    /** Whether a root starts with a rare spelling that no dictionary root has before this sound, whatever its stress. */
+    isDoubtful: (first: Pair, next: string): boolean => ruleOf(first) !== undefined
+      && ![next, `${plain(next)}+$`, `${plain(next)}-$`].some((key, i) => (i === 0 || next.endsWith("$")) && isSeen(first, key)),
+    /** Whether other opening letters read as the same sounds. */
+    canReplace(first: Pair, next: string, [letters, more = ""]: readonly string[]): boolean {
+      return !rules.some((rule) => rule.letters === letters) && !ruleOf(first)?.avoid?.includes(letters)
+        && readings.has(`${(letters + more).slice(0, 2)} ${first.key} ${plain(next)}`);
+    },
+  };
 }

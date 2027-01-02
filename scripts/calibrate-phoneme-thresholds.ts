@@ -2,7 +2,7 @@
  * Proposes limits for the phoneme gate from how much its measurements vary between seeds.
  *
  *   npm run calibrate:phonemes -- [--stage roots|finished] [--count 30 | --seeds 42,7,...] [--k 3] [--jobs 8]
- *     [--root-engine joint-rime-onset] [--generator-root /path/to/another/checkout] [--output file.json]
+ *     [--generator-root /path/to/another/checkout] [--output file.json]
  *
  * Makes the same measurement as `src/core/phoneme-quality.test.ts` on each seed. A limit is the worst value seen,
  * widened by k sample standard deviations. A seed with a sound that English lacks, or without one that it has,
@@ -15,15 +15,12 @@ import { resolve } from "node:path";
 import { parseArgs, promisify } from "node:util";
 import ordinaryLengths from "../data/cmu/ordinary/lengths.json";
 import ordinaryPhonemes from "../data/cmu/ordinary/phonemes.json";
-import normalization from "../data/cmu/phoneme-normalization.json";
 import stageReferences from "../evaluation/corpus/stage-references.json";
-import { checkoutOptions, loadGenerator, withRootEngine } from "../evaluation/quality/generator-checkout.js";
+import { checkoutOptions, loadGenerator } from "../evaluation/quality/generator-checkout.js";
 import thresholds from "../src/config/phoneme-thresholds.json";
-import { countNormalizedPhonemes } from "../src/core/phoneme-normalization.js";
-import { computePhonemeQualityMetrics, type PhonemeComparisonRow } from "../src/core/phoneme-quality.js";
-import { lengthTotalVariationPct, meanSyllableGap } from "../src/core/stage-quality.js";
-import type { Word } from "../src/types.js";
+import { compareUnits, meanKey, sumOf, totalVariationPct } from "../src/core/phoneme-quality.js";
 import { createSeededRng } from "../src/utils/random.js";
+import { ANALYSES, compare } from "./analyze-corpus.js";
 import { isMain, parseSeeds, wholeNumber } from "./lib/cli.js";
 import { table } from "./lib/report.js";
 
@@ -45,65 +42,63 @@ type Limit = (typeof LIMITS)[number][0];
 
 export interface SeedResult {
   seed: number;
-  /** Generated sounds that normalization rejects. */
-  rejected: number;
   /** What each limit of the stage is compared with. */
   measured: Partial<Record<Limit, number>>;
   /** Only reported. */
   sharedPearsonR: number;
-  phonemes: PhonemeComparisonRow[];
+  /** The common sounds furthest from their share. */
+  worst: Record<"over" | "under" | "gap", ReturnType<typeof compare>["units"][number]>;
 }
 
-async function measureSeed(seed: number, stage: Stage, generatorRoot: string, rootEngine?: string): Promise<SeedResult> {
+async function measureSeed(seed: number, stage: Stage, generatorRoot: string): Promise<SeedResult> {
   const api = await loadGenerator(generatorRoot);
-  const generator = rootEngine ? api.createGenerator?.(withRootEngine(api.englishConfig, rootEngine)) : api;
-  if (!generator) throw new Error(`The generator in ${generatorRoot} cannot select a root engine.`);
-  const { generateWord } = generator;
   const options = checkoutOptions(api, { rand: createSeededRng(seed), morphology: stage === "finished" });
+  const sounds: Record<string, number> = {};
   const syllables: Record<string, number> = {};
   const finalCodas: Record<string, number> = {};
+  const add = (counts: Record<string, number>, key: string | number) => { counts[key] = (counts[key] ?? 0) + 1; };
   // One word at a time, because all of them would not fit in memory. They are those of `generateWords(n, { seed })`.
-  function* words(): Generator<Word> {
-    for (let i = 0; i < thresholds.sampleSize; i++) {
-      const word = generateWord(options);
-      const { length } = word.syllables;
-      const coda = word.syllables[length - 1].coda.length;
-      syllables[length] = (syllables[length] ?? 0) + 1;
-      finalCodas[coda] = (finalCodas[coda] ?? 0) + 1;
-      yield word;
-    }
+  for (let i = 0; i < thresholds.sampleSize; i++) {
+    const word = api.generateWord(options);
+    const { length } = word.syllables;
+    add(syllables, length);
+    add(finalCodas, word.syllables[length - 1].coda.length);
+    for (const sound of ANALYSES.phonemes.read(word)) add(sounds, sound);
   }
-  const { counts, losses } = countNormalizedPhonemes(words(), normalization);
   const { roots } = stageReferences;
-  const reference = { roots: roots.phonemes, finished: ordinaryPhonemes }[stage];
-  const metrics = computePhonemeQualityMetrics(counts, reference, thresholds.minCommonBaselinePct);
+  const cutoff = thresholds.minCommonBaselinePct;
+  const result = compare(sounds, {
+    reference: { roots: roots.phonemes, finished: ordinaryPhonemes }[stage],
+    cutoffPct: { over: cutoff, under: cutoff, gap: cutoff },
+  });
+  const worst = { over: result.topOverRepresented[0], under: result.topUnderRepresented[0], gap: result.topAbsoluteGap[0] };
+  const lengthGap = (counts: Record<string, number>, reference: Record<string, number>) =>
+    totalVariationPct(compareUnits(counts, reference));
   return {
     seed,
-    rejected: Object.values(losses).reduce((a, b) => a + b, 0),
     measured: {
-      maxTotalVariationPct: metrics.totalVariationPct,
-      maxOverRepresentation: metrics.topOverRepresented[0].ratio,
-      minRepresentation: metrics.topUnderRepresented[0].ratio,
-      maxAbsoluteGapPct: metrics.topAbsoluteGap[0].absGapPct,
-      maxGeneratedOnlyMassPct: metrics.nonCmuMassPct,
-      maxCmuOnlyKeyCount: metrics.cmuOnlyKeyCount,
+      maxTotalVariationPct: result.totalVariationPct,
+      maxOverRepresentation: worst.over.ratio ?? Infinity,
+      minRepresentation: worst.under.ratio ?? Infinity,
+      maxAbsoluteGapPct: Math.abs(worst.gap.gapPct),
+      maxGeneratedOnlyMassPct: result.extraPct,
+      maxCmuOnlyKeyCount: result.missing.length,
       ...stage === "roots"
-        ? { maxRootFinalCodaTV: lengthTotalVariationPct(finalCodas, roots.finalCodaLengths) }
+        ? { maxRootFinalCodaTV: lengthGap(finalCodas, roots.finalCodaLengths) }
         : {
-          maxFinishedSyllableTV: lengthTotalVariationPct(syllables, ordinaryLengths.syllables),
-          maxFinishedMeanSyllableGap: meanSyllableGap(syllables, ordinaryLengths.syllables),
+          maxFinishedSyllableTV: lengthGap(syllables, ordinaryLengths.syllables),
+          maxFinishedMeanSyllableGap: Math.abs(meanKey(syllables) - meanKey(ordinaryLengths.syllables)),
         },
     },
-    sharedPearsonR: metrics.sharedPearsonR,
-    phonemes: metrics.topOverRepresented,
+    sharedPearsonR: result.sharedPearsonR,
+    worst,
   };
 }
 
 export function proposeLimits(results: SeedResult[], k: number) {
-  const violations = results.flatMap(({ seed, rejected, measured }) => {
+  const violations = results.flatMap(({ seed, measured }) => {
     const { maxGeneratedOnlyMassPct: extraMass, maxCmuOnlyKeyCount: missing } = measured;
     return [
-      rejected && `seed ${seed}: ${rejected} rejected phoneme tokens`,
       extraMass && `seed ${seed}: non-CMU generated mass ${extraMass}% (required: 0%)`,
       missing && `seed ${seed}: ${missing} missing CMU phonemes (required: 0)`,
     ].filter(Boolean);
@@ -116,8 +111,8 @@ export function proposeLimits(results: SeedResult[], k: number) {
     const values = results.flatMap(({ measured }) => measured[limit] ?? []);
     if (!values.length) return []; // A limit of the other stage.
     const [min, max] = [Math.min(...values), Math.max(...values)];
-    const mean = values.reduce((a, b) => a + b, 0) / values.length;
-    const sd = Math.sqrt(values.reduce((sum, value) => sum + (value - mean) ** 2, 0) / (values.length - 1));
+    const mean = sumOf(values) / values.length;
+    const sd = Math.sqrt(sumOf(values.map(value => (value - mean) ** 2)) / (values.length - 1));
     // Rounds away from the observed values. The tiny step absorbs binary fractions such as 0.30000000000000004.
     const scale = 10 ** decimals;
     const steps = limit === "minRepresentation"
@@ -169,7 +164,6 @@ async function main() {
     options: {
       stage: { type: "string", default: "roots" },
       "generator-root": { type: "string", default: resolve(import.meta.dirname, "..") },
-      "root-engine": { type: "string" },
       seeds: { type: "string" },
       count: { type: "string", default: "30" },
       k: { type: "string", default: "3" },
@@ -178,10 +172,10 @@ async function main() {
       "worker-seed": { type: "string" },
     },
   });
-  const { stage, output, "root-engine": rootEngine, "worker-seed": workerSeed } = values;
+  const { stage, output, "worker-seed": workerSeed } = values;
   if (stage !== "roots" && stage !== "finished") throw new Error("--stage must be roots or finished.");
   if (workerSeed) {
-    const result = await measureSeed(Number(workerSeed), stage, resolve(values["generator-root"]), rootEngine);
+    const result = await measureSeed(Number(workerSeed), stage, resolve(values["generator-root"]));
     process.stdout.write(JSON.stringify(result));
     return;
   }
@@ -199,19 +193,14 @@ async function main() {
   const results = await measureInProcesses(seeds, wholeNumber(values.jobs, "--jobs"));
   const proposals = proposeLimits(results, k);
   const columns = ["Seed", "Total variation %", "Pearson r (report-only)", "Worst over", "Worst under", "Worst gap %"];
-  console.log(table(columns, results.map(({ seed, measured, sharedPearsonR, phonemes }) => {
-    // Sorted from the most to the least over-represented.
-    const [over, under] = [phonemes[0], phonemes[phonemes.length - 1]];
-    const gap = phonemes.reduce((a, b) => b.absGapPct > a.absGapPct ? b : a);
-    return [
-      seed,
-      String(measured.maxTotalVariationPct?.toFixed(4)),
-      sharedPearsonR.toFixed(5),
-      `/${over.phoneme}/ ${over.ratio.toFixed(4)}`,
-      `/${under.phoneme}/ ${under.ratio.toFixed(4)}`,
-      `/${gap.phoneme}/ ${gap.absGapPct.toFixed(4)}`,
-    ];
-  })).join("\n"));
+  console.log(table(columns, results.map(({ seed, measured, sharedPearsonR, worst: { over, under, gap } }) => [
+    seed,
+    String(measured.maxTotalVariationPct?.toFixed(4)),
+    sharedPearsonR.toFixed(5),
+    `/${over.unit}/ ${measured.maxOverRepresentation?.toFixed(4)}`,
+    `/${under.unit}/ ${measured.minRepresentation?.toFixed(4)}`,
+    `/${gap.unit}/ ${measured.maxAbsoluteGapPct?.toFixed(4)}`,
+  ])).join("\n"));
   const current: Partial<Record<Limit, number>> = { ...thresholds, ...thresholds[stage] };
   console.log(`\nProposed limits (k = ${k}: max + k·SD, or min − k·SD, rounded outward)\n`);
   console.log(table(
@@ -219,7 +208,7 @@ async function main() {
     proposals.map(({ limit, min, max, mean, sd, proposed }) =>
       [limit, ...[min, max, mean, sd].map(value => value.toFixed(5)), current[limit] ?? "", proposed]),
   ).join("\n"));
-  const report = { stage, rootEngine, sampleSize: thresholds.sampleSize, k, results, proposals };
+  const report = { stage, sampleSize: thresholds.sampleSize, k, results, proposals };
   if (output) writeFileSync(output, `${JSON.stringify(report, null, 2)}\n`);
 }
 

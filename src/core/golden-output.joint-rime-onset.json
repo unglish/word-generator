@@ -2,7 +2,7 @@
   "regenerate": "npm run golden:update",
   "wordsPerCase": 40,
   "cases": [
-    {"name":"lexicon, morphology","seed":3,"morphology":true,"stageDraws":{"set_constraints":163,"plan_morphology":86,"plan_second_suffix":22,"plan_shape":147,"select_segments":265,"assign_stress":27,"preview_morphology":1,"spell":237,"render_pronunciation":32},
+    {"name":"lexicon, morphology","seed":3,"morphology":true,
       "words": [
         {"clean":"fugged","hyphenated":"fugged","pronunciation":"fʌgd"},
         {"clean":"rease","hyphenated":"rease","pronunciation":"ri:z"},
@@ -46,7 +46,7 @@
         {"clean":"sorndon","hyphenated":"sorn&shy;don","pronunciation":"ˈsɔrn.dɑn"}
       ]
     },
-    {"name":"lexicon, bare","seed":4,"morphology":false,"stageDraws":{"set_constraints":157,"plan_shape":133,"select_segments":225,"assign_stress":25,"spell":226,"render_pronunciation":23},
+    {"name":"lexicon, bare","seed":4,"morphology":false,
       "words": [
         {"clean":"code","hyphenated":"code","pronunciation":"kʰəʊd"},
         {"clean":"mablog","hyphenated":"ma&shy;blog","pronunciation":"məˈblɑg"},

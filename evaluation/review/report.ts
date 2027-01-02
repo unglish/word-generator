@@ -1,3 +1,5 @@
+import type { WordTrace } from "../../src/core/trace.js";
+import type { OlderTrace } from "../quality/metrics.js";
 import { validAnswer } from "./protocol.js";
 import { validateSnapshot } from "./snapshot-data.js";
 import type { ResponseRow, ReviewExport, Sample } from "./model.js";
@@ -106,9 +108,9 @@ const views = (samples: Sample[], items: ItemSummary[]) => ({
 });
 
 export function morphology(sample: Sample) {
-  const trace = sample.word.trace;
-  if (!trace?.summary.morphologyApplied) return "bare";
-  const { prefix, suffix } = trace.morphology ?? {};
+  const trace: (WordTrace & OlderTrace) | undefined = sample.word.trace;
+  if (!trace?.morphology || trace.summary?.morphologyApplied === false) return "bare";
+  const { prefix, suffix } = trace.morphology;
   if (prefix && suffix) return "prefixed-and-suffixed";
   if (prefix) return "prefixed";
   if (suffix) return "suffixed";

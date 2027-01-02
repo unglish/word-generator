@@ -1,6 +1,6 @@
 /**
  * An independent reading of the class-backoff weights in
- * `src/core/engines/fitted-common.ts`, which the engine tests compare it with.
+ * `src/core/engines/fitted-vowels.ts`, which the engine tests compare it with.
  */
 import { onsetClass } from "./engine-fit.js";
 import { histogram, addCount, type Histogram } from "./joint.js";

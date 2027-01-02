@@ -129,8 +129,14 @@ export type WordStrata = Record<MetricDenominator, boolean>;
 
 const CHECKED_VOWELS = new Set(["ɪ", "ɛ", "æ", "ʌ", "ʊ"]);
 
-/** Archived words of the legacy writer also record how each letter was chosen. */
-type ArchivedTrace = WordTrace & { orthography?: { surface: string } };
+/** Words of older generators, archived or made by an older checkout, also record these. */
+export interface OlderTrace {
+  /** Whether the planned affixes were attached. */
+  summary?: { morphologyApplied: boolean };
+  /** How the legacy writer chose each letter. */
+  orthography?: { surface: string };
+}
+type ArchivedTrace = WordTrace & OlderTrace;
 
 function requireTrace(word: Word): ArchivedTrace {
   if (!word.trace) {
@@ -139,14 +145,9 @@ function requireTrace(word: Word): ArchivedTrace {
   return word.trace;
 }
 
-function hasAppliedAffix(trace: WordTrace): boolean {
-  // morphologyApplied also covers a successfully applied "bare" plan.
-  const morphology = trace.morphology;
-  return trace.summary.morphologyApplied
-    && morphology !== undefined
-    && morphology.template !== "bare"
-    && Boolean(morphology.prefix || morphology.suffix);
-}
+const hasAppliedAffix = ({ summary, morphology }: ArchivedTrace): boolean =>
+  (summary?.morphologyApplied ?? true) && morphology !== undefined && morphology.template !== "bare"
+  && Boolean(morphology.prefix || morphology.suffix);
 
 export function wordStrata(word: Word): WordStrata {
   const trace = requireTrace(word);
@@ -186,14 +187,15 @@ function hasFinalOpenCheckedVowel(syllables: Syllable[]): boolean {
 export function classifyWord(word: Word): WordObservations {
   const trace = requireTrace(word);
   const strata = wordStrata(word);
+  const events: readonly { event: string }[] = trace.structural;
   const primarySyllables = word.syllables.filter(syllable => syllable.stress === "ˈ");
   return {
     polysyllable_missing_primary: strata.polysyllables && primarySyllables.length === 0,
     polysyllable_multiple_primary: strata.polysyllables && primarySyllables.length > 1,
     primary_schwa: primarySyllables.some(syllable => syllable.nucleus.some(phoneme => phoneme.sound === "ə")),
     primary_reduced_vowel: primarySyllables.some(syllable => syllable.nucleus.some(phoneme => phoneme.reduced === true)),
-    morphology_hiatus_bridge: strata.affixedWords && trace.structural.some(event =>
-      event.event === "morphPrefixHiatusFallback" || event.event === "morphSuffixHiatusFallback"),
+    morphology_hiatus_bridge: strata.affixedWords
+      && events.some(({ event }) => event === "morphPrefixHiatusFallback" || event === "morphSuffixHiatusFallback"),
     zero_weight_grapheme_choice: trace.graphemeSelections.some(selection =>
       selection.weights.length > 1 && selection.weights.reduce((total, [, weight]) => total + weight, 0) === 0),
     orthography_trace_missing: writerRecordsOrthography(trace) && trace.orthography === undefined,

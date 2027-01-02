@@ -1,5 +1,7 @@
 # Writer alignment
 
+Written for the engine before 0.6.0; names and files have changed since.
+
 W3 in [#604](https://github.com/unglish/word-generator/issues/604) lines up
 each audited root's sounds with its letters. W4 fits candidate writers from
 its output.
@@ -14,7 +16,7 @@ You need the tag `archive/pr-568`, which holds the roots. The output directory
 must not exist. The tool writes two files into it:
 
 - `aligned.jsonl`, the aligned corpus, one root per line. W4 fits from it,
-  and the [archived rule report](fitted-writer.md#rule-report-archived) used
+  and the rule report, now at the tag `archive/issue-604-w5-rule-inventory`, used
   it for the dictionary side of each measure.
 - `report.md`, coverage, the aligner's fit and the checks below.
 

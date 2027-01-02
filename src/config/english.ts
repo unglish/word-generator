@@ -6,11 +6,10 @@ import stressTable from "./data/american/fitted-stress-v1.json" with { type: "js
 import suffixCounts from "./data/american/fitted-suffixes-v1.json" with { type: "json" };
 import stackedSuffixes from "./data/american/stacked-suffixes-v1.json" with { type: "json" };
 import { lexiconReference } from "./data/american/lexicon-reference.js";
-import { configSections } from "../core/config-sections.js";
 import type { FittedEngineTables } from "../core/engines/fitted-data.js";
 import type { FittedStressTable } from "../core/fitted-stress-data.js";
 import type { FittedSpellings } from "../core/writers/fitted-tables.js";
-import { FULL_SHORT_NUCLEI, phonemeMaps, phonemes } from "../elements/phonemes.js";
+import { phonemes } from "../elements/phonemes.js";
 import { englishVariety, type EnglishVariety, type StackedSuffixes } from "./english-variety.js";
 
 export const americanEnglish: EnglishVariety = {
@@ -18,8 +17,7 @@ export const americanEnglish: EnglishVariety = {
   name: "English",
 
   phonemes,
-  phonemeMaps,
-  doublingVowels: [...FULL_SHORT_NUCLEI],
+  doublingVowels: ["ɪ", "ɛ", "æ", "ʌ", "ʊ", "ɑ", "ɔ", "ɜ"],
   checkedVowels: ["ɪ", "ɛ", "æ", "ʌ", "ʊ"],
   longVowels: ["i:", "u", "eɪ", "aɪ", "əʊ", "aʊ", "ɔɪ"],
   rhoticVowels: ["ɚ"],
@@ -46,12 +44,7 @@ export const americanEnglish: EnglishVariety = {
     { source: "ɔ", target: "ə", probability: 0, finalProbability: 25 },
     { source: "æ", target: "ə", probability: 40, finalProbability: 30 },
     { source: "ɜ", target: "ə", probability: 75 },
-    {
-      source: "ɪ",
-      target: "ə",
-      probability: 45,
-      codaModifiers: [{ sounds: ["ŋ", "k", "g", "ʃ", "tʃ", "dʒ", "v"], multiplier: 0 }],
-    },
+    { source: "ɪ", target: "ə", probability: 45, keepBefore: ["ŋ", "k", "g", "ʃ", "tʃ", "dʒ", "v"] },
   ],
 
   fullAryOry: true,
@@ -73,13 +66,5 @@ export const americanEnglish: EnglishVariety = {
   stackedSuffixes: stackedSuffixes as StackedSuffixes,
 };
 
-/**
- * American English, the language of the package's `generateWord`. Consumed by {@link createGenerator}.
- */
+/** American English, the language of the package's `generateWord`. */
 export const englishConfig = englishVariety(americanEnglish);
-
-/**
- * The built-in generator's own copy of these settings. It is made here because
- * a bundled app can edit `englishConfig` before it loads that generator.
- */
-export const builtInEnglish = configSections(englishConfig);

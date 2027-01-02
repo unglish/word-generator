@@ -1,145 +1,51 @@
-# Lexical structure and surface pronunciation
+# Dictionary form and spoken form
 
-Generated words retain their lexical structure in `word.lexical`. The existing
-`word.syllables` and `word.pronunciation` describe the surface realization.
+A word keeps two sets of sounds. `word.lexical` is the form a dictionary would give.
+`word.syllables` and `word.pronunciation` are what a speaker says.
 
 ```ts
-const word = generateWord({ seed: 855, morphology: true, trace: true });
-word.lexical?.root;       // Base-root vowels and lexical root stress.
-word.lexical?.syllables;  // Affixed word and final stress, before reduction.
-word.syllables;           // Surface vowels and aspiration, without unspoken sounds.
+import { generateWord } from "@unglish/word-generator";
+
+const word = generateWord({ seed: 42 });
+word.lexical?.root;      // the bare root
+word.lexical?.syllables; // the root with its affixes
+word.syllables;          // the same, as it is said
 ```
 
-The root, assembled lexical word, and surface word have independent syllable,
-segment-array, and phoneme objects. The root's syllables occupy the range starting
-at `word.lexical.rootSyllableStart` in both assembled and surface forms. This is
-syllable alignment; it does not claim complete grapheme or morpheme ownership.
-`lexical` is optional in the `Word` type for compatibility with callers that
-construct their own words, and is populated by the generation APIs.
+The root starts at syllable `lexical.rootSyllableStart` of both. The three lists share no
+objects, so you can change one without the others. `lexical` is optional in the `Word`
+type for callers who build their own words. The generator always sets it.
 
-The direct writer spells `word.lexical.syllables` including affixes. It uses
-the sounds after stress repairs and before surface changes. Omitting
-`spelling` keeps the same sounds and leaves both written strings empty.
+## What differs
 
-English uses the fitted writer in the following order.
+`generatePronunciation` makes the spoken form from a copy, in this order:
 
-1. Generate and repair the lexical root, then assign root stress.
-2. Apply any configured suffix `openFinalNucleusReplacements` to an incompatible
-   open root-final vowel, resolve allomorphs and root sound alternations,
-   assemble affix syllables, and apply the affixes' stress effects.
-3. Enforce the configured primary-stress nucleus restrictions. If final stress
-   promotes an underlying forbidden vowel, update that lexical choice before
-   selecting its spelling.
-4. Spell the base root, then apply the written halves of the resolved
-   morphophonemic rules and boundary transforms. A sound alternation such as
-   `-ity` shortening does not erase the base vowel used for spelling.
-5. Clone the assembled lexical form and apply aspiration and vowel reduction
-   once in the final word context, then drop any `pronunciation.prevocalicOnly`
-   sound that no vowel follows. Exact bare-word spelling overrides retain
-   their existing surface-phone matching behavior.
+1. **Puffs of air.** A voiceless stop that starts a syllable gets one with the chance that
+   `pronunciation.aspiration` gives for its place. The first that applies counts: after an
+   "s", at the start of the word, before a stressed vowel, after a stressed syllable, or
+   anywhere else. The phoneme gets `aspirated: true`, and its `sound` stays the same.
+2. **Weak vowels.** An unstressed vowel can change as `vowelReduction.rules` say, unless the
+   coda starts with a sound in `keepBefore`. The chance is the rule's `probability` times
+   the multiplier for its place. At the end of the root or the word, `finalProbability`
+   takes its place. A tense vowel changes only there. A change that would put one vowel in
+   three root syllables in a row is a fifth as likely. Words of one syllable keep their vowel.
+3. **Dropped sounds.** `prevocalicOnly` lists sounds that are said at the end of a syllable
+   only when a vowel follows, like the "r" of a British *car* and *starry*.
 
-Steps 1-3 and the root spelling in step 4 run inside every root-selection
-attempt (the affixes are planned before the attempt loop), so the root length
-budget scores the root spelling that ships. Only the written half of step 4 and
-step 5 run once, on the selected attempt. Affix-side random choices in step 2
-and step 3 (hiatus bridges, when a custom config enables them, and stressed-nucleus
-re-picks) draw from a per-attempt
-stream seeded by one draw per affixed word, so root selection does not depend
-on the affix's phones, syllables or letters.
+Leave any of these out of `pronunciation` and nothing changes.
 
-### Spelling stress
+## Which form the spelling reads
 
-The root is spelled with its own lexical stress, so a base keeps its spelling
-across derivations: the first syllable of a root stressed `ˈCV.CV` is spelled
-as primary-stressed even when `-tion` demotes it to secondary. The exception is
-a root syllable whose vowel step 3 replaced. Final stress forced that vowel, so
-the syllable is spelled with its final-word stress. This applies to everything
-stress-conditioned in spelling: vowel grapheme weights (multi-letter vowel
-spellings are penalized in unstressed syllables), consonant doubling (disabled
-in unstressed syllables by `unstressedModifier: 0`), and any later
-stress-conditioned rule. `word.lexical.root` records the stress used for
-spelling, so a repaired syllable shows its final stress there.
+The dictionary form. So a weak vowel keeps its letter, and a British *car* keeps its "r".
+Fitted spelling writes the bare root with the root's own stress, and then the affixes go
+on. A root is therefore spelled the same with any affix, except for the changes that the
+join makes.
 
-A sample of 20,000 default words (seed 309, morphology on) has 213 words with a
-repaired root syllable. Against root-stress spelling of the same RNG states, 33
-change only their spelling of the same root: vowel spellings such as `e` →
-`ea` and `u` → `oo`, and doubling such as `l` → `ll`. Another 10 select a
-different root, because the scored letter count changed. A further 20 words
-with no repair in the selected attempt also differ, since an earlier rejected
-attempt was repaired.
+There is one exception. When an affix stresses a root vowel that can't carry it, such as
+"uh", the generator replaces the vowel in the root too, and the root is spelled with the
+new vowel and its stress.
 
-Every standalone lexical monosyllable has internal primary stress unless
-the language uses `phonology.stress.rule: "none"`. Its IPA
-omits the redundant stress mark; affixation preserves the lexical prominence
-unless an affix explicitly moves primary stress. The default English inventory
-therefore excludes standalone primary-stressed schwa while preserving schwa in
-unstressed root syllables and affixes. Weak function-word forms would require
-their own configured lexical category.
+## Stress
 
-### Schwa weight
-
-The lexical schwa nucleus weight in `src/elements/phonemes.ts` is 560 (it was
-457). The old weight was calibrated while standalone schwa monosyllables were
-still generated, about 5,200 per 200,000 words at the phoneme gate's seed. CMU's
-phoneme counts are over 117,493 word types, so weak function-word forms
-contribute almost nothing there, and its 8.40% /ə/ (normalized AH, including
-/ʌ/) is almost entirely unstressed syllables in polysyllables. The fake
-monosyllables were masking an under-production of polysyllabic unstressed
-schwa. Without them, /ə/ fell to 7.66% and the gate failed its Pearson,
-under-representation and absolute-gap limits.
-
-Every primary-stressed lexical schwa is re-picked, so raising the lexical
-weight adds schwa only to unstressed syllables of polysyllables. It never
-creates a stressed or standalone schwa. The value maximizes the gate's Pearson r
-on its own seed (sweep: 510 -> 0.99820, 540 -> 0.99842, 560 -> 0.99847,
-580 -> 0.99831, 620 -> 0.99827, 700 -> 0.99720). Vowel-reduction rules are
-unchanged. They cannot supply the deficit without pushing /ɪ/ or /æ/ under
-their own limits. The /ɑ/ and /ɔ/ reduction rules never fire, because those
-vowels are marked tense, and reduction skips tense vowels.
-
-Gate thresholds are unchanged. The ten-seed calibration of this weight, with
-full-precision floor exceptions, is kept with the rest of the evidence (see
-[Evidence](#evidence)).
-
-With tracing enabled, `applyStress` exposes root stress,
-`repairAffixBoundaryNucleus` (when triggered) exposes any open root-final vowel
-replacement before a suffix, `assembleMorphology` exposes affix stress changes,
-and `repairFinalStressedNuclei` exposes any final lexical nucleus correction.
-The single `generatePronunciation` stage records the full lexical form before
-realization and the surface form afterward.
-Snapshots include stress, reduced nucleus indices, and aspiration coordinates.
-The orthographic trace identifies its `source` as the lexical root and records
-the root's offset in the assembled word. Grapheme-unit indices remain relative
-to that root; unspelled morphological bridge phones do not acquire ownership of
-unrelated root graphemes with a coincidentally matching index and sound.
-
-The deterministic sequence changes because surface decisions are made once,
-after morphology. Old and new outputs at the same random-stream position are
-not generally matched words. Compare distributions using the fixed evaluation
-protocol and use constrained configurations to test individual derivations.
-
-This change does not retune syllable weight, secondary-stress rhythm, reduction
-probabilities, morphological hiatus, or spelling repairs. In particular, the
-existing post-morphology reconstruction and orthographic ownership limitations
-remain separate work; lexical-to-surface consistency is not proof of complete
-spelling-to-pronunciation agreement.
-
-## Evidence
-
-The development comparison (200,000 traced outputs under the frozen protocol
-from [PR #307](https://github.com/unglish/word-generator/pull/307)), the
-`ugh`-floor trace audit, and the rebased comparison against main with its
-calibration and trace witnesses are kept at tag `archive/evidence-pre-cleanup`.
-The development comparison was measured on the earlier respell-on-repair
-generator, before the look-ahead and spelling-stress changes above, so its
-numbers describe that older output.
-
-```sh
-git fetch origin tag archive/evidence-pre-cleanup
-git show archive/evidence-pre-cleanup:evaluation/experiments/final-lexical-stress/comparison.md
-git show archive/evidence-pre-cleanup:evaluation/experiments/final-lexical-stress/ugh-audit.json
-git show archive/evidence-pre-cleanup:evaluation/quality/experiments/final-lexical-stress-rebased/README.md
-```
-
-Stress clashes from restored primary stress and the rime validity of replaced
-stressed nuclei remain for the separate rhythm and rime work.
+Every root of one syllable carries main stress inside, and its IPA leaves the mark out. In
+a language with `root.stress: "none"`, nothing has stress, whatever its affixes say.

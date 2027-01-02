@@ -1,5 +1,7 @@
 # E2 vowel-neighbor table fitting
 
+Written for the engine before 0.6.0; names and files have changed since.
+
 Refs [#555](https://github.com/unglish/word-generator/issues/555) item E2, with
 X4 estimation arms. Builds on the X5 mapped roots in
 [cmu-syllabified-reference.md](./cmu-syllabified-reference.md).
@@ -25,7 +27,7 @@ copy: `evaluation/corpus/fit-assumption.ts` at the tag.
 4. **Keep the declared `AH` convention** (`AH0`→ə, `AH1/2`→ʌ).
 5. **Keep the shipping letter-length filter.** Paired filter-on / filter-off
    runs measure its effect; they do not remove it. (English dropped the
-   filter later; see [root letter-length acceptance](../README.md#root-letter-length-acceptance).)
+   filter later.)
 
 Evidence tags: `archive/issue-555-x5b`, `archive/issue-555-x5b-letter-filter-v2`,
 and the E2 measurement packet at **`archive/pr-574`** (see

@@ -1,236 +1,93 @@
-import { describe, it, expect } from "vitest";
-import { createGenerator, englishConfig, generateWord } from "../index.js";
-import { TraceCollector, traceStage, type StructuralTrace } from "./trace.js";
-import type { Phoneme, Syllable, Word } from "../types.js";
+import { describe, expect, it } from "vitest";
+import { createGenerator, englishConfig, generateWord, generateWords, type Word } from "../index.js";
 import { findExample } from "../test-support/find-example.js";
+import { readSounds } from "../test-support/sounds.js";
+import { traceStage, type StageSnapshot, type WordTrace } from "./trace.js";
 
-const byEvent =
-  <E extends StructuralTrace["event"]>(event: E) =>
-    (entry: StructuralTrace): entry is Extract<StructuralTrace, { event: E }> =>
-      entry.event === event;
+const traced = (word: Word): WordTrace => {
+  if (!word.trace) throw new Error(`${word.written.clean} has no trace.`);
+  return word.trace;
+};
+const emptyTrace = (): WordTrace => ({ syllableCount: 0, targetPhonemeCount: 0, syllablePlans: [], structural: [], stages: [], graphemeSelections: [], repairs: [] });
 
-describe("trace pipeline", () => {
-  it("attaches a trace when trace: true is passed", () => {
-    const t = generateWord({ seed: 42, trace: true, morphology: false }).trace!;
-    expect(t.stages[0].name).toBe("engineDraws");
-    expect(t.stages.some((stage) => stage.name === "generateSyllables")).toBe(true);
-
-    const weightedSelections = t.graphemeSelections.filter((g) => g.weights.length > 1);
-    expect(weightedSelections.length).toBeGreaterThan(0);
-    expect(weightedSelections.some((g) => g.roll > 0)).toBe(true);
-    expect(t.summary.totalDecisions).toBe(t.graphemeSelections.length);
-
-    expect(t.syllablePlans).toHaveLength(t.syllableCount);
-    expect(t.syllablePlans!.reduce((total, plan) => total + 1 + plan.onsetLength + plan.codaLength, 0))
-      .toBe(t.targetPhonemeCount);
+describe("the trace of a word", () => {
+  it("is there only when asked for", () => {
+    expect(generateWord({ seed: 42 })).not.toHaveProperty("trace");
+    expect(generateWord({ seed: 42, trace: true }).trace).toMatchObject({ engine: "joint-rime-onset", writer: "fitted-pair-trigram" });
   });
 
-  it("does not attach a trace when trace option is not set", () => {
-    const word = generateWord({ seed: 42, morphology: false });
-    expect(word.trace).toBeUndefined();
-  });
-
-  it("counts repairs, and records only those that changed a sound", () => {
-    const { word } = findExample((candidate) => candidate.trace!.repairs.length > 0, {
-      property: "a repaired root", limit: 200, options: { morphology: false },
+  it("names its affixes, and none with morphology off", () => {
+    const shapes = new Map(generateWords(300, { seed: 1, trace: true }).map(traced)
+      .map(({ morphology }) => [morphology?.template, [typeof morphology?.prefix, typeof morphology?.suffix]]));
+    expect(Object.fromEntries(shapes)).toEqual({
+      bare: ["undefined", "undefined"], prefixed: ["string", "undefined"], suffixed: ["undefined", "string"], both: ["string", "string"],
     });
-    expect(word.trace!.summary.repairCount).toBe(word.trace!.repairs.length);
-    for (const { before, after } of word.trace!.repairs) expect(before).not.toBe(after);
+    expect(traced(generateWord({ seed: 42, trace: true, morphology: false })).morphology).toBeUndefined();
   });
 
-  it.each([["prefixed", "prefix"], ["suffixed", "suffix"]] as const)("names the affix of a %s word", (template, part) => {
-    const { word } = findExample(({ trace }) => trace!.morphology?.template === template, {
-      property: `a ${template} word`, limit: 200,
-    });
-    expect(word.trace!.morphology![part]).toEqual(expect.any(String));
-  });
-
-  it("does not include morphology trace when morphology is not used", () => {
-    const word = generateWord({ seed: 42, trace: true, morphology: false });
-    expect(word.trace!.morphology).toBeUndefined();
-  });
-
-  it("captures boundary adjustment drops with their affected syllables", () => {
-    const generator = createGenerator({
-      ...englishConfig,
-      phonology: {
-        ...englishConfig.phonology,
-        sonorityHierarchy: {
-          ...englishConfig.phonology.sonorityHierarchy,
-          placeOfArticulation: {},
-          voicedBonus: 0,
-          tenseBonus: 0,
-        },
-      },
-      root: {
-        ...englishConfig.root,
-        generationWeights: {
-          ...englishConfig.root.generationWeights,
-          boundaryPolicy: {
-            ...englishConfig.root.generationWeights.boundaryPolicy,
-            equalSonorityDrop: 100,
-          },
-        },
-      },
-    });
-    let found = false;
-    for (let seed = 0; seed < 500; seed++) {
-      const word = generator.generateWord({
-        seed,
-        syllableCount: 4,
-        trace: true,
-        morphology: false,
-      });
-      const drop = word.trace!.structural.find(byEvent("boundaryDrop"));
-      if (!drop) continue;
-      expect(drop.probability).toBe(100);
-      expect(drop.dropped.length).toBeGreaterThan(0);
-      expect(drop.beforeOnset.length).toBeGreaterThan(0);
-      expect(drop.rightSyllableIndex).toBe(drop.leftSyllableIndex + 1);
-      expect(drop.leftSyllableIndex).toBeGreaterThanOrEqual(0);
-      expect(drop.rightSyllableIndex).toBeLessThan(4);
-      expect(Number.isFinite(drop.equalSonority)).toBe(true);
-      found = true;
-      break;
+  it("has the plan, the letters and the sounds that the word was made of", () => {
+    const isReread = (word: Word) => traced(word).repairs.some(({ rule }) => rule === "readStressedOpening");
+    for (const word of generateWords(300, { seed: 1, trace: true }).filter((each) => !isReread(each))) {
+      const { targetPhonemeCount, syllablePlans, graphemeSelections, morphology, repairs } = traced(word);
+      expect(syllablePlans.reduce((total, { onsetLength, codaLength }) => total + 1 + onsetLength + codaLength, 0)).toBe(targetPhonemeCount);
+      expect(graphemeSelections.map(({ phoneme }) => phoneme))
+        .toEqual(word.lexical?.root.flatMap(({ onset, nucleus, coda }) => [...onset, ...nucleus, ...coda]).map(({ sound }) => sound));
+      for (const { weights, emitted } of graphemeSelections) expect(["", ...weights.map(([letters]) => letters)]).toContain(emitted);
+      const spelled = morphology?.parts?.map(({ text }) => text) ?? graphemeSelections.map(({ emitted }) => emitted);
+      expect(spelled.join("")).toBe(word.written.clean);
+      for (const { before, after } of repairs) expect(before).not.toBe(after);
     }
-    expect(found).toBe(true);
   });
 
-  it("captures structured SSP and rising-coda boundary payloads", () => {
-    const generator = createGenerator({
-      ...englishConfig,
-      root: {
-        ...englishConfig.root,
-        generationWeights: {
-          ...englishConfig.root.generationWeights,
-          boundaryPolicy: {
-            ...englishConfig.root.generationWeights.boundaryPolicy,
-            equalSonorityDrop: 100,
-            risingCodaDrop: 100,
-          },
-        },
-      },
+  it.each([["bare", []], ["both", ["assembleMorphology", "repairFinalStressedNuclei"]]])("lists the stages of a %s word in order, each from where the last one ended", (template, affixStages) => {
+    const { word } = findExample(({ trace }) => trace?.morphology?.template === template, { property: `a ${template} word`, limit: 200 });
+    const { stages } = traced(word);
+    expect(stages.map(({ name }) => name)).toEqual([
+      "engineDraws", "generateSyllables", "repairClusters", "applyStress", "repairStressedNuclei", "repairNucleusWordPositions",
+      "alternateUnstressedRootNuclei", "alternateMedialOnset", ...affixStages, "generatePronunciation",
+    ]);
+    const root = stages.slice(0, 8);
+    expect(root.slice(1).map(({ before }) => before)).toEqual(root.slice(0, -1).map(({ after }) => after));
+  });
+
+  it("records each consonant that a join loses", () => {
+    const sonority = englishConfig.phonology.sonority;
+    const { generateWords } = createGenerator({
+      ...englishConfig, phonology: { ...englishConfig.phonology, sonority: sonority && { ...sonority, equalSonorityDrop: 100, risingCodaDrop: 100 } },
     });
-
-    let sawSsp = false;
-    let sawRising = false;
-    for (let s = 0; s < 4000; s++) {
-      const w = generator.generateWord({
-        seed: s,
-        trace: true,
-        morphology: false,
-        syllableCount: 4,
-      });
-      for (const event of w.trace!.structural) {
-        if (event.event === "sspBoundaryDrop") {
-          expect(["rule1", "rule2", "rule3", "multi"]).toContain(
-            event.violation,
-          );
-          sawSsp = true;
-        }
-        if (event.event === "risingCodaBoundaryDrop") {
-          sawRising = true;
-        }
-      }
-      if (sawSsp && sawRising) break;
+    const drops = generateWords(3_000, { seed: 1, syllableCount: 4, morphology: false, trace: true })
+      .flatMap((word) => traced(word).structural.filter((entry) => entry.event === "boundaryDrop"));
+    for (const { coda, dropped, onset, rightSyllableIndex } of drops) {
+      expect(coda.split(" ").at(-1)).toBe(dropped);
+      expect(onset).not.toBe("");
+      expect([1, 2, 3]).toContain(rightSyllableIndex);
     }
-
-    expect(sawSsp).toBe(true);
-    expect(sawRising).toBe(true);
-  });
-
-  it("leaves two root vowels in a row only where the shape plan put them", () => {
-    let pairs = 0;
-    for (let seed = 0; seed < 2000; seed++) {
-      const { trace } = generateWord({ seed, trace: true, morphology: true });
-      const plans = trace!.syllablePlans!;
-      const root = trace!.stages.find(stage => stage.name === "generateSyllables")!.after;
-      for (let i = 1; i < root.length; i++) {
-        if (root[i - 1].coda.length > 0 || root[i].onset.length > 0) continue;
-        pairs++;
-        expect([plans[i - 1].codaLength, plans[i].onsetLength], `seed ${seed}, syllable ${i}`).toEqual([0, 0]);
-      }
-    }
-    expect(pairs).toBeGreaterThan(0);
+    expect(new Set(drops.map(({ reason }) => reason))).toEqual(new Set(["equal-sonority", "rising-coda", "illegal-join", "medial-coda"]));
   });
 });
 
-describe("trace stages", () => {
-  const syllable = (...sounds: string[]): Syllable => ({
-    onset: [],
-    nucleus: sounds.map((sound) => ({ sound } as Phoneme)),
-    coda: [],
+describe("a traced stage", () => {
+  const word = () => ({ syllables: readSounds(englishConfig, "ˈkæ.tə") });
+  const replaceVowel = (syllables: Word["syllables"]) => {
+    [syllables[1].nucleus, syllables[0].nucleus] = [syllables[0].nucleus, syllables[1].nucleus];
+    return "done";
+  };
+
+  it("gives its own result, with or without a trace", () => {
+    const [trace, own] = [emptyTrace(), word()];
+    expect(traceStage(undefined, "swap", word(), () => 7)).toBe(7);
+    expect(traceStage(trace, "swap", own, () => replaceVowel(own.syllables))).toBe("done");
+    const syllable = (onset: string, nucleus: string, stress: "ˈ" | undefined) => ({ onset: [onset], nucleus: [nucleus], coda: [], stress });
+    expect(trace.stages).toEqual([{
+      name: "swap",
+      before: [syllable("k", "æ", "ˈ"), syllable("t", "ə", undefined)],
+      after: [syllable("k", "ə", "ˈ"), syllable("t", "æ", undefined)],
+    }] satisfies StageSnapshot[]);
   });
 
-  it("runs the stage and returns its result without a collector", () => {
-    const word = { syllables: [syllable("a")] };
-    expect(traceStage(undefined, "noop", word, () => 7)).toBe(7);
-  });
-
-  it("snapshots the syllables before the stage and re-reads them after", () => {
-    const trace = new TraceCollector();
-    const word = { syllables: [syllable("a")] };
-    const result = traceStage(trace, "replace", word, () => {
-      word.syllables = [syllable("e"), syllable("i")];
-      return "done";
-    });
-    expect(result).toBe("done");
-    expect(trace.stages).toEqual([
-      {
-        name: "replace",
-        before: [{ onset: [], nucleus: ["a"], coda: [], stress: undefined }],
-        after: [
-          { onset: [], nucleus: ["e"], coda: [], stress: undefined },
-          { onset: [], nucleus: ["i"], coda: [], stress: undefined },
-        ],
-      },
-    ]);
-  });
-
-  it("records no stage when the stage throws", () => {
-    const trace = new TraceCollector();
-    expect(() =>
-      trace.stage("fail", { syllables: [] }, () => {
-        throw new Error("boom");
-      }),
-    ).toThrow("boom");
+  it("is not recorded when it throws", () => {
+    const trace = emptyTrace();
+    expect(() => traceStage(trace, "fail", word(), () => { throw new Error("boom"); })).toThrow("boom");
     expect(trace.stages).toEqual([]);
-  });
-
-  it("records the pipeline stages in order", () => {
-    const rootStages = [
-      "engineDraws",
-      "generateSyllables",
-      "repairClusters",
-      "repairFinalCoda",
-      "repairClusterShape",
-      "repairHAfterBackVowel",
-      "applyStress",
-      "repairStressedNuclei",
-      "repairNucleusWordPositions",
-    ];
-    const alternation = ["alternateUnstressedRootNuclei"];
-    const affixStages = ["assembleMorphology", "repairFinalStressedNuclei"];
-    const surfaceStages = ["generateWrittenForm", "generatePronunciation"];
-    const rootSyllables = (word: Word) =>
-      word.trace!.stages.find((stage) => stage.name === "generateSyllables")!.after.length;
-    const cases = [
-      { affixed: false, polysyllabic: true, expected: [...rootStages, ...alternation, ...surfaceStages] },
-      { affixed: false, polysyllabic: false, expected: [...rootStages, ...surfaceStages] },
-      { affixed: true, polysyllabic: true, expected: [...rootStages, ...alternation, ...affixStages, ...surfaceStages] },
-      { affixed: true, polysyllabic: false, expected: [...rootStages, ...affixStages, ...surfaceStages] },
-    ];
-    for (const { affixed, polysyllabic, expected } of cases) {
-      const { word } = findExample(
-        (candidate) => candidate.trace!.summary.morphologyApplied === affixed
-          && rootSyllables(candidate) > 1 === polysyllabic,
-        {
-          property: `an ${affixed ? "affixed" : "unaffixed"} ${polysyllabic ? "polysyllabic" : "monosyllabic"} root`,
-          limit: 50,
-          options: affixed ? {} : { morphology: false },
-        },
-      );
-      expect(word.trace!.stages.map((stage) => stage.name)).toEqual(expected);
-    }
   });
 });

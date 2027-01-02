@@ -57,7 +57,7 @@ async function main() {
     maxCount: wholeNumber(values["max-count"], "--max-count"),
   };
   const worker = readFileSync(new URL("../demo/commonWordsWorker.js", import.meta.url), "utf8");
-  const pool = createWordPool({ unref: true });
+  const pool = createWordPool();
   const rand = createSeededRng(seed);
   const { draws, targets } = await countCommonWords(loadCommonWordsFromDemoWorker(worker), limits, count =>
     pool.generateStrings(count, { rand, morphology }));

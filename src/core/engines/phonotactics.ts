@@ -1,231 +1,151 @@
-/** Draw a root from the inventory and phonotactic rules, without fitted sound counts. */
-import { PHONOTACTICS_ENGINE_ID } from "../../config/builtin-ids.js";
-import type { ClusterContext, Phoneme, Syllable, SyllableShapePlan } from "../../types.js";
+/** Draws roots from the inventory's weights and the sound rules alone. */
+import type { FixedStressRule, PhonotacticRootConfig, RootRules, Weights } from "../../config/language.js";
+import type { Phoneme, Syllable } from "../../types.js";
 import getWeightedOption from "../../utils/getWeightedOption.js";
 import type { RNG } from "../../utils/random.js";
-import { clusterCandidateRejection } from "../cluster-building.js";
-import type { RootSection } from "../config-sections.js";
-import { validateJunction } from "../junction.js";
-import { inventoryNucleusWeight } from "../nucleus-position.js";
-import { isHardBannedCluster, type PhonotacticTables } from "../phonotactic-tables.js";
-import { rootRepairsDropOnset } from "../repair.js";
-import {
-  excludedCodaAfterOnset, isNucleusCompatibleWithFollowingOnset, isNucleusCompatibleWithOnset, isOnsetAllowedAfter,
-} from "../rime-compatibility.js";
-import { finishLexicalRoot, NoLegalRoot, rootRules, type RootPhonology, type RootRules, type RootTargets, type SyllableRootEngine } from "../root-engine.js";
-import { matchingCodaPenalty, tripleNucleusPenalty, weightMatchingCoda } from "../root-repetition.js";
-import { primaryPositionsFor } from "../root-stress.js";
-import { adjustBoundary, repairVowelHiatus } from "../segment-boundaries.js";
-import { createShapePlanner, supportedShapes } from "../shape-planner.js";
+import { vowelWeight } from "../nucleus-repair.js";
+import { canExtend, dropsOnset, isBannedJoin, isLegalCluster, isLegalJoin, type Phonology } from "../phonology.js";
+import { createRootFinisher, type RootDraft, type RootEngine } from "../root-engine.js";
+import { matchingCodaPenalty, penalizeCodas, tripleVowelPenalty } from "../root-repetition.js";
+import { createShapePlanner, NO_EDGES, type SyllableShapePlan } from "../shape-planner.js";
+import { adjustJoin, bridgeVowels } from "../syllable-joins.js";
 import { traceStage } from "../trace.js";
-import { fitsHarmony, harmonyGroup, type HarmonyGroup } from "../vowel-harmony.js";
-
-export type PhonotacticsConfig = Pick<RootSection,
-  "shape" | "edges" | "vowelPairs" | "postVowelGlideMultiplier" | "hiatusBridges" | "boundaryDrops"
-  | "repairs" | "rootRepetition" | "unstressedRootNuclei">;
-
-const none: ReadonlySet<string> = new Set();
+import { WordHarmony } from "../vowel-harmony.js";
 
 /** Draw without replacement. Only draw again if the first choice cannot finish the root. */
-function* choices<T>(options: [T, number][], rand: RNG): Generator<T> {
-  while (options.length > 0) {
-    const choice = getWeightedOption(options, rand);
+function* choices<T>(options: Weights<T>, rand: RNG): Generator<T> {
+  for (let left = [...options]; left.length;) {
+    const choice = getWeightedOption(left, rand);
     yield choice;
-    options.splice(options.findIndex(([value]) => value === choice), 1);
+    left = left.filter(([option]) => option !== choice);
   }
 }
 
-function consonantWeight(phone: Phoneme, context: ClusterContext, glideMultiplier: number): number {
-  if (context.position === "onset") {
-    const weight = (phone.onset ?? 0) * (context.isStartOfWord ? phone.startWord : phone.midWord);
-    return phone.mannerOfArticulation === "glide" ? weight * glideMultiplier : weight;
-  }
-  return (phone.coda ?? 0) * (context.isEndOfWord ? phone.endWord : phone.midWord * (phone.medialCodaMultiplier ?? 1));
-}
-
-/** A listed prefix can be extended, but only a listed cluster can be emitted. */
-function completeCluster(tables: PhonotacticTables, context: ClusterContext): boolean {
-  const { clusterSounds, position, isEndOfWord } = context;
-  if (!clusterSounds.length) return true;
-  if (isEndOfWord) {
-    if (tables.allowedFinalSet && !tables.allowedFinalSet.has(clusterSounds.at(-1)!)) return false;
-    if (isHardBannedCluster(clusterSounds, tables.bannedWordFinalCodas)) return false;
-  }
-  if (tables.invalidClusterRegexes[position]?.test(clusterSounds.join(""))) return false;
-  const attested = position === "onset" ? tables.attestedOnsetSet : tables.attestedCodaSet;
-  return clusterSounds.length === 1 || !attested || attested.has(clusterSounds.join("|"));
-}
-
-/** Grow only legal prefixes. There is no Cartesian product of the inventory to store. */
-function* clusters(
-  tables: PhonotacticTables, context: ClusterContext, preserved?: ReadonlySet<string>, glideMultiplier = 1,
-): Generator<Phoneme[]> {
-  const { cluster, clusterSounds, position, repetitionPenalty } = context;
-  if (cluster.length === context.maxLength) {
-    if (completeCluster(tables, context)) yield [...cluster];
-    return;
-  }
-  let options: [Phoneme, number][] = [];
-  for (const phone of tables.positionPhonemes[position]) {
-    const weight = consonantWeight(phone, context, glideMultiplier);
-    if (weight <= 0 || clusterCandidateRejection(phone, tables, context, position === "coda" ? "extension" : "ordinary")) continue;
-    options.push([phone, weight]);
-  }
-  if (!cluster.length && repetitionPenalty) {
-    options = weightMatchingCoda(options, phone => phone.sound, repetitionPenalty, preserved);
-  }
-  for (const phone of choices(options, context.rand)) {
-    cluster.push(phone);
-    clusterSounds.push(phone.sound);
-    yield* clusters(tables, context);
-    cluster.pop();
-    clusterSounds.pop();
+function primaryIndex(rule: FixedStressRule, count: number): number | undefined {
+  switch (rule) {
+  case "first": return 0;
+  case "last": return count - 1;
+  case "penultimate": return Math.max(0, count - 2);
+  case "none": return undefined;
   }
 }
 
-function allowsOnset(rules: RootRules, prev: Syllable | undefined, onset: Phoneme[]): boolean {
-  const { tables, nucleusRepair: { rimes } } = rules;
-  const vowel = prev?.nucleus[0].sound;
-  if (!isOnsetAllowedAfter(onset, vowel, prev?.coda ?? [], rimes.onsetRime)) return false;
-  if (!prev || !onset.length) return true;
-  if (!prev.coda.length) {
-    return !rootRepairsDropOnset(rules, prev, onset)
-      && isNucleusCompatibleWithFollowingOnset(prev.nucleus[0].sound, prev.coda, onset, rimes);
+export function createPhonotacticsEngine(config: RootRules & PhonotacticRootConfig, phonology: Phonology): RootEngine {
+  const { inventory, limits, rimes, vowelHarmony } = phonology;
+  const { primaryBan = [] } = phonology.config.stressBans ?? {};
+  const { rootRepetition, postVowelGlideMultiplier: glides = 1 } = config;
+  const finishRoot = createRootFinisher(config, phonology);
+  const { planShape, nearbyShapes } = createShapePlanner(config, limits, "default");
+
+  const onsetWeight = (phoneme: Phoneme, first: boolean, afterVowel: boolean): number => (phoneme.onset ?? 0)
+    * (first ? phoneme.startWord : phoneme.midWord) * (afterVowel && phoneme.mannerOfArticulation === "glide" ? glides : 1);
+  const codaWeight = (phoneme: Phoneme, last: boolean): number =>
+    (phoneme.coda ?? 0) * (last ? phoneme.endWord : phoneme.midWord * (phoneme.medialCodaMultiplier ?? 1));
+
+  /** Grow legal clusters one sound at a time, likeliest path first. `weigh` can change the weights of the first sound. */
+  function clusters(
+    { segment, length, atEdge }: { segment: "onset" | "coda"; length: number; atEdge: boolean }, rand: RNG,
+    weightOf: (phoneme: Phoneme, first: boolean) => number, weigh = (options: Weights<Phoneme>) => options,
+  ): Generator<readonly Phoneme[]> {
+    function* grow(cluster: readonly Phoneme[]): Generator<readonly Phoneme[]> {
+      if (cluster.length === length) {
+        if (isLegalCluster(phonology, segment, cluster, atEdge)) yield cluster;
+        return;
+      }
+      const options = inventory[segment].map((phoneme) => [phoneme, weightOf(phoneme, !cluster.length)] as const)
+        .filter(([phoneme, weight]) => weight > 0 && canExtend(phonology, segment, cluster, phoneme, atEdge));
+      for (const phoneme of choices(cluster.length ? options : weigh(options), rand)) yield* grow([...cluster, phoneme]);
+    }
+    return grow([]);
   }
-  if (tables.bannedSet?.has(`${prev.coda.at(-1)!.sound}|${onset[0].sound}`)) return false;
-  const boundary = tables.invalidBoundary;
-  if (boundary?.test([...prev.coda, ...onset].map(p => p.sound).join(""))) return false;
-  return validateJunction(prev.coda, onset, tables);
-}
 
-function nuclei(
-  rules: RootRules, syllables: Syllable[], syllableCount: number, onset: Phoneme[], codaLength: number,
-  mustBearStress: boolean, group: HarmonyGroup,
-): [Phoneme, number][] {
-  const first = syllables.length === 0;
-  const last = syllables.length === syllableCount - 1;
-  const edges = { initial: first && !onset.length, final: last && !codaLength };
-  const { rootRepetition, nucleusRepair } = rules;
-  const penalty = tripleNucleusPenalty({ syllables, syllableCount, currSyllableIndex: syllables.length, rootRepetition });
-  const options: [Phoneme, number][] = [];
-  for (const phone of nucleusRepair.phonemes) {
-    if (mustBearStress && nucleusRepair.stress.nucleus.stressedNucleusBan?.includes(phone.sound)) continue;
-    if (!fitsHarmony(nucleusRepair.vowelHarmony, group, phone.sound)) continue;
-    if (edges.final && nucleusRepair.checkedVowels?.includes(phone.sound)) continue;
-    if (!isNucleusCompatibleWithOnset(phone.sound, onset, nucleusRepair.rimes.onsetRime)) continue;
-    const weight = inventoryNucleusWeight(phone, edges, syllables.length, syllableCount);
-    if (weight > 0) options.push([phone, penalty?.sound === phone.sound ? weight * penalty.multiplier : weight]);
+  function onsetFits(previous: Syllable | undefined, onset: readonly Phoneme[]): boolean {
+    if (!rimes.onsetFitsAfter(onset, previous)) return false;
+    return !previous || (!dropsOnset(phonology, previous, onset) && !isBannedJoin(phonology, previous.coda, onset)
+      && isLegalJoin(phonology, previous.coda, onset) && rimes.nucleusFitsNextOnset(previous.nucleus[0].sound, previous.coda, onset));
   }
-  return options;
-}
 
-export function createPhonotacticsEngine(config: PhonotacticsConfig, phonology: RootPhonology): SyllableRootEngine {
-  const rules = rootRules(config, phonology);
-  const { tables } = rules;
-  const planner = { shape: config.shape, limits: tables };
-  const preserved = new Set(config.rootRepetition?.preserveCodaInitials);
-  const primaryPositions = primaryPositionsFor(rules.stress);
-  // Same-sound inventory entries can still have different features at a join.
-  const codaIds = new Map(tables.positionPhonemes.coda.map((phone, i) => [phone, i]));
-
-  function* syllableChoices(
-    syllables: Syllable[], count: number, { onsetLength, codaLength }: SyllableShapePlan, mustBearStress: boolean,
-    group: HarmonyGroup, rand: RNG,
+  /** Every syllable that can follow the ones before it, likeliest first. */
+  function* nextSyllables(
+    syllables: readonly Syllable[], count: number, { onsetLength, codaLength }: SyllableShapePlan, stressed: boolean, harmony: WordHarmony, rand: RNG,
   ): Generator<Syllable> {
-    const index = syllables.length;
-    const prev = syllables[index - 1];
-    const afterVowel = prev && !prev.coda.length;
-    const onsets = clusters(tables, {
-      position: "onset", maxLength: onsetLength, isStartOfWord: index === 0, isEndOfWord: false,
-      cluster: [], clusterSounds: [], ignoreSet: none, syllableCount: count, rand,
-    }, undefined, afterVowel ? config.postVowelGlideMultiplier : 1);
-    for (const onset of onsets) {
-      if (!allowsOnset(rules, prev, onset)) continue;
-      const ignoreSet = excludedCodaAfterOnset(onset, rules.nucleusRepair.rimes.onsetRime) ?? none;
-      const repetitionPenalty = matchingCodaPenalty(rules.rootRepetition, onset);
-      for (const vowel of choices(nuclei(rules, syllables, count, onset, codaLength, mustBearStress, group), rand)) {
-        const nucleus = [vowel];
-        const codas = clusters(tables, {
-          position: "coda", maxLength: codaLength, isStartOfWord: false, isEndOfWord: index === count - 1,
-          cluster: [], clusterSounds: [], ignoreSet, syllableCount: count, rand, nucleus, repetitionPenalty,
-        }, preserved);
-        for (const coda of codas) yield { onset, nucleus, coda };
+    const previous = syllables.at(-1);
+    const [index, last] = [syllables.length, syllables.length === count - 1];
+    const afterVowel = previous?.coda.length === 0;
+    const triple = tripleVowelPenalty(rootRepetition, syllables, count);
+    for (const onset of clusters({ segment: "onset", length: onsetLength, atEdge: index === 0 }, rand, (phoneme, first) => onsetWeight(phoneme, index === 0, first && afterVowel))) {
+      if (!onsetFits(previous, onset)) continue;
+      const banned = rimes.bannedCodaAfter(onset);
+      const penalty = matchingCodaPenalty(rootRepetition, onset);
+      const shape = Array.from({ length: index + 1 }, () => ({ onset: [...onset], coda: inventory.coda.slice(0, codaLength) }));
+      const vowels = inventory.nucleus.flatMap((vowel): [Phoneme, number][] => {
+        const { sound } = vowel;
+        const ruledOut = (stressed && primaryBan.includes(sound)) || !harmony.fits(sound) || !rimes.nucleusFitsOnset(sound, onset)
+          || (last && !codaLength && phonology.config.checkedVowels?.includes(sound));
+        return ruledOut ? [] : [[vowel, vowelWeight(vowel, shape, index, count) * (triple?.sound === sound ? triple.multiplier : 1)]];
+      }).filter(([, weight]) => weight > 0);
+      for (const vowel of choices(vowels, rand)) {
+        const codas = clusters({ segment: "coda", length: codaLength, atEdge: last }, rand, (phoneme) => codaWeight(phoneme, last),
+          (options) => penalty ? penalizeCodas(options, ({ sound }) => sound, penalty, rootRepetition?.preserveCodaInitials ?? []) : options);
+        for (const coda of codas) {
+          if (rimes.nucleusFitsCoda(vowel.sound, coda) && !coda.some(({ sound }) => banned.has(sound))) yield { onset: [...onset], nucleus: [vowel], coda: [...coda] };
+        }
       }
     }
   }
 
-  function draw(plans: readonly SyllableShapePlan[], { edges, stressable }: RootTargets, rand: RNG): Syllable[] {
-    const syllables: Syllable[] = [];
-    const count = plans.length;
+  /** Search the syllables in depth, so a dead end goes back to the last choice that can avoid it. */
+  function drawRoot(shape: readonly SyllableShapePlan[], rand: RNG): Syllable[] {
+    const count = shape.length;
+    const primary = primaryIndex(config.stress, count);
     const failed = new Set<string>();
-    const positions = primaryPositions(count);
-    const lastPrimary = positions.size ? Math.max(...positions) : undefined;
-    const ban = rules.stress.nucleus.stressedNucleusBan;
-
-    // Two prefixes with the same last rime can differ in whether an earlier vowel can carry stress, or in its harmony group.
-    const extend = (needsPrimary: boolean, group?: HarmonyGroup): boolean => {
-      const i = syllables.length;
-      if (i === count) return !needsPrimary;
-      const prev = syllables[i - 1];
-      const key = () => JSON.stringify([i, needsPrimary, group, prev?.nucleus[0].sound, prev?.coda.map(p => codaIds.get(p))]);
-      if (failed.size && failed.has(key())) return false;
-      const mustBearStress = (needsPrimary && i === lastPrimary) || stressable?.has(i) === true;
-      for (const shape of supportedShapes(planner, plans, edges, i, prev?.coda.length)) {
-        for (const syllable of syllableChoices(syllables, count, shape, mustBearStress, group, rand)) {
-          syllables.push(syllable);
-          const canBearStress = positions.has(i) && !ban?.includes(syllable.nucleus[0].sound);
-          if (extend(needsPrimary && !canBearStress, group ?? harmonyGroup(tables.vowelHarmony, [syllable]))) return true;
-          syllables.pop();
+    const extend = (syllables: readonly Syllable[], harmony: WordHarmony): Syllable[] | undefined => {
+      const index = syllables.length;
+      if (index === count) return [...syllables];
+      const previous = syllables.at(-1);
+      // What can follow depends only on the last rime and the vowel group.
+      const state = [index, harmony.key, previous?.nucleus[0].sound, ...(previous?.coda ?? []).map((phoneme) => inventory.coda.indexOf(phoneme))].join(" ");
+      if (failed.has(state)) return undefined;
+      for (const option of nearbyShapes(shape, index, previous?.coda.length)) {
+        for (const syllable of nextSyllables(syllables, count, option, index === primary, harmony, rand)) {
+          const root = extend([...syllables, syllable], harmony.clone().settle([syllable.nucleus[0].sound]));
+          if (root) return root;
         }
       }
-      failed.add(key());
-      return false;
+      failed.add(state);
+      return undefined;
     };
-    if (!extend(positions.size > 0)) throw new NoLegalRoot(`phonotactics: no legal ${count}-syllable root with the configured sounds and weights.`);
-    return syllables;
+    const root = extend([], new WordHarmony(vowelHarmony));
+    if (!root) throw new Error(`The sounds and weights allow no root with this many syllables: ${count}.`);
+    return root;
   }
 
-  const bridges: [Phoneme, number][] = [];
-  for (const [sound, weight] of config.hiatusBridges) {
-    const phone = tables.positionPhonemes.onset.find(p => p.sound === sound && (p.onset ?? 0) > 0 && p.midWord > 0);
-    if (phone && tables.maxOnsetLength > 0 && !tables.invalidClusterRegexes.onset?.test(sound)) bridges.push([phone, weight]);
-  }
-
-  function canShorten(left: Syllable, right: Syllable, shorter: Phoneme[]): boolean {
-    if (!shorter.length && !config.postVowelGlideMultiplier && right.onset[0]?.mannerOfArticulation === "glide") return false;
-    if (shorter.length > 1 && tables.attestedCodaSet && !tables.attestedCodaSet.has(shorter.map(p => p.sound).join("|"))) return false;
-    return allowsOnset(rules, { ...left, coda: shorter }, right.onset);
-  }
-
-  function canBridge(left: Syllable, right: Syllable, phone: Phoneme): boolean {
-    const onset = [phone];
-    const bans = rules.nucleusRepair.rimes.onsetRime;
-    const excluded = excludedCodaAfterOnset(onset, bans);
-    return (config.postVowelGlideMultiplier > 0 || phone.mannerOfArticulation !== "glide")
-      && allowsOnset(rules, left, onset)
-      && isNucleusCompatibleWithOnset(right.nucleus[0].sound, onset, bans)
-      && !right.coda.some(p => excluded?.has(p.sound));
-  }
+  const bridges = (config.hiatusPolicy?.fallbackBridgeOnsets ?? []).flatMap(([sound, weight]) => {
+    const phoneme = inventory.onset.find((option) => option.sound === sound && onsetWeight(option, false, true) > 0);
+    return phoneme && limits.maxOnset > 0 ? [[phoneme, weight] as const] : [];
+  });
+  const bridgeFits = (left: Syllable, right: Syllable, bridge: Phoneme) => onsetFits(left, [bridge]) && rimes.syllableFits({ ...right, onset: [bridge] });
+  const canShorten = (left: Syllable, right: Syllable, coda: readonly Phoneme[]) => isLegalCluster(phonology, "coda", coda, false)
+    && onsetFits({ ...left, coda: [...coda] }, right.onset)
+    && (coda.length > 0 || glides > 0 || right.onset[0].mannerOfArticulation !== "glide");
 
   return {
-    id: PHONOTACTICS_ENGINE_ID,
-    ...createShapePlanner(config, tables),
-    buildRoot(plans, input) {
-      const word = { syllables: [] as Syllable[], pronunciation: "", written: { clean: "", hyphenated: "" } };
-      traceStage(input.trace, "engineDraws", word, () => {
-        word.syllables = draw(plans, input.targets, input.streams("select_segments"));
-      });
-      traceStage(input.trace, "generateSyllables", word, () => {
-        for (let i = 1; i < word.syllables.length; i++) {
-          const left = word.syllables[i - 1];
-          const right = word.syllables[i];
-          adjustBoundary(tables, config.boundaryDrops, left, right, input.streams("adjust_boundary"), i, input.trace,
-            shorter => canShorten(left, right, shorter));
+    drawEdges: () => NO_EDGES,
+    buildRoot(plan, streams, trace) {
+      const shape = planShape(plan, plan.edges, streams("plan_shape"));
+      const draft: RootDraft = { syllables: [] };
+      if (trace) Object.assign(trace, { syllablePlans: shape, stress: { rule: config.stress } });
+      traceStage(trace, "engineDraws", draft, () => { draft.syllables = drawRoot(shape, streams("select_segments")); });
+      const { syllables } = draft;
+      traceStage(trace, "generateSyllables", draft, () => {
+        for (let i = 1; i < syllables.length; i++) {
+          adjustJoin(phonology, syllables, i, { rand: streams("adjust_boundary"), trace }, (coda) => canShorten(syllables[i - 1], syllables[i], coda));
         }
-        repairVowelHiatus(bridges, rules, word.syllables, input.targets.edges.vowelPairs ?? [],
-          input.streams("repair_vowel_hiatus"), input.trace, canBridge);
+        bridgeVowels(bridges, phonology, syllables, { rand: streams("repair_vowel_hiatus"), trace }, (i, bridge) => bridgeFits(syllables[i - 1], syllables[i], bridge));
       });
-      return finishLexicalRoot(word, plans, input, rules);
+      const primary = primaryIndex(config.stress, syllables.length);
+      finishRoot(draft, syllables.map((_, i) => i === primary ? "P" : "U").join(""), plan, streams, trace);
+      return syllables;
     },
   };
 }

@@ -899,105 +899,31 @@
                 return Array.from(debugSelectedPhoneme).sort((a, b) => a - b);
             }
 
-            function isRepairLinked(gsIndex, repair) {
-                const g = debugTrace?.graphemeSelections?.[gsIndex];
-                if (!g || !repair) return false;
-                const needles = [g.emitted, g.selected].filter(Boolean);
-                return needles.some(n => repair.before.includes(n) || repair.after.includes(n));
+            function isRepairLinked(gsIndex, { before, after }) {
+                const letters = debugTrace.graphemeSelections[gsIndex]?.emitted;
+                return Boolean(letters) && (before.includes(letters) || after.includes(letters));
             }
 
-            function structuralEventReferencesUnit(structural, unit) {
-                if (!structural || !unit) return false;
-                switch (structural.event) {
-                case 'boundaryDrop':
-                    return unit.position === 'onset' &&
-                        unit.syllableIndex === structural.rightSyllableIndex &&
-                        unit.phoneme === structural.beforeOnset;
-                case 'sspBoundaryDrop':
-                    return (
-                        unit.position === 'coda' &&
-                        unit.syllableIndex === structural.leftSyllableIndex &&
-                        Array.isArray(structural.remainingCoda) &&
-                        structural.remainingCoda.includes(unit.phoneme)
-                    ) || (
-                        unit.position === 'onset' &&
-                        unit.syllableIndex === structural.rightSyllableIndex &&
-                        Array.isArray(structural.onset) &&
-                        structural.onset.includes(unit.phoneme)
-                    );
-                case 'finalS':
-                    return unit.position === 'coda' &&
-                        unit.syllableIndex === structural.syllableIndex &&
-                        unit.phoneme === 's';
-                case 'nasalStopExtension':
-                    return unit.position === 'coda' &&
-                        unit.syllableIndex === structural.syllableIndex &&
-                        (structural.nasal === unit.phoneme || structural.appendedStop === unit.phoneme);
-                case 'vowelHiatusFallback':
-                    return unit.position === 'onset' &&
-                        unit.syllableIndex === structural.rightSyllableIndex &&
-                        structural.inserted === unit.phoneme;
-                case 'morphPrefixHiatusFallback':
-                case 'morphSuffixHiatusFallback':
-                    return unit.position === 'onset' &&
-                        unit.syllableIndex === structural.syllableIndex &&
-                        structural.inserted === unit.phoneme;
-                case 'aspirationDecision':
-                    return unit.position === 'onset' &&
-                        unit.syllableIndex === structural.syllableIndex &&
-                        structural.targetPhoneme === unit.phoneme;
-                default:
-                    return typeof structural.detail === 'string'
-                        ? structural.detail.includes('/' + unit.phoneme + '/')
-                        : false;
-                }
-            }
-
-            function formatStructuralEvent(structural) {
-                if (!structural) return '';
-                switch (structural.event) {
-                case 'boundaryDrop':
-                    return 'dropped /' + structural.dropped + '/ before /' + structural.beforeOnset +
-                        '/ (equal sonority ' + structural.equalSonority + ', p=' + structural.probability +
-                        '%, syll ' + structural.leftSyllableIndex + '→' + structural.rightSyllableIndex + ')';
-                case 'sspBoundaryDrop':
-                    return 'dropped /' + structural.dropped + '/ for SSP; coda=[' +
-                        (structural.remainingCoda || []).join(',') + '] onset=[' +
-                        (structural.onset || []).join(',') + '] syll ' +
-                        structural.leftSyllableIndex + '→' + structural.rightSyllableIndex;
-                case 'finalS': {
-                    const base = 'appended /s/ to final coda (p=' + structural.probability + '%, syll=' + structural.syllableIndex + ')';
-                    return structural.clusterWeightApplied && structural.clusterWeight != null
-                        ? base + ' (clusterWeight=' + structural.clusterWeight.toFixed(3) + ')'
-                        : base;
-                }
-                case 'nasalStopExtension':
-                    return 'extended /' + structural.nasal + '/ with /' + structural.appendedStop +
-                        '/ (p=' + structural.probability + '%, syll=' + structural.syllableIndex + ')';
-                case 'vowelHiatusFallback':
-                    return 'inserted /' + structural.inserted + '/ between syllables ' +
-                        structural.leftSyllableIndex + ' and ' + structural.rightSyllableIndex;
-                case 'morphPrefixHiatusFallback':
-                    return 'inserted /' + structural.inserted + '/ at prefix-root boundary (syll=' + structural.syllableIndex + ')';
-                case 'morphSuffixHiatusFallback':
-                    return 'inserted /' + structural.inserted + '/ at root-suffix boundary (syll=' + structural.syllableIndex + ')';
-                case 'aspirationDecision':
-                    return 'syllable ' + structural.syllableIndex +
-                        ': context=' + (structural.context ?? 'n/a') +
-                        ' p=' + (structural.probability ?? 'n/a') +
-                        ' roll=' + (structural.roll ?? 'n/a') +
-                        ' eligible=' + structural.eligible +
-                        ' applied=' + structural.applied +
-                        ' target=' + (structural.targetPhoneme ?? 'n/a');
-                default:
-                    return typeof structural.detail === 'string' ? structural.detail : JSON.stringify(structural);
-                }
-            }
+            /** Where each structural event left its mark, and what to say about it. */
+            const structuralEvents = {
+                boundaryDrop: s => ({
+                    at: s.rightSyllableIndex, sounds: s.onset.split(' '),
+                    text: 'dropped /' + s.dropped + '/ from /' + s.coda + '/ before /' + s.onset + '/ (' + s.reason + ')',
+                }),
+                onsetNeighborRedraw: s => ({ at: s.syllableIndex, sounds: s.after.split(' '), text: 'redrew onset /' + s.before + '/ as /' + s.after + '/' }),
+                rootEnding: s => ({ at: s.syllableIndex, sounds: [], text: 'drew the ending /' + s.ending + '/ whole' }),
+                vowelHiatusFallback: s => ({ at: s.rightSyllableIndex, sounds: [s.inserted], text: 'inserted /' + s.inserted + '/ between two vowels' }),
+                aspirationDecision: s => ({
+                    at: s.syllableIndex, sounds: [s.phoneme],
+                    text: '/' + s.phoneme + '/ ' + (s.applied ? 'aspirated' : 'not aspirated') + ' (' + s.rule + ', p=' + s.probability + '%)',
+                }),
+            };
+            const describeStructural = structural => structuralEvents[structural.event](structural);
 
             function isStructuralLinked(gsIndex, structural) {
-                const g = debugTrace?.graphemeSelections?.[gsIndex];
-                if (!g || !structural) return false;
-                return structuralEventReferencesUnit(structural, g);
+                const unit = debugTrace.graphemeSelections[gsIndex];
+                const { at, sounds } = describeStructural(structural);
+                return unit?.position === 'onset' && unit.syllableIndex === at && sounds.includes(unit.phoneme);
             }
 
             function toggleDebugSelection(type, gsIndex) {
@@ -1013,7 +939,7 @@
              */
             function debugChars(word, trace) {
                 const owners = trace.graphemeSelections.flatMap(g => Array.from(g.emitted, () => g.index));
-                const parts = trace.morphology?.realization?.emittedParts
+                const parts = trace.morphology?.parts
                     ?? [{ role: 'root', text: word.written.clean }];
                 return parts.flatMap(({ role, text }) => Array.from(text, (char, i) => ({
                     char,
@@ -1092,7 +1018,7 @@
                     const isActive = hoveredGs !== null && g.index === hoveredGs;
                     const rowClass = 'debug-trace-row' + (isActive ? ' active' : '') + (isSelected ? ' selected' : '');
                     const detail = '#' + g.index + ' /' + g.phoneme + '/ ' + g.position +
-                        ' sel=' + g.selected + ' emit=' + (g.emitted || '[empty]') +
+                        ' emit=' + (g.emitted || '[empty]') +
                         ' roll=' + g.roll.toFixed(2);
                     return '<div class="' + rowClass + '" data-gs="' + g.index + '" data-sel-type="grapheme">' + escapeHtml(detail) + '</div>';
                 }).join('');
@@ -1107,7 +1033,7 @@
                 structuralTraceEl.innerHTML = (debugTrace.structural || []).map((s, idx) => {
                     const linked = hoveredGs !== null && isStructuralLinked(hoveredGs, s);
                     const rowClass = linked ? 'debug-trace-row active' : 'debug-trace-row';
-                    const detail = '#' + idx + ' ' + s.event + ' | ' + formatStructuralEvent(s);
+                    const detail = '#' + idx + ' ' + s.event + ' | ' + describeStructural(s).text;
                     return '<div class="' + rowClass + '">' + escapeHtml(detail) + '</div>';
                 }).join('') || '<div class="debug-trace-row">none</div>';
 

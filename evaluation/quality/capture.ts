@@ -7,7 +7,7 @@ import { basename, dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { Worker } from "node:worker_threads";
 import { captureStream, generatedDraws, STREAM_WORKER, type StreamRequest } from "./capture-stream.js";
-import { checkoutOptions, loadGenerator, withRootEngine, type GeneratorCheckout } from "./generator-checkout.js";
+import { checkoutOptions, loadGenerator, type GeneratorCheckout } from "./generator-checkout.js";
 import { git as runGit } from "./git.js";
 import { METRIC_DEFINITIONS } from "./metrics.js";
 import type {
@@ -204,8 +204,6 @@ export interface CaptureOptions {
   id: string;
   cohort: Cohort;
   protocol: ArchivedProtocol;
-  /** Replaces the root engine of the checkout's English. The committed runs describe English as it is, so none is probed. */
-  rootEngine?: string;
   workers?: number;
   progress?: (message: string) => void;
 }
@@ -217,7 +215,7 @@ const unchangedSources = async (before: SourceArchive, root: string, generatorRo
 };
 
 export async function captureRun(options: CaptureOptions): Promise<RunSummary> {
-  const { root, generatorRoot = root, out, id, cohort, protocol, rootEngine, progress } = options;
+  const { root, generatorRoot = root, out, id, cohort, protocol, progress } = options;
   validateProtocol(protocol);
   const git = (...args: string[]) => runGit(generatorRoot, ...args);
   const checkout = await realpath(generatorRoot).catch(() => { throw new Error(`The generator root does not exist: ${generatorRoot}`); });
@@ -228,15 +226,14 @@ export async function captureRun(options: CaptureOptions): Promise<RunSummary> {
   const sources = await captureSources(root, generatorRoot);
   const checkoutApi = await loadGenerator(generatorRoot);
   for (const profile of protocol.profiles) checkoutOptions(checkoutApi, profile.options);
-  const { englishConfig } = checkoutApi;
   const generator: Manifest["generator"] = {
     commit: git("rev-parse", "HEAD"),
     dirty: git("status", "--porcelain", "--", "src").length > 0,
     sourceDigest: digest(sources.generator),
-    effectiveConfig: canonical(rootEngine ? withRootEngine(englishConfig, rootEngine) : englishConfig),
+    effectiveConfig: canonical(checkoutApi.englishConfig),
     patch: git("diff", "HEAD", "--", "src"),
   };
-  const committed = rootEngine || generator.dirty ? []
+  const committed = generator.dirty ? []
     : await matchingRuns(options.committedRuns ?? join(root, "evaluation/quality/baselines"), cohort, protocol, generator.commit);
   const fidelityProbes = committed.map(run => probeFidelity(checkoutApi, run));
 
@@ -245,7 +242,7 @@ export async function captureRun(options: CaptureOptions): Promise<RunSummary> {
   const { summary, files } = await writeRun({
     out, id, cohort, protocol, sources, workers, progress,
     tallyStream: (profile, seed, aliases) => (workers > 1 ? captureInWorker : captureStream)(
-      { generatorRoot, rootEngine, out, profile, seed, words, reviewDraws: protocol.reviewDrawsPerReplicate, aliases }),
+      { generatorRoot, out, profile, seed, words, reviewDraws: protocol.reviewDrawsPerReplicate, aliases }),
   });
   await unchangedSources(sources, root, generatorRoot);
   const { protocolDigest, evaluatorDigest, referenceDigest } = summary;

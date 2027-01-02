@@ -2,71 +2,42 @@
 import type { VowelHarmonyRules } from "../config/language.js";
 import type { Syllable } from "../types.js";
 
-export interface VowelHarmony {
-  readonly groups: readonly (readonly string[])[];
-  /** Each vowel's group and its place there. A neutral vowel has no entry. */
-  readonly places: ReadonlyMap<string, { readonly group: number; readonly index: number }>;
-}
-
-/** The index of a group, or undefined while every vowel so far is neutral. */
-export type HarmonyGroup = number | undefined;
-
-export function buildVowelHarmony(rules: VowelHarmonyRules | undefined): VowelHarmony | undefined {
-  if (!rules) return undefined;
-  const { groups } = rules;
-  return {
-    groups,
-    places: new Map(groups.flatMap((sounds, group) => sounds.map((sound, index) => [sound, { group, index }] as const))),
-  };
-}
-
-/** The group of the first vowel that has one. */
-export function harmonyGroup(harmony: VowelHarmony | undefined, syllables: Iterable<Syllable>): HarmonyGroup {
-  if (!harmony) return undefined;
-  for (const { nucleus } of syllables) {
-    for (const { sound } of nucleus) {
-      const place = harmony.places.get(sound);
-      if (place) return place.group;
-    }
-  }
-  return undefined;
-}
-
-/** Whether these vowels all come from one group, apart from neutral ones. */
-export function shareGroup({ places }: VowelHarmony, sounds: readonly string[]): boolean {
-  return new Set(sounds.flatMap((sound) => places.get(sound)?.group ?? [])).size <= 1;
-}
-
-export function fitsHarmony(harmony: VowelHarmony | undefined, group: HarmonyGroup, sound: string): boolean {
-  const place = harmony?.places.get(sound);
-  return !place || group === undefined || place.group === group;
-}
-
-/** One word's group. The first grouped vowel it is shown decides, and nothing changes it after that. */
+/** One word's vowel group. The first grouped vowel it is shown decides, and nothing changes it after that. */
 export class WordHarmony {
-  private group: HarmonyGroup;
+  private group: readonly string[] | undefined;
 
-  constructor(private readonly harmony: VowelHarmony | undefined, root: Iterable<Syllable>) {
-    this.group = harmonyGroup(harmony, root);
+  constructor(private readonly rules: VowelHarmonyRules | undefined, syllables: readonly Syllable[] = []) {
+    this.settle(syllables.map(({ nucleus }) => nucleus[0].sound));
   }
 
-  /** Whether vowels now have a group to match. */
-  get follows(): boolean {
-    return this.group !== undefined;
+  private groupOf(sound: string): readonly string[] | undefined {
+    return this.rules?.groups.find((sounds) => sounds.includes(sound));
   }
 
-  settle(sounds: Iterable<string>): void {
-    if (!this.harmony || this.group !== undefined) return;
-    for (const sound of sounds) this.group ??= this.harmony.places.get(sound)?.group;
+  settle(sounds: readonly string[]): this {
+    for (const sound of sounds) this.group ??= this.groupOf(sound);
+    return this;
   }
 
+  /** A neutral vowel, in no group, fits every word. */
   fits(sound: string): boolean {
-    return fitsHarmony(this.harmony, this.group, sound);
+    return !this.group || this.group.includes(sound) || !this.groupOf(sound);
   }
 
-  /** The vowel's counterpart in the word's group. A neutral vowel stays as it is. */
+  /** The vowel's counterpart in the word's group. */
   match(sound: string): string {
-    const place = this.harmony?.places.get(sound);
-    return !place || this.group === undefined ? sound : this.harmony!.groups[this.group][place.index];
+    const own = this.groupOf(sound);
+    return own && this.group ? this.group[own.indexOf(sound)] : sound;
+  }
+
+  /** The group's first vowel, which tells two groups apart. */
+  get key(): string {
+    return this.group?.[0] ?? "";
+  }
+
+  clone(): WordHarmony {
+    const copy = new WordHarmony(this.rules);
+    copy.group = this.group;
+    return copy;
   }
 }

@@ -1,5 +1,7 @@
 # Design: Deterministic RNG + Quality DX
 
+Written for the engine before 0.6.0; names and files have changed since.
+
 **Issues:** #33 (per-generator RNG), #36 (race condition), plus quality workflow improvements.
 
 **Goal:** Make word generation fully deterministic per-call, speed up the dev feedback loop, and keep CI gates reliable.

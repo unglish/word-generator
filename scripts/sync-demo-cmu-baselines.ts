@@ -11,7 +11,7 @@ import letters from "../data/cmu/ordinary/letters.json";
 import phonemes from "../data/cmu/ordinary/phonemes.json";
 import trigrams from "../data/cmu/ordinary/trigrams.json";
 import phonemeNormalization from "../data/cmu/phoneme-normalization.json";
-import { toPercentMap } from "../src/core/distribution-quality.js";
+import { toPercentMap } from "../src/core/phoneme-quality.js";
 
 type Counts = Record<string, number>;
 

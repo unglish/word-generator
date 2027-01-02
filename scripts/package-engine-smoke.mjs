@@ -71,7 +71,7 @@ function pack(folder) {
 
 /** Compiles the examples and fixtures as a strict TypeScript project would, and runs them. */
 function checkTypeScript(consumer) {
-  const fixtures = ["packed-root-repairs", "packed-word-types", "packed-portability", "packed-harmony"];
+  const fixtures = ["packed-configs", "packed-word-types", "packed-portability", "packed-harmony"];
   const sources = [...fixtures.map((name) => `scripts/fixtures/${name}.mts`), "examples/tamiku.mts", "examples/tyvela.mts"];
   for (const file of sources) copyFileSync(join(root, file), join(consumer, basename(file)));
   const tsc = join(root, "node_modules/typescript/bin/tsc");
@@ -88,8 +88,7 @@ async function checkStandaloneLanguage(consumer) {
   });
   const dist = "node_modules/@unglish/word-generator/dist/";
   const loaded = Object.keys(metafile.inputs).map((path) => path.replace(dist, ""));
-  const allowed =
-    /^(tamiku\.mjs|core\/.+|utils\/.+|types\.js|config\/(builtin-ids|copy-settings|language|optional-setting)\.js)$/;
+  const allowed = /^(tamiku\.mjs|core\/.+|utils\/.+|types\.js)$/;
   assert.ok(loaded.includes("core/index.js"), "Tamiku did not load the installed core");
   assert.deepEqual(loaded.filter((path) => !allowed.test(path)), [], "Tamiku loads more than the core");
 }
@@ -140,7 +139,7 @@ try {
   for (const feature of process.argv.slice(2)) run(node, ["drive.mjs", feature], { cwd: consumer });
 
   run(node, ["packed-engines.mjs"], { cwd: consumer });
-  // Node would otherwise hand this option on to the pool's workers, which start from a file.
+  // The pool must keep this option from its workers, which start from a file.
   const env = { ...process.env, NODE_OPTIONS: "--input-type=module" };
   run(node, ["-e", readFileSync(join(consumer, "packed-engines.mjs"), "utf8")], { cwd: consumer, env });
   checkTypeScript(consumer);

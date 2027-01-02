@@ -1,490 +1,159 @@
-import { describe, it, expect } from "vitest";
-import { _applyAspiration, _reduceUnstressedVowels, compileVowelReduction } from "./pronounce.js";
-import { phonemes } from "../elements/phonemes.js";
-import { createGenerator, englishConfig, generateWord, generateWords } from "../index.js";
-import { Phoneme, Syllable, Word, WordGenerationContext } from "../types.js";
-import { resolveAspirationRules, validateConfig, VowelReductionConfig } from "../config/language.js";
-import { createSeededRng } from "../utils/random.js";
-import { TraceCollector } from "./trace.js";
+import { describe, expect, it } from "vitest";
+import type { AspirationChances, LanguageConfig, PronunciationConfig, VowelReductionRule } from "../config/language.js";
+import { createGenerator, englishConfig, generateWords } from "../index.js";
+import { readSounds } from "../test-support/sounds.js";
+import type { Word } from "../types.js";
+import { renderPronunciation } from "../utils/pronunciation.js";
+import { buildPhonology } from "./phonology.js";
+import { pronounce } from "./pronounce.js";
+import type { WordTrace } from "./trace.js";
 
-// ---------------------------------------------------------------------------
-// Helpers
-// ---------------------------------------------------------------------------
+const phonology = buildPhonology(englishConfig);
 
-/** Minimal lax vowel phoneme. */
-const vowel = (sound: string, opts?: Partial<Phoneme>): Phoneme => ({
-  sound,
-  voiced: true,
-  mannerOfArticulation: "midVowel",
-  placeOfArticulation: "central",
-  startWord: 1,
-  midWord: 1,
-  endWord: 1,
-  ...opts,
-});
+/** Say a word. Its root is the whole word, or its first `rootLength` syllables. */
+function spoken(sounds: string, config: PronunciationConfig, { roll = 0, rootLength, trace }: { roll?: number; rootLength?: number; trace?: WordTrace } = {}) {
+  const syllables = readSounds(englishConfig, sounds);
+  const lexical = { syllables, root: syllables.slice(0, rootLength), rootSyllableStart: 0 };
+  pronounce(syllables, lexical, config, phonology, { rand: () => roll, trace });
+  return syllables;
+}
+const say = (...args: Parameters<typeof spoken>) => renderPronunciation(spoken(...args));
 
-/** Minimal consonant phoneme. */
-const consonant = (
-  sound: string,
-  opts?: Partial<Phoneme>,
-): Phoneme => ({
-  sound,
-  voiced: false,
-  mannerOfArticulation: "stop",
-  placeOfArticulation: "alveolar",
-  startWord: 1,
-  midWord: 1,
-  endWord: 1,
-  ...opts,
-});
+describe("weak vowels", () => {
+  const reduction = (rule: Partial<VowelReductionRule> = {}, positionalModifiers = { wordInitial: 1, wordMedial: 1, wordFinal: 1 }): PronunciationConfig =>
+    ({ vowelReduction: { rules: [{ source: "ʌ", target: "ə", probability: 100, ...rule }], positionalModifiers } });
 
-/** Build a syllable with a single nucleus vowel. */
-const syl = (v: Phoneme, stress?: "ˈ" | "ˌ"): Syllable => ({
-  onset: [],
-  nucleus: [v],
-  coda: [],
-  stress,
-});
-
-/** Build a minimal WordGenerationContext around the given syllables. */
-const ctx = (syllables: Syllable[], seed = 42): WordGenerationContext => ({
-  rand: createSeededRng(seed),
-  word: { syllables, pronunciation: "", written: { clean: "", hyphenated: "" } },
-  syllableCount: syllables.length,
-  currSyllableIndex: 0,
-});
-
-const phonemeBySound = new Map(phonemes.map((phoneme) => [phoneme.sound, phoneme]));
-
-const reduce = (c: WordGenerationContext, config: VowelReductionConfig): void =>
-  _reduceUnstressedVowels(c, compileVowelReduction(config, phonemeBySound)!, c.rand);
-
-/** Reduces /ʌ/ in every syllable it may. */
-const always: VowelReductionConfig = {
-  enabled: true,
-  rules: [{ source: "ʌ", target: "ə", probability: 100 }],
-  reduceSecondaryStress: false,
-};
-
-// ---------------------------------------------------------------------------
-// Tests
-// ---------------------------------------------------------------------------
-
-describe("reduceUnstressedVowels", () => {
-  /** The vowels of a word that starts with a stressed /ʌ/, after reduction. */
-  const reducedVowels = (rest: Syllable[], config = always) => {
-    const c = ctx([syl(vowel("ʌ"), "ˈ"), ...rest]);
-    reduce(c, config);
-    return c.word.syllables.map(({ nucleus: [{ sound, reduced }] }) => reduced ? `${sound} reduced` : sound);
-  };
-
-  it("reduces an unstressed vowel, flags it, and leaves the main stress alone", () => {
-    expect(reducedVowels([syl(vowel("ʌ"))])).toEqual(["ʌ", "ə reduced"]);
+  it.each<[string, string, string, Partial<VowelReductionRule>?]>([
+    ["an unstressed vowel, not a stressed one", "ˈkʌ.tʌ.ˌkʌ", "ˈkʌ.təˌkʌ"],
+    ["nothing in a word of one syllable", "kʌt", "kʌt"],
+    ["no vowel without a rule", "ˈkʌ.taɪ", "ˈkʌ.taɪ"],
+    ["no long vowel inside a word", "ˈkʌ.ti:.kʌ", "ˈkʌ.ti:.kʌ", { source: "i:", finalProbability: 100 }],
+    ["a long vowel at the end with a chance of its own", "ˈkʌ.ti:", "ˈkʌ.tə", { source: "i:", finalProbability: 100 }],
+    ["no long vowel at the end without one", "ˈkʌ.ti:", "ˈkʌ.ti:", { source: "i:" }],
+    ["no vowel right before a sound that keeps it full", "ˈkʌ.tɪŋz", "ˈkʌ.tɪŋz", { source: "ɪ", keepBefore: ["ŋ", "k"] }],
+    ["a vowel with that sound later on", "ˈkʌ.tɪzk", "ˈkʌ.təzk", { source: "ɪ", keepBefore: ["ŋ", "k"] }],
+    ["a vowel with that sound in the next syllable", "ˈkʌ.tɪ.kɑ", "ˈkʌ.tə.kɑ", { source: "ɪ", keepBefore: ["ŋ", "k"] }],
+  ])("replace %s: /%s/", (_, sounds, expected, rule) => {
+    expect(say(sounds, reduction(rule))).toBe(expected);
   });
 
-  it("does not reduce monosyllabic words", () => {
-    const c = ctx([syl(vowel("ʌ"))]);
-    reduce(c, always);
-    expect(c.word.syllables[0].nucleus[0].sound).toBe("ʌ");
+  it("depend on their place in the word, and on a chance for the last syllable of the word or its root", () => {
+    const places = { wordInitial: 0.7, wordMedial: 1, wordFinal: 0.65 };
+    const weak = (roll: number, rule: Partial<VowelReductionRule> = {}) => say("kʌ.ˈtɑ.kʌ.tʌ", reduction({ probability: 50, ...rule }, places), { roll, rootLength: 3 });
+    expect([0.32, 0.34, 0.49, 0.51].map((roll) => weak(roll))).toEqual(["kəˈtɑ.kə.tə", "kəˈtɑ.kə.tʌ", "kʌˈtɑ.kə.tʌ", "kʌˈtɑ.kʌ.tʌ"]);
+    expect(weak(0.51, { finalProbability: 60 })).toBe("kʌˈtɑ.kə.tə");
   });
 
-  it("leaves tense vowels and vowels without a rule alone", () => {
-    expect(reducedVowels([syl(vowel("ʌ", { tense: true })), syl(vowel("aɪ")), syl(vowel("ʌ"))])).toEqual(["ʌ", "ʌ", "aɪ", "ə reduced"]);
+  it("seldom make the same vowel three times running inside a root", () => {
+    const triple = (roll: number, rootLength: number) => say("ˈkɑ.tə.nə.kʌ", reduction(), { roll, rootLength });
+    expect([triple(0.19, 4), triple(0.21, 4), triple(0.21, 3)]).toEqual(["ˈkɑ.tə.nə.kə", "ˈkɑ.tə.nə.kʌ", "ˈkɑ.tə.nə.kə"]);
   });
 
-  it("applies the secondary stress and position settings", () => {
-    const secondary = { ...always, reduceSecondaryStress: true };
-    const rest = () => [syl(vowel("ʌ"), "ˌ"), syl(vowel("ʌ"))];
-    expect(reducedVowels(rest())).toEqual(["ʌ", "ʌ", "ə reduced"]);
-    expect(reducedVowels(rest(), secondary)).toEqual(["ʌ", "ə reduced", "ə reduced"]);
-    expect(reducedVowels(rest(), { ...secondary, secondaryStressProbability: 0 })).toEqual(["ʌ", "ʌ", "ə reduced"]);
-    expect(reducedVowels(rest(), { ...secondary, positionalModifiers: { wordFinal: 0 } })).toEqual(["ʌ", "ə reduced", "ʌ"]);
-    expect(reducedVowels(rest(), { ...secondary, positionalModifiers: { wordMedial: 0 } })).toEqual(["ʌ", "ʌ", "ə reduced"]);
-  });
-
-  describe("coda modifiers (#475)", () => {
-    const blockedBeforeVelarNasal: VowelReductionConfig = {
-      enabled: true,
-      rules: [
-        {
-          source: "ɪ",
-          target: "ə",
-          probability: 100,
-          codaModifiers: [
-            { sounds: ["ŋ"], multiplier: 0 },
-            { sounds: ["k", "ŋ"], multiplier: 0.5 },
-          ],
-        },
-      ],
-      reduceSecondaryStress: false,
-    };
-    const closed = (coda: string[]): Syllable => ({
-      onset: [],
-      nucleus: [vowel("ɪ")],
-      coda: coda.map((sound) => consonant(sound)),
-    });
-
-    it("blocks reduction before a coda with multiplier 0", () => {
-      for (let seed = 0; seed < 50; seed++) {
-        const c = ctx([syl(vowel("ɑ"), "ˈ"), closed(["ŋ", "z"])], seed);
-        reduce(c, blockedBeforeVelarNasal);
-        expect(c.word.syllables[1].nucleus[0].sound).toBe("ɪ");
-        expect(c.word.syllables[1].nucleus[0].reduced).toBeUndefined();
-      }
-    });
-
-    it("keys on the first coda consonant and leaves other codas and open syllables alone", () => {
-      const c = ctx([syl(vowel("ɑ"), "ˈ"), closed(["z", "ŋ"]), syl(vowel("ɪ"))]);
-      reduce(c, blockedBeforeVelarNasal);
-      expect(c.word.syllables[1].nucleus[0].sound).toBe("ə");
-      expect(c.word.syllables[2].nucleus[0].sound).toBe("ə");
-    });
-
-    it("matches coda consonants by feature selectors as well as sounds", () => {
-      const velarNasal: VowelReductionConfig = {
-        ...blockedBeforeVelarNasal,
-        rules: [
-          {
-            source: "ɪ",
-            target: "ə",
-            probability: 100,
-            codaModifiers: [{ manner: ["nasal"], place: ["velar"], multiplier: 0 }],
-          },
-        ],
-      };
-      const velar = ctx([syl(vowel("ɑ"), "ˈ"), {
-        onset: [],
-        nucleus: [vowel("ɪ")],
-        coda: [consonant("ŋ", { mannerOfArticulation: "nasal", placeOfArticulation: "velar" })],
-      }]);
-      const alveolar = ctx([syl(vowel("ɑ"), "ˈ"), {
-        onset: [],
-        nucleus: [vowel("ɪ")],
-        coda: [consonant("n", { mannerOfArticulation: "nasal", placeOfArticulation: "alveolar" })],
-      }]);
-      reduce(velar, velarNasal);
-      reduce(alveolar, velarNasal);
-      expect(velar.word.syllables[1].nucleus[0].sound).toBe("ɪ");
-      expect(alveolar.word.syllables[1].nucleus[0].sound).toBe("ə");
-    });
-
-    it("applies a fractional coda multiplier", () => {
-      let reduced = 0;
-      const N = 400;
-      for (let seed = 0; seed < N; seed++) {
-        const c = ctx([syl(vowel("ɑ"), "ˈ"), closed(["k"])], seed);
-        reduce(c, blockedBeforeVelarNasal);
-        if (c.word.syllables[1].nucleus[0].reduced) reduced++;
-      }
-      expect(reduced / N).toBeGreaterThan(0.4);
-      expect(reduced / N).toBeLessThan(0.6);
-    });
-
-    it("draws once per candidate even when blocked, so later draws do not shift", () => {
-      const open: VowelReductionConfig = {
-        ...blockedBeforeVelarNasal,
-        rules: [{ source: "ɪ", target: "ə", probability: 100 }],
-      };
-      const blocked = ctx([syl(vowel("ɑ"), "ˈ"), closed(["ŋ"])], 7);
-      const unblocked = ctx([syl(vowel("ɑ"), "ˈ"), closed(["ŋ"])], 7);
-      reduce(blocked, blockedBeforeVelarNasal);
-      reduce(unblocked, open);
-      expect(blocked.word.syllables[1].nucleus[0].sound).toBe("ɪ");
-      expect(unblocked.word.syllables[1].nucleus[0].sound).toBe("ə");
-      expect(blocked.rand()).toBe(unblocked.rand());
-    });
+  it("are the config's own phonemes, marked as reduced", () => {
+    expect(spoken("ˈkʌ.tʌ", reduction())[1].nucleus).toEqual([{ ...phonology.phonemeBySound.get("ə"), reduced: true }]);
   });
 });
 
-describe("applyAspiration", () => {
-  const aggressiveAspiration = resolveAspirationRules({
-    enabled: true,
-    targets: [{ segment: "onset", index: 0, manner: ["stop"], voiced: false }],
-    rules: [
-      { id: "post-s", when: { previousCodaSounds: ["s"] }, probability: 100 },
-      { id: "word-initial", when: { wordInitial: true }, probability: 100 },
-      { id: "stressed", when: { stressed: true }, probability: 100 },
-      { id: "post-stressed", when: { postStressed: true }, probability: 100 },
-    ],
-    fallbackProbability: 100,
+describe("a puff of air", () => {
+  const never: AspirationChances = { afterS: 0, wordInitial: 0, stressed: 0, postStressed: 0, otherwise: 0 };
+
+  it.each<[keyof AspirationChances, string, string]>([
+    ["wordInitial", "ˈpɑt", "pʰɑt"], ["stressed", "kɑ.ˈtɑ", "kɑˈtʰɑ"], ["stressed", "kɑ.ˌtɑ", "kɑˌtʰɑ"], ["postStressed", "ˈkɑ.tɑ", "ˈkɑ.tʰɑ"],
+    ["otherwise", "ˈkɑ.mɑ.tɑ", "ˈkɑ.mɑ.tʰɑ"], ["afterS", "mɑs.ˈtɑ", "mɑsˈtʰɑ"],
+  ])("follows the %s chance in /%s/, and no other", (place, sounds, expected) => {
+    expect(say(sounds, { aspiration: { ...never, [place]: 100 } })).toBe(expected);
+    const others = { afterS: 100, wordInitial: 100, stressed: 100, postStressed: 100, otherwise: 100, [place]: 0 };
+    expect(say(sounds, { aspiration: others })).not.toContain(expected);
   });
 
-  it("aspirates word-initial voiceless stop onsets", () => {
-    const c = ctx([
-      {
-        onset: [consonant("p", { placeOfArticulation: "bilabial" })],
-        nucleus: [vowel("ɑ")],
-        coda: [],
-      },
-    ]);
-
-    _applyAspiration(c, aggressiveAspiration);
-    expect(c.word.syllables[0].onset[0].sound).toBe("p");
-    expect(c.word.syllables[0].onset[0].aspirated).toBe(true);
+  it("only follows a voiceless stop that opens its syllable", () => {
+    const always = { afterS: 100, wordInitial: 100, stressed: 100, postStressed: 100, otherwise: 100 };
+    expect(["ˈbɑ", "ˈstɑ", "ˈfɑ", "ˈɑt", "ˈplɑ"].map((sounds) => say(sounds, { aspiration: always }))).toEqual(["bɑ", "stɑ", "fɑ", "ɑt", "pʰlɑ"]);
   });
 
-  it("does not aspirate onsets outside the default English selectors", () => {
-    const c = ctx([
-      {
-        onset: [consonant("b", { voiced: true, placeOfArticulation: "bilabial" })],
-        nucleus: [vowel("ɑ")],
-        coda: [],
-      },
+  it("is in the trace, whether it applied or not", () => {
+    const trace: WordTrace = { syllableCount: 2, targetPhonemeCount: 4, syllablePlans: [], structural: [], stages: [], graphemeSelections: [], repairs: [] };
+    spoken("ˈpɑ.tɑ", { aspiration: { ...never, wordInitial: 80 } }, { roll: 0.5, trace });
+    expect(trace.structural).toEqual([
+      { event: "aspirationDecision", rule: "wordInitial", phoneme: "p", probability: 80, applied: true, syllableIndex: 0 },
+      { event: "aspirationDecision", rule: "postStressed", phoneme: "t", probability: 0, applied: false, syllableIndex: 1 },
     ]);
-
-    _applyAspiration(c, aggressiveAspiration);
-    expect(c.word.syllables[0].onset[0].sound).toBe("b");
-    expect(c.word.syllables[0].onset[0].aspirated).toBeUndefined();
   });
 
-  it("uses target selectors from config to determine eligibility", () => {
-    const c = ctx([
-      {
-        onset: [consonant("b", { voiced: true, placeOfArticulation: "bilabial" })],
-        nucleus: [vowel("ɑ")],
-        coda: [],
-      },
-    ]);
-
-    _applyAspiration(c, {
-      ...aggressiveAspiration,
-      targets: [{ segment: "onset", index: 0, sounds: ["b"] }],
-    });
-
-    expect(c.word.syllables[0].onset[0].sound).toBe("b");
-    expect(c.word.syllables[0].onset[0].aspirated).toBe(true);
-  });
-
-  it("does not aspirate word-final codas", () => {
-    const c = ctx([
-      {
-        onset: [consonant("k", { placeOfArticulation: "velar" })],
-        nucleus: [vowel("ɑ")],
-        coda: [],
-      },
-      {
-        onset: [],
-        nucleus: [vowel("ɑ")],
-        coda: [consonant("t")],
-      },
-    ]);
-
-    _applyAspiration(c, aggressiveAspiration);
-    expect(c.word.syllables[1].coda[0].sound).toBe("t");
-    expect(c.word.syllables[1].coda[0].aspirated).toBeUndefined();
-  });
-
-  it("respects post-/s/ suppression probability", () => {
-    const c = ctx([
-      {
-        onset: [consonant("m", { mannerOfArticulation: "nasal", voiced: true, placeOfArticulation: "bilabial" })],
-        nucleus: [vowel("ɑ")],
-        coda: [consonant("s", { mannerOfArticulation: "sibilant", placeOfArticulation: "alveolar" })],
-      },
-      {
-        onset: [consonant("t")],
-        nucleus: [vowel("ɑ")],
-        coda: [],
-      },
-    ]);
-
-    const postSBlocked = resolveAspirationRules({
-      enabled: true,
-      targets: [{ segment: "onset", index: 0, manner: ["stop"], voiced: false }],
-      rules: [
-        { id: "post-s", when: { previousCodaSounds: ["s"] }, probability: 0 },
-        { id: "word-initial", when: { wordInitial: true }, probability: 100 },
-        { id: "stressed", when: { stressed: true }, probability: 100 },
-      ],
-      fallbackProbability: 100,
-    });
-
-    _applyAspiration(c, postSBlocked);
-    expect(c.word.syllables[1].onset[0].sound).toBe("t");
-    expect(c.word.syllables[1].onset[0].aspirated).toBeUndefined();
-  });
-
-  it("uses previousCodaSounds rules from config to determine suppression", () => {
-    const c = ctx([
-      {
-        onset: [consonant("m", { mannerOfArticulation: "nasal", voiced: true, placeOfArticulation: "bilabial" })],
-        nucleus: [vowel("ɑ")],
-        coda: [consonant("ʃ", { mannerOfArticulation: "sibilant", placeOfArticulation: "postalveolar" })],
-      },
-      {
-        onset: [consonant("t")],
-        nucleus: [vowel("ɑ")],
-        coda: [],
-      },
-    ]);
-
-    _applyAspiration(c, {
-      ...aggressiveAspiration,
-      rules: [
-        { id: "custom-post-sh", when: { previousCodaSounds: ["ʃ"] }, probability: 0 },
-        { id: "default", when: {}, probability: 100 },
-      ],
-      fallbackProbability: 100,
-    });
-
-    expect(c.word.syllables[1].onset[0].aspirated).toBeUndefined();
-  });
-
-  it("can disable aspiration entirely", () => {
-    const c = ctx([
-      {
-        onset: [consonant("p", { placeOfArticulation: "bilabial" })],
-        nucleus: [vowel("ɑ")],
-        coda: [],
-      },
-    ]);
-    c.trace = new TraceCollector();
-
-    _applyAspiration(c, { ...aggressiveAspiration, enabled: false });
-    expect(c.word.syllables[0].onset[0].sound).toBe("p");
-    expect(c.word.syllables[0].onset[0].aspirated).toBeUndefined();
-    const events = c.trace.structural.filter((e) => e.event === "aspirationDecision");
-    expect(events.length).toBe(1);
-    if (events[0].event === "aspirationDecision") {
-      expect(events[0].evaluated).toBe(false);
-      expect(events[0].targetPhoneme).toBe("p");
-      expect(events[0].probability).toBeNull();
-      expect(events[0].roll).toBeNull();
+  it("is a flag on the sound, which the pronunciation writes as ʰ", () => {
+    for (const { syllables, pronunciation } of generateWords(1_000, { seed: 1 })) {
+      const sounds = syllables.flatMap(({ onset, nucleus, coda }) => [...onset, ...nucleus, ...coda]);
+      expect(sounds.filter(({ sound }) => sound.includes("ʰ"))).toEqual([]);
+      expect(pronunciation.split("ʰ")).toHaveLength(1 + sounds.filter(({ aspirated }) => aspirated).length);
     }
-  });
-
-  it("applies custom precedence order deterministically", () => {
-    const c = ctx([
-      {
-        onset: [consonant("s", { mannerOfArticulation: "sibilant" })],
-        nucleus: [vowel("ɑ")],
-        coda: [consonant("s", { mannerOfArticulation: "sibilant" })],
-      },
-      {
-        onset: [consonant("t", { placeOfArticulation: "alveolar" })],
-        nucleus: [vowel("ɑ")],
-        coda: [],
-        stress: "ˈ",
-      },
-    ]);
-
-    const precedenceDriven = resolveAspirationRules({
-      enabled: true,
-      targets: [{ segment: "onset", index: 0, manner: ["stop"], voiced: false }],
-      rules: [
-        { id: "stressed-priority", when: { stressed: true }, probability: 100 },
-        { id: "post-s", when: { previousCodaSounds: ["s"] }, probability: 0 },
-      ],
-      fallbackProbability: 0,
-    });
-
-    _applyAspiration(c, precedenceDriven);
-    expect(c.word.syllables[1].onset[0].aspirated).toBe(true);
-  });
-
-  it("records typed aspirationDecision trace entries", () => {
-    const c = ctx([
-      {
-        onset: [consonant("p", { placeOfArticulation: "bilabial" })],
-        nucleus: [vowel("ɑ")],
-        coda: [],
-      },
-    ]);
-    c.trace = new TraceCollector();
-
-    _applyAspiration(c, aggressiveAspiration);
-
-    const events = c.trace.structural.filter((e) => e.event === "aspirationDecision");
-    expect(events.length).toBe(1);
-    expect(events[0].event).toBe("aspirationDecision");
-    if (events[0].event === "aspirationDecision") {
-      expect(events[0].evaluated).toBe(true);
-      expect(events[0].syllableIndex).toBe(0);
-      expect(events[0].eligible).toBe(true);
-      expect(events[0].targetSegment).toBe("onset");
-      expect(events[0].targetIndex).toBe(0);
-      expect(events[0].targetPhoneme).toBe("p");
-    }
-  });
-
-  it("records target segment/index when non-onset aspiration selectors are used", () => {
-    const c = ctx([
-      {
-        onset: [consonant("k", { placeOfArticulation: "velar" })],
-        nucleus: [vowel("ɑ")],
-        coda: [],
-      },
-    ]);
-    c.trace = new TraceCollector();
-
-    const nucleusAspiration = resolveAspirationRules({
-      enabled: true,
-      targets: [{ segment: "nucleus", index: 0 }],
-      rules: [{ id: "always", when: { wordInitial: true }, probability: 100 }],
-      fallbackProbability: 0,
-    });
-
-    _applyAspiration(c, nucleusAspiration);
-    expect(c.word.syllables[0].nucleus[0].aspirated).toBe(true);
-
-    const events = c.trace.structural.filter((e) => e.event === "aspirationDecision");
-    expect(events.length).toBe(1);
-    expect(events[0].event).toBe("aspirationDecision");
-    if (events[0].event === "aspirationDecision") {
-      expect(events[0].targetSegment).toBe("nucleus");
-      expect(events[0].targetIndex).toBe(0);
-      expect(events[0].targetPhoneme).toBe("ɑ");
-    }
-  });
-
-  it("marks only a first onset /p t k/ in English words, with a flag that the pronunciation renders as ʰ", () => {
-    let aspiratedWords = 0;
-    for (const { syllables, pronunciation } of generateWords(1_000, { seed: 1, morphology: false })) {
-      const phones = syllables.flatMap(({ onset, nucleus, coda }) => [...onset, ...nucleus, ...coda]);
-      const aspirated = phones.filter((phone) => phone.aspirated);
-      expect(phones.filter(({ sound }) => sound.includes("ʰ")), pronunciation).toEqual([]);
-      expect(pronunciation.match(/ʰ/g) ?? [], pronunciation).toHaveLength(aspirated.length);
-      for (const phone of aspirated) {
-        expect(["p", "t", "k"]).toContain(phone.sound);
-        expect(syllables.some(({ onset }) => onset[0] === phone), pronunciation).toBe(true);
-      }
-      if (aspirated.length) aspiratedWords++;
-    }
-    expect(aspiratedWords).toBeGreaterThan(0);
   });
 });
 
 describe("sounds spoken only before a vowel", () => {
-  const withPrevocalicOnly = (...prevocalicOnly: string[]) =>
-    ({ ...englishConfig, pronunciation: { ...englishConfig.pronunciation, prevocalicOnly } });
-  const segments = ({ syllables }: Pick<Word, "syllables">) => syllables.flatMap(({ onset, nucleus, coda }) => [
-    ...onset.map(phone => ({ phone, isVowel: false })),
-    ...nucleus.map(phone => ({ phone, isVowel: true })),
-    ...coda.map(phone => ({ phone, isVowel: false })),
-  ]);
-
-  it("drops them from speech everywhere else, and from nothing but speech", () => {
-    const generator = createGenerator(withPrevocalicOnly("r"));
-    let dropped = 0;
-    let kept = 0;
-    for (let seed = 0; seed < 500; seed++) {
-      const everywhere = generateWord({ seed });
-      const word = generator.generateWord({ seed });
-      const sounds = segments(everywhere);
-      const spoken = sounds.filter(({ phone }, i) => phone.sound !== "r" || sounds[i + 1]?.isVowel);
-      expect(segments(word), everywhere.pronunciation).toEqual(spoken);
-      expect(word.syllables).toHaveLength(everywhere.syllables.length);
-      expect({ lexical: word.lexical, written: word.written }).toEqual({ lexical: everywhere.lexical, written: everywhere.written });
-      dropped += sounds.length - spoken.length;
-      kept += everywhere.syllables.filter(({ coda }, i) =>
-        coda.at(-1)?.sound === "r" && everywhere.syllables[i + 1]?.onset.length === 0).length;
-    }
-    expect(dropped).toBeGreaterThan(0);
-    expect(kept).toBeGreaterThan(0);
+  it.each([["ˈkɑr", "kɑ"], ["ˈkɑrt", "kɑt"], ["ˈkɑr.tə", "ˈkɑ.tə"], ["ˈstɑr.ɪŋ", "ˈstɑr.ɪŋ"], ["ˈkɑrt.ɪn", "ˈkɑt.ɪn"], ["ˈrɛ.rɪd", "ˈrɛ.rɪd"]])("turn /%s/ into %s", (sounds, expected) => {
+    expect(say(sounds, { prevocalicOnly: ["r"] })).toBe(expected);
   });
 
-  it("must name sounds that can end a syllable", () => {
-    expect(() => validateConfig(withPrevocalicOnly("r"))).not.toThrow();
-    expect(() => validateConfig(withPrevocalicOnly("h"))).toThrow("pronunciation.prevocalicOnly contains unknown phoneme \"h\"");
+  it("are lost in nothing but speech", () => {
+    const dropping = createGenerator({ ...englishConfig, pronunciation: { ...englishConfig.pronunciation, prevocalicOnly: ["r"] } }).generateWords(500, { seed: 1 });
+    const keeping = generateWords(500, { seed: 1 });
+    const rest = ({ lexical, written, syllables }: Word) => ({ lexical, written, count: syllables.length });
+    expect(dropping.map(rest)).toEqual(keeping.map(rest));
+    expect(dropping.map(({ pronunciation }) => pronunciation)).not.toEqual(keeping.map(({ pronunciation }) => pronunciation));
+  });
+});
+
+describe("a root such as /ˈɪ.kɚ/ spelled with an e", () => {
+  const config: LanguageConfig = { ...englishConfig, pronunciation: { ...englishConfig.pronunciation, stressedRootOpening: undefined } };
+  const compare = (count: number, options: { morphology?: boolean; syllableCount?: number }, changed = englishConfig) => {
+    const [after, before] = [changed, config].map((each) => createGenerator(each).generateWords(count, { seed: 1, trace: true, ...options }));
+    return after.map((word, i) => ({ word, before: before[i], reread: word.trace?.repairs.some(({ rule }) => rule === "readStressedOpening") ?? false }));
+  };
+  const twoSyllables = compare(12_000, { morphology: false, syllableCount: 2 });
+  const opensWithIk = ({ lexical }: Word) => {
+    const [first, second] = lexical?.root ?? [];
+    return !first.onset.length && first.nucleus[0].sound === "ɪ" && (first.coda.at(0) ?? second?.onset.at(0))?.sound === "k";
+  };
+
+  it("is read with the vowel of edge, and nothing else changes", () => {
+    const reread = twoSyllables.filter((pair) => pair.reread);
+    for (const { word, before } of reread) {
+      expect(before.written.clean).toMatch(/^e/);
+      expect(word.pronunciation).toBe(before.pronunciation.replace(/^ˈɪ/, "ˈɛ"));
+      expect([word.written, word.trace?.selection]).toEqual([before.written, before.trace?.selection]);
+      expect(word.trace?.repairs).toContainEqual({ rule: "readStressedOpening", before: "ɪ", after: "ɛ", detail: "e" });
+    }
+    const kinds = new Set(reread.map(({ word: { syllables: [first, second] } }) => `${first.coda.length ? "closed" : "open"} ${second.stress ?? "weak"}`));
+    expect(kinds).toEqual(new Set(["open weak", "open ˌ", "closed weak", "closed ˌ"]));
+  });
+
+  it("has the vowel it is read with in its letters' trace", () => {
+    const reread = twoSyllables.filter((pair) => pair.reread);
+    expect(new Set(reread.map(({ word }) => word.trace?.graphemeSelections[0].phoneme))).toEqual(new Set(["ɛ"]));
+  });
+
+  it("keeps its sounds when it is weak, longer, affixed or spelled another way", () => {
+    const others = [...twoSyllables, ...compare(2_000, { morphology: false, syllableCount: 3 }), ...compare(2_000, { syllableCount: 2 })].filter(({ reread, before }) => !reread && opensWithIk(before));
+    for (const { word, before } of others) expect(word).toEqual(before);
+    const has = (test: (word: Word, root: NonNullable<Word["lexical"]>["root"]) => boolean) => others.some(({ word }) => test(word, word.lexical?.root ?? []));
+    const spelledE = ({ trace }: Word) => trace?.graphemeSelections[0].emitted === "e";
+    expect({
+      weak: has((word, root) => spelledE(word) && root.length === 2 && !root[0].stress),
+      longer: has((word, root) => spelledE(word) && root.length > 2 && root[0].stress === "ˈ"),
+      prefixed: has((word, root) => spelledE(word) && root.length === 2 && root[0].stress === "ˈ" && word.trace?.morphology?.prefix !== undefined),
+      suffixed: has((word, root) => spelledE(word) && root.length === 2 && root[0].stress === "ˈ" && word.trace?.morphology?.template === "suffixed"),
+      withI: has((word, root) => root.length === 2 && root[0].stress === "ˈ" && word.written.clean.startsWith("i")),
+      // The new vowel would change these letters.
+      withEcc: has((word, root) => root.length === 2 && root[0].stress === "ˈ" && word.written.clean.startsWith("ecc")),
+    }).toEqual({ weak: true, longer: true, prefixed: true, suffixed: true, withI: true, withEcc: true });
+  });
+
+  it("keeps its vowel where the other one may not stand", () => {
+    const { codaConstraints } = englishConfig.phonology;
+    const bans = [...codaConstraints?.bannedNucleusCodaCombinations ?? [], { nucleus: ["ɛ"], coda: ["k"] }];
+    const banned = { ...englishConfig, phonology: { ...englishConfig.phonology, codaConstraints: { ...codaConstraints, bannedNucleusCodaCombinations: bans } } };
+    const reread = compare(6_000, { morphology: false, syllableCount: 2 }, banned).filter((pair) => pair.reread);
+    expect(reread.length).toBeGreaterThan(0);
+    expect(reread.filter(({ word }) => word.syllables[0].coda[0]?.sound === "k")).toEqual([]);
   });
 });

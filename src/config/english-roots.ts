@@ -1,306 +1,153 @@
-/**
- * The root rules that varieties of English share.
- *
- * Each export is one piece of English: an inventory's legality, its length
- * weights, its repairs. {@link englishVariety} assembles them.
- */
+/** The sounds and root rules that varieties of English share. */
 import type { EnglishVariety } from "./english-variety.js";
-import {
-  type BoundaryClusterConstraintRule,
-  type ClusterConstraint,
-  type ClusterLimits,
-  type CodaConstraints,
-  type GenerationWeights,
-  type HiatusPolicy,
-  type PhonologyConfig,
-  type MedialCodaDrop,
-  type MedialOnsetAlternation,
-  type RootRepetitionPolicy,
-  type SonorityConstraints,
-  type SonorityHierarchy,
-  type UnstressedRootNuclei,
-} from "./language.js";
-import {
-  VOICED_BONUS,
-  TENSE_BONUS,
-  ONSET_LENGTH_MONOSYLLABIC,
-  ONSET_LENGTH_FOLLOWING_NUCLEUS,
-  ONSET_LENGTH_DEFAULT,
-  ONSET_LENGTH_LONG,
-  CODA_LENGTH_MONOSYLLABIC,
-  CODA_LENGTH_MONOSYLLABIC_DEFAULT,
-  CODA_ZERO_WEIGHT_END_OF_WORD,
-  CODA_ZERO_WEIGHT_MID_WORD,
-  CODA_LENGTH_POLYSYLLABIC_NONZERO,
-  EQUAL_SONORITY_DROP_CHANCE,
-  RISING_CODA_BOUNDARY_DROP_CHANCE,
-} from "./weights.js";
-import {
-  sonorityToMannerOfArticulation,
-  sonorityToPlaceOfArticulation,
-} from "../elements/english-inventory.js";
+import type { BoundaryRule, FittedRootConfig, PhonologyConfig, RootRules } from "./language.js";
 
-/** Longest English onset and coda before cluster limits apply. */
-export const ENGLISH_MAX_ONSET_LENGTH = 3;
-export const ENGLISH_MAX_CODA_LENGTH = 4;
+const OBSTRUENTS = ["stop", "fricative", "sibilant", "affricate"] as const;
 
-const OBSTRUENT_MANNERS: NonNullable<BoundaryClusterConstraintRule["coda"]["manner"]> =
-  ["stop", "fricative", "sibilant", "affricate"];
+/** Sound sequences written with a space between their sounds and a comma between sequences. */
+const clusters = (list: string): readonly (readonly string[])[] => list.split(", ").map((cluster) => cluster.split(" "));
 
-/** Rule-based cross-syllable constraints for English coda→onset boundaries. */
-const englishBoundaryClusterRules = ({ allowedJoins = [] }: EnglishVariety): BoundaryClusterConstraintRule[] => [
-  // /ŋ/ may only be followed by velars (e.g. /k/, /g/ in current inventory).
+const boundaryRules = ({ allowedJoins = [] }: EnglishVariety): readonly BoundaryRule[] => [
   { mode: "allow-only", coda: { sounds: ["ŋ"] }, onset: { place: ["velar"] } },
-
-  // /ʒ/ and /ð/ are strongly disfavored before stop onsets.
   { mode: "ban", coda: { sounds: ["ʒ", "ð"] }, onset: { manner: ["stop"] } },
-
-  // Same-place stop sequences with opposite voicing are disallowed.
   { mode: "ban", coda: { manner: ["stop"] }, onset: { manner: ["stop"] }, relation: { place: "same", voiced: "different" } },
-
-  // Bilabial nasal + velar stop boundaries are disallowed.
   { mode: "ban", coda: { sounds: ["m"] }, onset: { manner: ["stop"], place: ["velar"] } },
-
-  // Inside a root, /h/ follows no consonant but /n/ (inherit, enhance). After
-  // many of them the spelling reads as one sound (`s`+`h`, `t`+`h`, `p`+`h`,
-  // `g`+`h`, `c`+`h`) or loses a letter (`sh`+`h`→`sh`) (#418, #514). After the
-  // rest, dictionary roots have /h/ only in compounds, the adhere family, abhor,
-  // and single words such as philharmonic and horehound. Root rules do not reach
-  // prefix and compound joins (mishap, hothouse, uphill).
+  // Inside a root, /h/ follows no consonant but /n/ (inherit, enhance). After many of them
+  // the spelling reads as one sound (s+h, t+h, p+h) or loses a letter (sh+h) (#418, #514).
   { mode: "ban", coda: {}, onset: { sounds: ["h"] }, except: [["n", "h"], ...allowedJoins] },
-  // Rare across a syllable join, and spelling dedup hides it by erasing a letter
-  // that belonged to a different sound (`k`+`ch`→`ch`) (#418).
+  // Rare across a join, and the spelling k+ch hides it (#418).
   { mode: "ban", coda: { sounds: ["k"] }, onset: { sounds: ["tʃ"] } },
-
-  // Root-internal voicing restrictions (#485).
+  // Voicing inside a root (#485).
   { mode: "ban", coda: {}, onset: { sounds: ["ʒ", "ð"] }, except: allowedJoins },
+  { mode: "ban", coda: { manner: OBSTRUENTS, voiced: false }, onset: { manner: OBSTRUENTS, voiced: true }, except: [["s", "b"], ["s", "d"], ["s", "g"]] },
   {
-    mode: "ban",
-    coda: { manner: OBSTRUENT_MANNERS, voiced: false },
-    onset: { manner: OBSTRUENT_MANNERS, voiced: true },
-    except: [["s", "b"], ["s", "d"], ["s", "g"]],
-  },
-  {
-    mode: "ban",
-    coda: { manner: OBSTRUENT_MANNERS, voiced: true },
-    onset: { sounds: ["p", "t", "k", "f", "θ", "s", "ʃ", "tʃ"] },
+    mode: "ban", coda: { manner: OBSTRUENTS, voiced: true }, onset: { sounds: ["p", "t", "k", "f", "θ", "s", "ʃ", "tʃ"] },
     except: [["b", "s"], ["d", "s"]],
   },
-  {
-    mode: "ban",
-    coda: { sounds: ["g", "z", "v", "ð", "ʒ", "dʒ"] },
-    onset: { sounds: ["v", "z", "dʒ"] },
-    except: [["g", "z"]],
-  },
+  { mode: "ban", coda: { sounds: ["g", "z", "v", "ð", "ʒ", "dʒ"] }, onset: { sounds: ["v", "z", "dʒ"] }, except: [["g", "z"]] },
   { mode: "ban", coda: { sounds: ["m"] }, onset: { sounds: ["v", "dʒ"] } },
 ];
 
-export const englishInvalidClusters: PhonologyConfig["invalidClusters"] = {
-  onset: [],
-  coda: [],
-  boundary: [],
-};
-
-export const englishSonorityHierarchy: SonorityHierarchy = {
-  mannerOfArticulation: sonorityToMannerOfArticulation,
-  placeOfArticulation: sonorityToPlaceOfArticulation,
-  voicedBonus: VOICED_BONUS,
-  tenseBonus: TENSE_BONUS,
-};
-
-export const englishGenerationWeights = ({ lexicon }: EnglishVariety): GenerationWeights => ({
-  onsetLength: {
-    rootInitial: lexicon.initialOnsetLengths,
-    monosyllabic: ONSET_LENGTH_MONOSYLLABIC,
-    followingNucleus: ONSET_LENGTH_FOLLOWING_NUCLEUS,
-    default: ONSET_LENGTH_DEFAULT,
-    long: ONSET_LENGTH_LONG,
+export const englishPhonology = (variety: EnglishVariety): PhonologyConfig => ({
+  phonemes: variety.phonemes,
+  clusterLimits: {
+    maxOnset: 3,
+    maxCoda: 3,
+    codaAppendants: ["s", "z"],
+    attestedOnsets: [
+      ...clusters("p l, p r, b l, b r, t r, d r, k l, k r, g l, g r, f l, f r, θ r, ʃ r, t w, k w, s w, g w, s l, s m, s n, s p, s t, s k"),
+      ...clusters("s p l, s p r, s t r, s k r, s k w"),
+      ...variety.yOnsets,
+    ],
+    attestedCodas: [
+      ...clusters("l p, l b, l t, l d, l k, l f, l v, l s, l z, l θ, l ʃ, l tʃ, l dʒ, l m"),
+      ...clusters("r p, r b, r t, r d, r k, r g, r f, r v, r s, r z, r θ, r ʃ, r tʃ, r dʒ, r m, r n, r l"),
+      ...clusters("m p, m b, n t, n d, ŋ k, m s, m z, m θ, n s, n z, n θ, ŋ s, ŋ z, ŋ θ, n tʃ, n dʒ"),
+      ...clusters("p s, b z, t s, d z, k s, g z, f s, v z, θ s, p t, k t, f t, s p, s t, s k, p θ, f θ"),
+      ...clusters("l p s, l t s, l d s, l k s, l v z, l θ s, l p t, l f θ, r p s, r t s, r d s, r k s, r v z, r θ s"),
+      ...clusters("m p s, n t s, n d s, ŋ k s, ŋ k θ, k s t, k t s, f t s, s t s, s p s, s k s, n tʃ t, n dʒ d"),
+      ...clusters("l p t s, l f θ s, ŋ k θ s, k s t s"),
+      ...variety.ownCodas ?? [],
+    ],
   },
-  codaLength: {
-    rootFinal: { counts: lexicon.finalCodaCounts, lengths: lexicon.finalCodaLengths },
-    monosyllabic: CODA_LENGTH_MONOSYLLABIC,
-    monosyllabicDefault: CODA_LENGTH_MONOSYLLABIC_DEFAULT,
-    polysyllabicNonzero: CODA_LENGTH_POLYSYLLABIC_NONZERO,
-    zeroWeightEndOfWord: CODA_ZERO_WEIGHT_END_OF_WORD,
-    zeroWeightMidWord: CODA_ZERO_WEIGHT_MID_WORD,
-  },
-  boundaryPolicy: {
-    equalSonorityDrop: EQUAL_SONORITY_DROP_CHANCE,
-    risingCodaDrop: RISING_CODA_BOUNDARY_DROP_CHANCE,
-  },
-});
-
-export const englishHiatusPolicy = ({ lexicon }: EnglishVariety): HiatusPolicy => ({
-  // Two vowels in a row (radio, create) as often as audited roots of the same shape have them.
-  vowelPairs: lexicon.vowelPairs,
-  // Every other medial boundary keeps a consonant.
-  planGuardProbability: 98,
-  // Rare-but-nonzero post-vowel glide onsets (CMU-aligned direction).
-  postVowelGlideMultiplier: 0.08,
-  fallbackBridgeOnsets: [["h", 100]],
-});
-
-export const englishRootRepetition: RootRepetitionPolicy = {
-  minimumNucleusSyllables: 3,
-  tripleNucleusMultiplier: 0.2,
-  matchingCodaMultiplier: 0.3,
-  matchingCodaOverrides: {
-    l: 0.02,
-    n: 0.45,
-    s: 0.8,
-    ʃ: 0.8,
-    p: 1,
-    b: 1,
-    v: 1,
-    "tʃ": 1,
-    "dʒ": 1,
-  },
-  // Avoid diverting weight into rhotic rimes and already common coda starts.
-  preserveCodaInitials: ["r", "s", "z", "ŋ"],
-};
-
-// The audited CMU roots favor /ə/ and /ɪ/ at unstressed edges. Keep separate
-// rates by position: medial syllables already have ample weak vowels.
-export const englishUnstressedRootNuclei: UnstressedRootNuclei = {
-  preserveCodaInitials: ["r"],
-  finalByCoda: [
-    { source: "ə", target: "i:", coda: [], probability: 55 },
-    { source: "i:", target: "ə", coda: ["l", "d"], probability: 85, preserveAfter: ["f"] },
-    { source: "i:", target: "ɪ", coda: ["s", "t"], probability: 85, beforeNeutralSuffix: true },
-    ...["n", "l", "m", "s"].map(sound => ({
-      source: "i:", target: "ə", coda: [sound], probability: 85, beforeNeutralSuffix: true,
-    })),
-    { source: "i:", target: "ɪ", coda: ["v"], probability: 85, beforeNeutralSuffix: true },
-  ],
-  // The fitted stress draw already leaves weak vowels unstressed at the
-  // dictionary's rate; edge alternations on top of it over-correct.
-  initial: [],
-  final: [],
-};
-
-export const englishClusterConstraint = (variety: EnglishVariety): ClusterConstraint => ({
-  rules: englishBoundaryClusterRules(variety),
-  repair: "drop-coda",
-});
-
-export const englishCodaConstraints = (
-  { longVowels, rhoticVowels, cureVowel, yOnsets, bannedRimes }: EnglishVariety,
-): CodaConstraints => ({
-  bannedCodas: ["h"],
-  allowedFinal: [
-    "p", "b", "t", "d", "k", "g",
-    "f", "v", "s", "z", "ʃ", "ʒ",
-    "tʃ", "dʒ",
-    "m", "n", "ŋ",
-    "l", "r", "θ", "ð",
-  ],
-  voicingAgreement: true,
-  homorganicNasalStop: true,
-  bannedNucleusCodaCombinations: [
-    ...bannedRimes,
-    // Inside a root /ŋ/ follows only short vowels (sing, bang, sung, song).
-    // Of CMU's 45,904 ordinary words only faring puts one of these vowels
-    // before it; the rest of CMU has names and loans (Cheung, Jung, Heinke) (#463).
-    {
-      nucleus: [...longVowels, "ʊ"],
-      coda: ["ŋ"],
+  sonority: {
+    mannerOfArticulation: {
+      highVowel: 9, midVowel: 8.5, lowVowel: 8, glide: 7, liquid: 6, lateralApproximant: 6, nasal: 5, sibilant: 4, fricative: 3, affricate: 2, stop: 1,
     },
-    // English has almost no /ʊ/ before a coda /n/ or /m/. A following onset
-    // is fine (woman) (#500).
-    {
-      nucleus: ["ʊ"],
-      coda: ["n", "m"],
+    placeOfArticulation: {
+      front: 0.25, central: 0, back: -0.25,
+      bilabial: -0.5, labiodental: -0.3, dental: -0.2, alveolar: 0, velar: 0.1, postalveolar: 0.2, "labial-velar": 0.2, palatal: 0.3, glottal: 0.5,
     },
-  ],
-  // An /r/ onset before an r-coloured rime (drur /drɚ/, trurl /trɚl/, brert
-  // /brɛrt/) is rare in English roots: CMU has a few word-final cases
-  // (terror, mirror, rear, roar) and almost none inside a word (#497).
-  bannedOnsetRimeCombinations: [
-    { onsetFinal: ["r"], nucleus: [...rhoticVowels], coda: ["r"] },
-  ],
-  // The vowels of cute, cure, document and occupy. Dictionary roots put another
-  // vowel after these onsets in 9 of 523 syllables. Of these vowels only /ə/ can
-  // precede /ŋ/, and it can't be stressed, so /ŋ/ is banned too.
-  wholeOnsetRimes: [
-    { onsets: yOnsets, nuclei: ["u", "ʊ", "ə", cureVowel], bannedCoda: ["ŋ"] },
-    // Language, penguin, linguist and linguine: all 36 ordinary CMU words with /ŋgw/
-    // have these vowels around it. Most other /gw/ words are compounds (dogwood).
-    { onsets: [["g", "w"]], nuclei: ["ɪ", "ə", "i:"], after: { nuclei: ["æ", "ɪ", "ɛ"], codaFinal: ["ŋ"] } },
-  ],
+    voicedBonus: 0.5,
+    tenseBonus: 0.25,
+    exempt: ["s"],
+    equalSonorityDrop: 90,
+    risingCodaDrop: 25,
+  },
+  boundaryRules: boundaryRules(variety),
+  codaConstraints: {
+    allowedFinal: ["p", "b", "t", "d", "k", "g", "f", "v", "s", "z", "ʃ", "ʒ", "tʃ", "dʒ", "m", "n", "ŋ", "l", "r", "θ", "ð"],
+    voicingAgreement: true,
+    homorganicNasalStop: true,
+    bannedNucleusCodaCombinations: [
+      ...variety.bannedRimes,
+      // Inside a root /ŋ/ follows only short vowels: sing, bang, sung, song (#463).
+      { nucleus: [...variety.longVowels, "ʊ"], coda: ["ŋ"] },
+      // English has almost no /ʊ/ before a coda /n/ or /m/. A following onset is fine: woman (#500).
+      { nucleus: ["ʊ"], coda: ["n", "m"] },
+    ],
+    // Roots such as *drur* and *brert* are rare in English (#497).
+    bannedOnsetRimeCombinations: [{ onsetFinal: ["r"], nucleus: variety.rhoticVowels, coda: ["r"] }],
+    wholeOnsetRimes: [
+      // The vowels of cute, cure, document and occupy. Of these only /ə/ can precede /ŋ/, and it can't be stressed.
+      { onsets: variety.yOnsets, nuclei: ["u", "ʊ", "ə", variety.cureVowel], bannedCoda: ["ŋ"] },
+      // Language, penguin, linguist and linguine. Most other /gw/ words are compounds: dogwood.
+      { onsets: [["g", "w"]], nuclei: ["ɪ", "ə", "i:"], after: { nuclei: ["æ", "ɪ", "ɛ"], codaFinal: ["ŋ"] } },
+    ],
+  },
+  checkedVowels: variety.checkedVowels,
+  bannedWordFinalCodas: clusters("b s, b z, g s, g z"),
+  medialOnsetDrops: variety.medialOnsetDrops,
+  stressBans: { primaryBan: ["ə"], secondaryBan: ["ə", ...variety.rhoticVowels] },
 });
 
-export const englishClusterLimits = ({ yOnsets, ownCodas = [] }: EnglishVariety): ClusterLimits => ({
-  maxOnset: 3,
-  maxCoda: 3,
-  codaAppendants: ["s", "z"],
-  attestedCodas: [
-    // Liquid + obstruent
-    ["l","p"],["l","b"],["l","t"],["l","d"],["l","k"],["l","f"],["l","v"],["l","s"],["l","z"],["l","θ"],["l","ʃ"],["l","tʃ"],["l","dʒ"],
-    ["r","p"],["r","b"],["r","t"],["r","d"],["r","k"],["r","g"],["r","f"],["r","v"],["r","s"],["r","z"],["r","θ"],["r","ʃ"],["r","tʃ"],["r","dʒ"],
-    // Liquid + nasal
-    ["l","m"],["r","m"],["r","n"],["r","l"],
-    // Nasal + homorganic stop
-    ["m","p"],["m","b"],["n","t"],["n","d"],["ŋ","k"],
-    // Nasal + fricative
-    ["m","s"],["m","z"],["m","θ"],["n","s"],["n","z"],["n","θ"],["ŋ","s"],["ŋ","z"],["ŋ","θ"],
-    // Nasal + affricate
-    ["n","tʃ"],["n","dʒ"],
-    // Obstruent + s/z
-    ["p","s"],["b","z"],["t","s"],["d","z"],["k","s"],["g","z"],["f","s"],["v","z"],["θ","s"],
-    // Stop + stop
-    ["p","t"],["k","t"],
-    // Fricative + stop
-    ["f","t"],["s","p"],["s","t"],["s","k"],
-    // Stop + θ
-    ["p","θ"],
-    // Fricative + θ
-    ["f","θ"],
-    // 3-consonant codas
-    ["l","p","s"],["l","t","s"],["l","d","s"],["l","k","s"],["l","v","z"],["l","θ","s"],["l","p","t"],["l","f","θ"],
-    ["r","p","s"],["r","t","s"],["r","d","s"],["r","k","s"],["r","v","z"],["r","θ","s"],
-    ["m","p","s"],["n","t","s"],["n","d","s"],["ŋ","k","s"],["ŋ","k","θ"],
-    ["k","s","t"],["k","t","s"],["f","t","s"],["s","t","s"],["s","p","s"],["s","k","s"],
-    ["n","tʃ","t"],["n","dʒ","d"],
-    // 4-consonant codas
-    ["l","p","t","s"],["l","f","θ","s"],["ŋ","k","θ","s"],["k","s","t","s"],
-    ...ownCodas,
-  ],
-  attestedOnsets: [
-    ["p","l"],["p","r"],["b","l"],["b","r"],["t","r"],["d","r"],
-    ["k","l"],["k","r"],["g","l"],["g","r"],["f","l"],["f","r"],
-    ["θ","r"],["ʃ","r"],["t","w"],["k","w"],["s","w"],
-    ["s","l"],["s","m"],["s","n"],["s","p"],["s","t"],["s","k"],
-    ["s","p","l"],["s","p","r"],["s","t","r"],["s","k","r"],["s","k","w"],
-    ["g","w"],
-    ...yOnsets,
-  ],
-});
-
-// Right rimes attested after medial /ŋk/ in the aligned English roots.
-// Prefer /ʃ/ for /ən/ (as in function). Keep onset clusters such as /st/ intact.
-export const englishMedialOnsetAlternations = ({ weakEr }: EnglishVariety): MedialOnsetAlternation[] => [
-  { coda: ["ŋ", "k"], source: "s", target: "ʃ", rimes: [["ə", "n"], ["ə", "s"]] },
-  { coda: ["ŋ", "k"], source: "s", target: "t", rimes: [["aɪ"], ["ɪ", "v"], [...weakEr], ["ɪ"], ["ə"], ["ə", "m"]] },
-];
-
-// The aligned dictionary has one /ŋk.s…/ join (prankster). Leave the
-// singleton /s/ draws that can become /t/ or /ʃ/ after vowel repair intact.
-export const englishMedialCodaDrops = (variety: EnglishVariety): MedialCodaDrop[] => [{
-  coda: ["ŋ", "k"], onsetInitial: "s", probability: 98,
-  keepBefore: [
-    ["s", "t", ...variety.weakEr],
-    ...englishMedialOnsetAlternations(variety).flatMap(rule => rule.rimes.map(rime => [rule.source, ...rime])),
-  ],
-}];
-
-export const englishSonorityConstraints: SonorityConstraints = {
-  exempt: ["s"],
-};
-
-// Hard bans for word-final /bs bz gs gz/.
-export const englishBannedWordFinalCodas: readonly (readonly string[])[] = [
-  ["b", "s"],
-  ["b", "z"],
-  ["g", "s"],
-  ["g", "z"],
-];
+export function englishRoot({ lexicon, weakEr, fittedRoots, fittedStress }: EnglishVariety): RootRules & { readonly engine: "joint-rime-onset" } & FittedRootConfig {
+  // The endings that dictionary roots have after /ŋk/ and this onset: function, sanction, sanctify.
+  const medialOnsetAlternations = [
+    { coda: ["ŋ", "k"], source: "s", target: "ʃ", rimes: clusters("ə n, ə s") },
+    { coda: ["ŋ", "k"], source: "s", target: "t", rimes: [weakEr, ...clusters("aɪ, ɪ v, ɪ, ə, ə m")] },
+  ];
+  return {
+    engine: "joint-rime-onset",
+    fittedRoots,
+    fittedStress,
+    initialOnsetLengths: lexicon.initialOnsetLengths,
+    finalCodaCounts: lexicon.finalCodaCounts,
+    finalCodaLengths: lexicon.finalCodaLengths,
+    vowelPairs: lexicon.vowelPairs,
+    generationWeights: {
+      onsetLength: {
+        monosyllabic: [[0, 5], [1, 100], [2, 200], [3, 150]],
+        followingNucleus: [[0, 0], [1, 675], [2, 125], [3, 80]],
+        default: [[0, 30], [1, 675], [2, 125], [3, 80]],
+        long: [[0, 150], [1, 675], [2, 60], [3, 20]],
+      },
+      codaLength: {
+        monosyllabic: {
+          0: [[0, 10], [1, 100], [2, 200], [3, 150]],
+          1: [[0, 20], [1, 150], [2, 150], [3, 100]],
+          2: [[0, 15], [1, 200], [2, 100], [3, 50]],
+          3: [[0, 30], [1, 300], [2, 50], [3, 20]],
+        },
+        monosyllabicDefault: [[0, 150], [1, 200], [2, 30], [3, 10]],
+        polysyllabicNonzero: [[1, 3000], [2, 900], [3, 100]],
+        zeroWeightEndOfWord: 1200,
+        // About 79% of stressed and 92% of unstressed medial syllables are open (#640).
+        zeroWeightMidWord: 18000,
+      },
+    },
+    hiatusPolicy: { planGuardProbability: 98, fallbackBridgeOnsets: [["h", 100]] },
+    rootRepetition: {
+      tripleNucleusMultiplier: 0.2,
+      matchingCodaMultiplier: 0.3,
+      matchingCodaOverrides: { l: 0.02, n: 0.45, s: 0.8, ʃ: 0.8, p: 1, b: 1, v: 1, tʃ: 1, dʒ: 1 },
+      preserveCodaInitials: ["r", "s", "z", "ŋ"],
+    },
+    // The dictionary has one root with /ŋk/ before another /s/ onset: prankster.
+    medialCodaDrops: [{
+      coda: ["ŋ", "k"], onsetInitial: "s", probability: 98,
+      keepBefore: [["s", "t", ...weakEr], ...medialOnsetAlternations.flatMap(({ source, rimes }) => rimes.map((rime) => [source, ...rime]))],
+    }],
+    medialOnsetAlternations,
+    unstressedFinalNuclei: {
+      preserveCodaInitials: ["r"],
+      alternations: [
+        { source: "ə", target: "i:", coda: [], probability: 55 },
+        { source: "i:", target: "ə", coda: ["l", "d"], probability: 85, preserveAfter: ["f"] },
+        { source: "i:", target: "ɪ", coda: ["s", "t"], probability: 85, beforeNeutralSuffix: true },
+        ...["n", "l", "m", "s"].map((sound) => ({ source: "i:", target: "ə", coda: [sound], probability: 85, beforeNeutralSuffix: true })),
+        { source: "i:", target: "ɪ", coda: ["v"], probability: 85, beforeNeutralSuffix: true },
+      ],
+    },
+  };
+}

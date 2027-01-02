@@ -1,8 +1,6 @@
 /** Count which suffixes follow each kind of root, for the table that chooses a suffix. */
 import { lexiconReference } from "../../src/config/data/american/lexicon-reference.js";
-import { inflectionContexts } from "../../src/core/morphology/inflection-model.js";
-import { withLengthKeys } from "../../src/core/morphology/inflections.js";
-import { suffixLift, type FittedSuffixes } from "../../src/core/morphology/suffix-choice.js";
+import { suffixContexts, suffixLift, type FittedSuffixes } from "../../src/core/morphology/suffix-choice.js";
 import { englishConfig } from "../../src/index.js";
 import { hash32 } from "./folds.js";
 import { tokensOf, type CorpusRoot } from "./roots.js";
@@ -57,9 +55,10 @@ function contextsOf({ spelling, syllables }: CorpusRoot): string[] {
   const last = syllables.at(-1);
   if (!last) throw new Error(`No syllable in ${spelling}.`);
   const sounds = (slot: CorpusRoot["syllables"][number]["onset"]) => slot.map(({ sound }) => sound);
-  const contexts = inflectionContexts(syllables.length, STRESS_MARKS[last.stress], sounds(last.onset), [last.nucleus.sound], sounds(last.coda), true);
+  const contexts = suffixContexts(syllables.length,
+    { onset: sounds(last.onset), nucleus: [last.nucleus.sound], coda: sounds(last.coda), stress: STRESS_MARKS[last.stress] });
   // Short and long roots can share a syllable (party, property), so count it by length only.
-  return withLengthKeys(contexts, syllables.length).filter(key => !/^syllable [PSU] /.test(key));
+  return contexts.filter(key => !/^syllable [PSU] /.test(key));
 }
 
 export function collectSuffixes(roots: readonly CorpusRoot[]): SuffixObservation[] {

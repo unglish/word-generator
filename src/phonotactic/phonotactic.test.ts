@@ -1,98 +1,51 @@
-import { describe, it, expect, beforeAll } from "vitest";
-import { wordToArpabet } from "./ipa-to-arpabet.js";
-import { scoreArpabetWords, BatchScoreResult } from "./score.js";
-import { englishConfig, generateWord } from "../index.js";
-import englishBaseline from "./english-baseline.json";
+import { describe, expect, it } from "vitest";
+import { generateWord } from "../index.js";
+import { SEGMENTS, type Word } from "../types.js";
+import englishBaseline from "./english-baseline.json" with { type: "json" };
+import { ipaToArpabet } from "./ipa-to-arpabet.js";
+import { scoreArpabetWords } from "./score.js";
 
-// ---------------------------------------------------------------------------
-// Test-only helper: generate N words, convert to ARPABET, score the batch.
-// Lives here (not in score.ts) to keep the scorer free of generator deps.
-// ---------------------------------------------------------------------------
+const toArpabet = ({ syllables }: Pick<Word, "syllables">): string => syllables.flatMap((syllable) =>
+  SEGMENTS.flatMap((segment) => syllable[segment].flatMap(({ sound }) => ipaToArpabet(sound) ?? []))).join(" ");
 
-function generateAndScore(count: number, seed: number): BatchScoreResult {
-  const arpabetWords: string[] = [];
-  for (let i = 0; i < count; i++) {
-    const word = generateWord({ seed: seed + i });
-    const arpabet = wordToArpabet(word);
-    if (arpabet.trim()) arpabetWords.push(arpabet);
+it("gives each sound its dictionary symbol, with or without a puff of air", () => {
+  expect(["pʰ", "r", "aɪ", "v", "ə", "t", "s", "ɚ", "tʃ"].map(ipaToArpabet)).toEqual(["P", "R", "AY", "V", "AH", "T", "S", "ER", "CH"]);
+  expect(ipaToArpabet("?")).toBeUndefined();
+});
+
+it("has a symbol for every sound of a generated word", () => {
+  for (let seed = 1; seed <= 200; seed++) {
+    const { syllables } = generateWord({ seed });
+    expect(toArpabet({ syllables }).split(" ")).toHaveLength(syllables.flatMap(({ onset, nucleus, coda }) => [...onset, ...nucleus, ...coda]).length);
   }
-  return scoreArpabetWords(arpabetWords);
-}
-
-// ---------------------------------------------------------------------------
-// Thresholds
-//
-// Based on full CMU dictionary baseline (123,892 words).
-// English per-bigram: mean -3.89, median -3.84, min -7.92, max -2.37
-// ---------------------------------------------------------------------------
-
-/** Words scored. The mean of any 5,000 words lies within 0.02 of the mean of 135,000. */
-const SAMPLE_SIZE = 5_000;
-
-/** The worst of 135,000 generated words scores -7.7. Shuffling the sounds of 1% of the sample gives a word below -9. */
-const PER_BIGRAM_MIN_FLOOR = -8.5;
-
-/** Shuffling the sounds of 20% of the words lowers the mean by 0.4. */
-const REGRESSION_TOLERANCE = 0.25;
-
-// The table of sounds is compared with a second one in `phonology/identity.test.ts`.
-it("converts every sound of a word to ARPABET, aspirated or not", () => {
-  const phones = (...sounds: string[]) => sounds.map((name) => englishConfig.phonology.phonemes.find(({ sound }) => sound === name)!);
-  const word = generateWord({ seed: 1 });
-  word.syllables = [
-    { onset: [{ ...phones("p")[0], aspirated: true }, ...phones("r")], nucleus: phones("aɪ"), coda: [] },
-    { onset: phones("v"), nucleus: phones("ə"), coda: phones("t", "s") },
-  ];
-  expect(wordToArpabet(word)).toBe("P R AY V AH T S");
 });
 
-// ---------------------------------------------------------------------------
-// Scorer unit tests (deterministic, no generation)
-// ---------------------------------------------------------------------------
-
-describe("ARPABET scorer", () => {
-  it("scores common English words higher than implausible sequences", () => {
-    const common = scoreArpabetWords(["K AE T", "D AO G", "S T R IY T"]);   // cat, dog, street
-    const weird  = scoreArpabetWords(["NG TH ZH", "ZH P TH", "P F K T"]);   // nonsense clusters
-
-    const commonMean = common.perBigram.mean;
-    const weirdMean  = weird.perBigram.mean;
-
-    expect(commonMean).toBeGreaterThan(weirdMean);
-    // Pairs that English lacks still count for something, so no score is minus infinity.
-    for (const { perBigram } of weird.words) expect(Number.isFinite(perBigram)).toBe(true);
+describe("the dictionary score", () => {
+  it("is higher for common English words than for impossible ones, and never infinite", () => {
+    const common = scoreArpabetWords(["K AE T", "D AO G", "S T R IY T"]); // cat, dog, street
+    const weird = scoreArpabetWords(["NG TH ZH", "ZH P TH", "P F K T"]);
+    expect(common.perBigram.mean).toBeGreaterThan(weird.perBigram.mean);
+    expect(weird.words.map(({ perBigram }) => Number.isFinite(perBigram))).toEqual([true, true, true]);
   });
 
-  it("handles empty input gracefully", () => {
-    const result = scoreArpabetWords([]);
-    expect(result.words).toHaveLength(0);
-    expect(result.total.mean).toBe(0);
+  it("is zero for no words", () => {
+    expect(scoreArpabetWords([])).toEqual({ words: [], total: { mean: 0, min: 0, median: 0 }, perBigram: { mean: 0, min: 0, median: 0 } });
   });
 });
 
-// ---------------------------------------------------------------------------
-// Phonotactic quality gates
-// ---------------------------------------------------------------------------
+// The full CMU dictionary (123,892 words) has a mean of -3.89 and a minimum of -7.92 for each pair of sounds.
+describe("generated words", () => {
+  /** The mean of any 5,000 words lies within 0.02 of the mean of 135,000. */
+  const words = Array.from({ length: 5_000 }, (_, i) => toArpabet(generateWord({ seed: 42 + i }))).filter(Boolean);
+  const { perBigram } = scoreArpabetWords(words);
 
-describe("phonotactic quality gates", () => {
-  let generated: BatchScoreResult;
-
-  beforeAll(() => {
-    generated = generateAndScore(SAMPLE_SIZE, 42);
+  it("score about as far below the dictionary as the recorded baseline", () => {
+    // Shuffling the sounds of 20% of the words lowers the mean by 0.4.
+    expect(englishBaseline.scores.perBigram.mean - perBigram.mean).toBeLessThan(englishBaseline.generatedBaseline.gap + 0.25);
   });
 
-  it("per-bigram gap has not regressed from recorded baseline", () => {
-    const gap = englishBaseline.scores.perBigram.mean - generated.perBigram.mean;
-    const baselineGap = englishBaseline.generatedBaseline.gap;
-
-    console.log(`\n📊 Generated: per-bigram mean=${generated.perBigram.mean.toFixed(2)} median=${generated.perBigram.median.toFixed(2)} n=${generated.words.length}`);
-    console.log(`🔒 Regression check: current gap=${gap.toFixed(2)}, baseline gap=${baselineGap}, tolerance=${REGRESSION_TOLERANCE}`);
-
-    expect(gap).toBeLessThan(baselineGap + REGRESSION_TOLERANCE);
-  });
-
-  it("no generated word has catastrophically low per-bigram score", () => {
-    console.log(`\n📊 Min per-bigram: ${generated.perBigram.min.toFixed(2)} (English min: ${englishBaseline.scores.perBigram.min}, floor: ${PER_BIGRAM_MIN_FLOOR})`);
-    expect(generated.perBigram.min).toBeGreaterThan(PER_BIGRAM_MIN_FLOOR);
+  it("have no sounds that English would never put together", () => {
+    // The worst of 135,000 generated words scores -7.7. Shuffling the sounds of 1% of the sample gives a word below -9.
+    expect(perBigram.min).toBeGreaterThan(-8.5);
   });
 });

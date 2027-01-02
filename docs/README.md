@@ -1,70 +1,62 @@
-# Docs Index
+# Docs
 
-This directory contains design notes, diagnostics workflows, and tuning docs.
+Start with the [README](../README.md) to use the package and with
+[Contributing](../CONTRIBUTING.md) to change it.
 
-- [`human-review.md`](./human-review.md): anonymous written-plausibility studies,
-  private Supabase setup, owner exports, and pilot interpretation.
-- [`quality-baselines.md`](./quality-baselines.md): frozen linguistic quality
-  baselines, and how to capture and compare a change against them.
-- [`word-trace-diagnostics.md`](./word-trace-diagnostics.md): how to diagnose
-  generation behavior with `trace: true`.
-- [Tracing root codas](./coda-extensions.md) shows where to look for a coda
-  change between the initial draw and the finished word.
-- [`morphological-hiatus.md`](./morphological-hiatus.md): preserved vowel boundaries,
-  insertion policy, and measured tradeoffs.
-- [`phonotactic-scoring.md`](./phonotactic-scoring.md): scoring heuristics used
-  to evaluate phonotactic quality.
-- [`design-grapheme-conditioning.md`](./design-grapheme-conditioning.md):
-  rationale for grapheme context rules and conditioning.
-- [`design-morphology-rules.md`](./design-morphology-rules.md): how
-  suffixes share spelling, sound and stress rules, and the fixes planned next.
-- [`design-rng-and-quality-dx.md`](./design-rng-and-quality-dx.md): RNG and
-  quality tooling design decisions.
-- [`stage-random-streams.md`](./stage-random-streams.md): how each generation
-  stage gets its own random stream from a per-word key.
-- [`attested-codas.md`](./attested-codas.md): attested coda cluster references.
-- [`cmu-references.md`](./cmu-references.md): counts the pinned CMU dictionary by
-  length, phone, transition and score.
-- [`experiments.md`](./experiments.md): where PR evidence lives (PR descriptions
-  and `archive/pr-<number>` tags, not `main`), and experiments closed without
-  merging with their measured outcomes.
-- [Spelling coverage policy](./spelling-coverage-policy.md) explains the
-  consonant-letter cap and how to interpret older spelling budgets.
-- [`resolved-allomorphs.md`](./resolved-allomorphs.md): selected affix forms,
-  explicit morphology parts, and planned/resolved trace provenance.
-- [`pronunciation-config-migration.md`](./pronunciation-config-migration.md):
-  current stress/aspiration pronunciation schema reference.
-- [`narrow-ipa.md`](./narrow-ipa.md): Chimera Speak export lens (`r→ɹ`,
-  `əʊ→oʊ`, `ɜ→ɝ`); projection ≠ identity resolution.
-- [`phoneme-identity.md`](./phoneme-identity.md): observational identities and
-  scoring projections for the legacy inventory.
-- [`cmu-syllabified-reference.md`](./cmu-syllabified-reference.md): X5 CMU-to-legacy
-  mapping and audited-min3 syllabification for E2.
-- [`cmu-writer-real-word-score.md`](./cmu-writer-real-word-score.md): scores the
-  writer on audited CMU roots: exact match, rare trigrams, real words, duplicates.
-- [`cmu-writer-alignment.md`](./cmu-writer-alignment.md): aligns audited CMU
-  roots' sounds with their letters, the corpus fitted writers learn from.
-- [Fitted writer](./fitted-writer.md) explains the pair trigram, its tables
-  and the earlier comparison with the control and bigram writers.
-- [`fitted-stress.md`](./fitted-stress.md): the fitted stress table English
-  draws root stress from, the draw and how to regenerate the table.
-- [British English](british-english.md) shows how British words differ from
-  American ones.
-- [British roots](british-roots.md) explains where the British tables come from,
-  how to rebuild them, and what they get wrong.
-- [Fitted suffixes](fitted-suffixes.md) explains how English chooses a suffix by
-  the root it attaches to.
-- [Second suffixes](second-suffixes.md) explains how words like *painters* get two
-  suffixes.
-- [Fitted inflections](fitted-inflections.md) shows how to choose among a few
-  suffixes with a custom table and read its trace.
-- [`sound-sequences.md`](./sound-sequences.md): ranks the sound sequences the
-  generator's roots hold far more often than the dictionary's roots.
-- [`e2-vowel-neighbor-fitting.md`](./e2-vowel-neighbor-fitting.md): E2 fitting tool,
-  experimental vowel-neighbor / ER→ɚ assumption, and estimation arms.
-- [English root engine](./e3-engine-bakeoff.md) describes `joint-rime-onset`
-  and links to the earlier comparison engines.
-- [`stage-boundaries.md`](./stage-boundaries.md): X1 decided stage boundaries for
-  root engines.
-- [`writer-seam.md`](./writer-seam.md): the writer seam, what a writer supplies,
-  and which spelling stages stay in the pipeline.
+## How words are made
+
+- [The stages of a word](stage-boundaries.md): what happens in which order, and in which file
+- [Random streams](stage-random-streams.md): how a seed becomes a word
+- [Trace guide](word-trace-diagnostics.md): what `trace: true` records
+- [Dictionary form and spoken form](lexical-realization.md): `word.lexical` and `word.syllables`
+
+## English
+
+- [Fitted roots and stress](fitted-stress.md)
+- [Fitted spelling](fitted-writer.md)
+- [Affixes and the root beside them](morphological-hiatus.md)
+- [Fitted suffixes](fitted-suffixes.md) and [second suffixes](second-suffixes.md)
+- [Vowels and the consonants around them](root-rime-compatibility.md)
+- [Sounds at edges and joins](phoneme-edge-contexts.md)
+- [English codas](attested-codas.md)
+- [British English](british-english.md), and [where its tables come from](british-roots.md)
+- [Narrow IPA](narrow-ipa.md) for the speech synthesizer
+
+## Measure a change
+
+- [Quality baselines](quality-baselines.md): compare two versions of the generator
+- [Pronunciation review](uci-review-packet.md): see which sounds changed
+- [Corpus diagnostics](corpus-diagnostics.md): compare with ordinary English
+- [Sound sequence report](sound-sequences.md): find sequences that are too common
+- [Dictionary score for sounds](phonotactic-scoring.md)
+- [Writer real-word score](cmu-writer-real-word-score.md)
+- [Where evidence lives](experiments.md#where-evidence-lives), and experiments that were closed
+
+## Ask people
+
+- [Human review](human-review.md): the anonymous review page, its setup and exports
+- [Wordlikeness scores](wordlikeness-evaluation.md) for the reviewed words
+- [Blind comparison](written-comparison.md), its [collection](written-collection.md) and its
+  [statistics](written-inference-method.md)
+- [Lingua](lingua-diagnostic.md) and [other offline tools](wordlikeness-tools.md): proposals
+
+## Dictionary references
+
+- [CMU references](cmu-references.md), their [source contract](cmu-corpus-contract.md) and a
+  [matched population](cmu-matched-reference.md)
+- [Root reference](cmu-root-reference.md): which roots and affixes English words have
+- [Syllabified roots](cmu-syllabified-reference.md) and
+  [letters matched to sounds](cmu-writer-alignment.md)
+
+## History
+
+These notes describe earlier versions. Names and files have changed since.
+
+- [Root engines](e3-engine-bakeoff.md) and [vowel tables](e2-vowel-neighbor-fitting.md)
+- [Shared suffix rules](design-morphology-rules.md)
+- [Random numbers and checks](design-rng-and-quality-dx.md)
+- [Linguistic improvement plan](linguistic-improvement-plan.md)
+- The writer before this one: [letters by context](design-grapheme-conditioning.md),
+  [letters by position](grapheme-selection.md), [doubling](phoneme-aware-doubling.md)
+- Stress by rule: [syllable weight](syllable-weight.md),
+  [vowel quantity](english-partial-quantity.md)

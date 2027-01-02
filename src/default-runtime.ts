@@ -1,11 +1,7 @@
-import { builtInEnglish } from "./config/english.js";
-import { generatorFrom, runtimeFrom } from "./core/generate.js";
+import { englishConfig } from "./config/english.js";
+import { createGenerator, createRuntime } from "./core/generate.js";
 
-/**
- * The built-in English behind `generateWord`, `generateWords` and any word pool
- * without a config of its own. An edit to `englishConfig` cannot reach it.
- */
-export const defaultRuntime = runtimeFrom(builtInEnglish);
+export const defaultRuntime = createRuntime(englishConfig);
 
 /** Words in American English. Other varieties: `createGenerator(config)`. */
-export const { generateWord, generateWords } = generatorFrom(defaultRuntime);
+export const { generateWord, generateWords } = createGenerator(englishConfig);

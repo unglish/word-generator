@@ -1,57 +1,24 @@
 import type { FinalERole } from "../../config/language.js";
 import type { Phoneme, Syllable } from "../../types.js";
 
-const VOWEL_LETTERS = "aeiouy";
-/** Consonant letters that a vowel's own spelling can run through before a final e (`cure`, `awe`). */
-const VOWEL_PART_LETTERS = "rw";
-
-function isVowelLetter(letter: string | undefined): boolean {
-  return letter !== undefined && VOWEL_LETTERS.includes(letter);
-}
-
-/** A c or g before the final e that spells a sibilant or affricate (`notice`, `change`). */
-function softensLetter(letters: string, coda: Phoneme): boolean {
-  return /[cg]e$/.test(letters)
-    && (coda.mannerOfArticulation === "sibilant" || coda.mannerOfArticulation === "affricate");
-}
-
-/**
- * Whether `letter`, just before the final e of an open syllable, belongs to the
- * vowel's letters (`cure`, `awe`, `centre`) rather than spelling the onset (`lare`).
- */
-function partOfVowelLetters(letter: string | undefined, syllable: Syllable): boolean {
-  return letter !== undefined && VOWEL_PART_LETTERS.includes(letter) && syllable.onset.at(-1)?.sound !== letter;
-}
-
-/** A hard c or g before `re` (`acre`, `ogre`), which `er` would soften. */
-function hardLetterBeforeRe(letters: string, syllable: Syllable): boolean {
-  return /[cg]re$/.test(letters) && syllable.onset.at(-1)?.mannerOfArticulation === "stop";
-}
-
 /** The final e of a root whose last syllable ends in its vowel. */
-function readOpenFinalE(letters: string, syllable: Syllable): FinalERole {
-  const before = letters.at(-2);
-  if (before === "u") return "silent";
-  if (isVowelLetter(before) || !partOfVowelLetters(before, syllable)) return "vowel";
-  if (isVowelLetter(letters.at(-3))) return "silent";
-  if (before !== "r" || hardLetterBeforeRe(letters, syllable)) return "vowel";
-  return "rhotic";
+function readOpenFinalE(letters: string, lastOnset: Phoneme | undefined): FinalERole {
+  // The u still reads the vowel without the e: *argue*, *arguing*.
+  if (letters.endsWith("ue")) return "silent";
+  // The vowel's letters can run through an r or w before the e: *cure*, *awe*, *centre*, but not *lare*.
+  const partOfVowel = /[rw]e$/.test(letters) && lastOnset?.sound !== letters.at(-2);
+  if (!partOfVowel) return "vowel";
+  if (/[aeiouy].e$/.test(letters)) return "silent";
+  // Writing *er* would soften the hard c or g of *acre* and *ogre*.
+  const hardBeforeRe = /[cg]re$/.test(letters) && lastOnset?.mannerOfArticulation === "stop";
+  return letters.endsWith("re") && !hardBeforeRe ? "rhotic" : "vowel";
 }
 
-/**
- * The role of a root's final written e, read from its last letters and the
- * sounds of its final syllable; undefined when the root does not end in e or
- * its final syllable is unknown. A root that ends in a consonant sound has a
- * silent e, which may soften c or g. In an open final syllable the e is the
- * vowel's own letter, with two exceptions. After `u` it is silent, since the
- * `u` still reads the vowel without it (`argue`, `arguing`). When the vowel's
- * letters run through an r or w before it, it is silent after a vowel letter
- * (`cure`, `owe`) and the e of rhotic `re` after a consonant letter (`centre`).
- */
-export function readFinalE(written: string, finalSyllable: Syllable | undefined): FinalERole | undefined {
+/** What a root's final written e does, read from its last letters and its last syllable. */
+export function readFinalE(written: string, { onset, coda }: Syllable): FinalERole | undefined {
   const letters = written.toLowerCase();
-  if (!finalSyllable || !letters.endsWith("e")) return undefined;
-  const coda = finalSyllable.coda.at(-1);
-  if (coda) return softensLetter(letters, coda) ? "softening" : "silent";
-  return readOpenFinalE(letters, finalSyllable);
+  if (!letters.endsWith("e")) return undefined;
+  const last: Phoneme | undefined = coda.at(-1);
+  if (!last) return readOpenFinalE(letters, onset.at(-1));
+  return /[cg]e$/.test(letters) && ["sibilant", "affricate"].includes(last.mannerOfArticulation) ? "softening" : "silent";
 }
