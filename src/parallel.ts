@@ -46,9 +46,16 @@ interface Part {
   readonly reject: (error: Error) => void;
 }
 
+/** A worker starts from a file, and Node refuses `--input-type` in NODE_OPTIONS for one. */
+function workerEnv(): NodeJS.ProcessEnv | undefined {
+  const options = process.env.NODE_OPTIONS;
+  if (!options?.includes("--input-type")) return undefined;
+  return { ...process.env, NODE_OPTIONS: options.replace(/(^|\s)--input-type[=\s]\S+/g, "") };
+}
+
 function startWorker(config: LanguageConfig | undefined): Worker {
   const built = new URL("./parallel-worker.js", import.meta.url);
-  if (existsSync(built)) return new Worker(built, { workerData: config, execArgv: [] });
+  if (existsSync(built)) return new Worker(built, { workerData: config, execArgv: [], env: workerEnv() });
   // The repository's own tests and scripts run from the TypeScript source.
   const source = new URL("./parallel-worker.ts", import.meta.url).href;
   // Found from here, because the worker would look for it from the current directory.

@@ -139,7 +139,7 @@ try {
   for (const feature of process.argv.slice(2)) run(node, ["drive.mjs", feature], { cwd: consumer });
 
   run(node, ["packed-engines.mjs"], { cwd: consumer });
-  // Node would otherwise hand this option on to the pool's workers, which start from a file.
+  // The pool must keep this option from its workers, which start from a file.
   const env = { ...process.env, NODE_OPTIONS: "--input-type=module" };
   run(node, ["-e", readFileSync(join(consumer, "packed-engines.mjs"), "utf8")], { cwd: consumer, env });
   checkTypeScript(consumer);
