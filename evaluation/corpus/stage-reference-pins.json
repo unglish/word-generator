@@ -1,5 +1,4 @@
 {
-  "evaluation/corpus/stage-reference.py": "9015fd5a17883291e2b17b5893f53a921545ad17afd8b9e8e8dc928d62197714",
   "evaluation/corpus/root-coda-exclusions.json": "e8076811e7dd4a7a1a47daec6fd60284ee7bdd984e5765fb93cadd4c4ff08dbd",
   "data/cmu/ordinary/lengths.json": "1f7727464d9055cec8a3ac5583ada9f61c407a393661c9f19df7f6d361e21f6c",
   "evaluation/corpus/stage-transitions.json": "75fe41ad8afa9b39edb63d24e9d205c42f2af3614a746640f68129da1a1bacbc",

@@ -7,13 +7,11 @@ its output.
 ## Run
 
 ```sh
-npm run align:writer-roots -- \
-  --source "$CMU_SOURCE" --phase-one "$ROOT_JSON" --out /tmp/writer-alignment
+npm run align:writer-roots -- --out /tmp/writer-alignment
 ```
 
-The inputs are the ones the [writer real-word score](cmu-writer-real-word-score.md)
-takes, loaded and checked by the same code (`evaluation/corpus/writer-roots.ts`).
-The output directory must not exist. The tool writes two files into it:
+You need the tag `archive/pr-568`, which holds the roots. The output directory
+must not exist. The tool writes two files into it:
 
 - `aligned.jsonl`, the aligned corpus, one root per line. W4 fits from it,
   and the [archived rule report](fitted-writer.md#rule-report-archived) used
@@ -38,7 +36,7 @@ Each line is one aligned root, in population order:
   …]}
 ```
 
-- `fold` is `foldOf(spelling)` from `evaluation/corpus/real-word-score.ts`.
+- `fold` is `foldOf(spelling)` from `evaluation/corpus/folds.ts`.
   See [Folds](#folds) before holding one out.
 - The pairs cover every letter and every sound, in order. `letters` spell
   `sounds`.
@@ -159,10 +157,9 @@ them, the span probability and the boundary probability. The others:
 
 ### Limits
 
-`maxLetters` is 4 because `eigh`, `ough` and `augh` spell one sound.
-`maxSounds` is 2: one letter for two sounds covers `x` and `u`, and only the
-letter-name roots `q`, `w` and `x` need more. The report counts the roots each
-limit keeps and the pairs that reach it.
+Up to four letters spell one sound, because `eigh`, `ough` and `augh` do. One
+letter spells at most two sounds: that covers `x` and `u`, and only the
+letter-name roots `q`, `w` and `x` need more.
 
 ### Folds
 
@@ -237,10 +234,9 @@ vowel letter, as `t`=/eɪ/ in `ballet` does
 
 ## Report
 
-- **Coverage.** Every root that did not align, with the reason.
-- **Aligner.** The limits, the final shares, the span probability of six
-  check sound pairs, the boundary probability of eight check letter pairs,
-  and the trace.
+- **Coverage.** Every root that did not align.
+- **Aligner.** The span probability of six check sound pairs, the boundary
+  probability of eight check letter pairs, and the trace.
 - **Checks.** The 30 most frequent letter groups for ten sounds, the first
   40 roots sampled every 500 entries starting at index 0, the 30 rarest
   pairs that occur at least twice, and every pair that covers two sounds.

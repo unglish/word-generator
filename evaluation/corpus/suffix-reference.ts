@@ -1,9 +1,12 @@
-import { englishConfig } from "../../src/index.js";
+/** Count which suffixes follow each kind of root, for the table that chooses a suffix. */
 import { lexiconReference } from "../../src/config/data/american/lexicon-reference.js";
+import { inflectionContexts } from "../../src/core/morphology/inflection-model.js";
 import { withLengthKeys } from "../../src/core/morphology/inflections.js";
-import { suffixLift, type FittedSuffixes, type SuffixCounts } from "../../src/core/morphology/suffix-choice.js";
-import type { MappedRootRow } from "./fit-tables.js";
-import { hasSuffix, inflectionOf, readMappedRoots, rootContexts } from "./inflection-reference.js";
+import { suffixLift, type FittedSuffixes } from "../../src/core/morphology/suffix-choice.js";
+import { englishConfig } from "../../src/index.js";
+import { hash32 } from "./folds.js";
+import { tokensOf, type CorpusRoot } from "./roots.js";
+import { bumpIn, rows, sum, type Tallies, type Tally } from "./tallies.js";
 
 export interface SuffixObservation {
   suffix: string;
@@ -12,6 +15,7 @@ export interface SuffixObservation {
   contexts: string[];
 }
 
+const FOLDS = 5;
 /** Fold rows with fewer forms back into the broader context. */
 const MIN_FORMS = 3;
 /** The whole last syllable adds many rows, so keep the common ones, such as -tion. */
@@ -21,117 +25,106 @@ const MIN_NEVER_FORMS = 20;
 const VERB_SUFFIXES = ["ed", "ing"];
 /** 8 to 24 score within 0.01 bits of each other. */
 const PRIOR_PER_SUFFIX = 12;
-
 /** Too few forms to say which roots a suffix prefers, so it keeps its usual weight. */
 export const MIN_SUFFIX_FORMS = 20;
 
-// The reference counts -ation, -ition and -ution as -tion.
-const frequencies: Readonly<Record<string, number>> = lexiconReference.affixFrequencies;
-const measured = englishConfig.morphology!.suffixes.map(affix => affix.written)
-  .filter(written => Object.hasOwn(frequencies, written));
-const longestFirst = measured.filter(written => written !== "s").sort((a, b) => b.length - a.length);
+/** How often each of the generator's suffixes occurs. The reference counts -ation, -ition and -ution as -tion. */
+const measured: Readonly<Record<string, number>> = lexiconReference.affixFrequencies;
+export const suffixFrequencies: Readonly<Record<string, number>> = Object.fromEntries((englishConfig.morphology?.suffixes ?? [])
+  .filter(({ written }) => Object.hasOwn(measured, written)).map(({ written }) => [written, measured[written]]));
+const longestFirst = Object.keys(suffixFrequencies).filter(written => written !== "s").sort((a, b) => b.length - a.length);
+const prefixes = ["", "un", "re", "dis", "pre", "over", "out", "mis", "in", "im"];
 
-/** The generator suffix a surface ends in, or undefined for a bare or prefix-only form. */
+/**
+ * The generator suffix a word form ends in, or undefined for a bare or
+ * prefix-only form. The archived roots link each form to its stem, so -ed and
+ * -ing identify themselves. -s counts only if the stem explains the spelling,
+ * which excludes -ness, -less and -ous.
+ */
 export function suffixOf(stem: string, surface: string): string | undefined {
-  if (!hasSuffix(stem, surface)) return;
-  if (inflectionOf(stem, surface) === "s") return "s";
+  const isForm = (written: string) => prefixes.some(prefix => prefix + written === surface);
+  if (isForm(stem)) return undefined;
+  if (isForm(`${stem}s`) || isForm(`${stem}es`) || (stem.endsWith("y") && isForm(`${stem.slice(0, -1)}ies`))) return "s";
   // Industrial is industry + -al, but adverbial is adverb + -ial.
   return longestFirst.find(suffix => surface.endsWith(suffix) && !(stem.endsWith("y") && suffix.startsWith("i")
     && longestFirst.includes(suffix.slice(1))));
 }
 
-export function collectSuffixes(roots: readonly MappedRootRow[]): SuffixObservation[] {
+const STRESS_MARKS = { 0: undefined, 1: "ˈ", 2: "ˌ" } as const;
+
+/** What the generator looks a root up by: its length, its final stress and its last syllable. */
+function contextsOf({ spelling, syllables }: CorpusRoot): string[] {
+  const last = syllables.at(-1);
+  if (!last) throw new Error(`No syllable in ${spelling}.`);
+  const sounds = (slot: CorpusRoot["syllables"][number]["onset"]) => slot.map(({ sound }) => sound);
+  const contexts = inflectionContexts(syllables.length, STRESS_MARKS[last.stress], sounds(last.onset), [last.nucleus.sound], sounds(last.coda), true);
+  // Short and long roots can share a syllable (party, property), so count it by length only.
+  return withLengthKeys(contexts, syllables.length).filter(key => !/^syllable [PSU] /.test(key));
+}
+
+export function collectSuffixes(roots: readonly CorpusRoot[]): SuffixObservation[] {
   return roots.flatMap(root => {
-    const { length, fold, ...rest } = rootContexts(root);
-    // Short and long roots can share a syllable (party, property), so count it by length only.
-    const contexts = withLengthKeys(rest.contexts, length).filter(key => !/^syllable [PSU] /.test(key));
-    return root.surfaces.flatMap(({ spelling }) => {
-      const suffix = suffixOf(root.source.spelling, spelling);
+    const contexts = contextsOf(root);
+    const fold = hash32(tokensOf(root).join(" ")) % FOLDS;
+    return root.surfaces.flatMap(surface => {
+      const suffix = suffixOf(root.spelling, surface);
       return suffix ? [{ suffix, fold, contexts }] : [];
     });
   });
 }
 
-/** `measuredFrequencies` counts each suffix in the whole reference, which `rows` may be a part of. */
-export function fitSuffixes(rows: readonly SuffixObservation[], measuredFrequencies = frequencies): FittedSuffixes {
-  const totals: Record<string, number> = {};
-  for (const { suffix } of rows) {
-    if (measuredFrequencies[suffix] >= MIN_SUFFIX_FORMS) totals[suffix] = (totals[suffix] ?? 0) + 1;
+/** `frequencies` counts each suffix in the whole reference, which `observations` may be a part of. */
+export function fitSuffixes(observations: readonly SuffixObservation[], frequencies = suffixFrequencies): FittedSuffixes {
+  const totals: Tally = new Map();
+  const contexts: Tallies = new Map();
+  for (const { suffix, contexts: keys } of observations) {
+    if (!(frequencies[suffix] >= MIN_SUFFIX_FORMS)) continue;
+    totals.set(suffix, (totals.get(suffix) ?? 0) + 1);
+    for (const key of keys) bumpIn(contexts, key, suffix);
   }
-  const contexts = new Map<string, Record<string, number>>();
-  for (const { suffix, contexts: keys } of rows) {
-    if (!totals[suffix]) continue;
-    for (const key of keys) {
-      const row = contexts.get(key) ?? {};
-      row[suffix] = (row[suffix] ?? 0) + 1;
-      contexts.set(key, row);
-    }
-  }
-  const size = (row: SuffixCounts) => Object.values(row).reduce((sum, n) => sum + n, 0);
-  const sorted = <T>(entries: [string, T][]) => Object.fromEntries(entries.sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0));
-  const kept = [...contexts].filter(([key, row]) => size(row) >= (key.startsWith("syllable ") ? MIN_SYLLABLE_FORMS : MIN_FORMS));
-  const never = kept.filter(([key, row]) => /^(rime|syllable) /.test(key) && size(row) >= MIN_NEVER_FORMS
-    && !VERB_SUFFIXES.some(suffix => row[suffix]));
+  const counts = (row: Tally) => rows(row, count => count);
+  const select = (isKept: (key: string, forms: number, row: Tally) => boolean): Tallies =>
+    new Map([...contexts].filter(([key, row]) => isKept(key, sum(row.values()), row)));
   return {
     priorPerSuffix: PRIOR_PER_SUFFIX,
-    totals: sorted(Object.entries(totals)),
-    contexts: sorted(kept.map(([key, row]) => [key, sorted(Object.entries(row))])),
-    never: sorted(never.map(([key]) => [key, VERB_SUFFIXES])),
+    totals: counts(totals),
+    contexts: rows(select((key, forms) => forms >= (key.startsWith("syllable ") ? MIN_SYLLABLE_FORMS : MIN_FORMS)), counts),
+    never: rows(select((key, forms, row) => /^(rime|syllable) /.test(key) && forms >= MIN_NEVER_FORMS
+      && !VERB_SUFFIXES.some(suffix => row.has(suffix))), () => VERB_SUFFIXES),
   };
 }
 
-/** Held-out bits per suffixed form. Lower is better. */
-export function scoreSuffixes(
-  rows: readonly SuffixObservation[], keep: (key: string) => boolean = () => true, measuredFrequencies = frequencies,
-): number {
-  let bits = 0;
-  for (let fold = 0; fold < 5; fold++) {
-    const model = fitSuffixes(rows.filter(row => row.fold !== fold), measuredFrequencies);
-    const all = Object.values(model.totals).reduce((sum, n) => sum + n, 0);
-    const scores = new Map<string, number>();
-    for (const { suffix, fold: held, contexts } of rows) {
-      if (held !== fold) continue;
-      const keys = contexts.filter(keep);
-      const id = [suffix, ...keys].join("|");
-      let score = scores.get(id);
-      if (score === undefined) {
-        // A suffix absent from training gets the share of half an observation,
-        // and one ruled out by `never` keeps a thousandth of its usual share.
-        const overall = (model.totals[suffix] ?? 0.5) / all;
-        score = -Math.log2(overall * (suffixLift(model, keys)(suffix) || 1e-3));
-        scores.set(id, score);
-      }
-      bits += score;
+/** Held-out bits per suffixed form, with the contexts or from the totals alone. Lower is better. */
+export function scoreSuffixes(observations: readonly SuffixObservation[], frequencies = suffixFrequencies) {
+  const bits = { overall: 0, fitted: 0 };
+  for (let fold = 0; fold < FOLDS; fold++) {
+    const model = fitSuffixes(observations.filter(row => row.fold !== fold), frequencies);
+    const all = sum(Object.values(model.totals));
+    for (const { suffix, contexts } of observations.filter(row => row.fold === fold)) {
+      // A suffix absent from training gets the share of half an observation,
+      // and one ruled out by `never` keeps a thousandth of its usual share.
+      const share = (model.totals[suffix] ?? 0.5) / all;
+      bits.overall -= Math.log2(share);
+      bits.fitted -= Math.log2(share * (suffixLift(model, contexts)(suffix) || 1e-3));
     }
   }
-  return bits / rows.length;
+  return { overall: bits.overall / observations.length, fitted: bits.fitted / observations.length };
 }
 
 /** The table as its file holds it: one context per line. */
 export function formatSuffixes({ source, digest }: { source: string; digest: string }, model: FittedSuffixes): string {
-  const rows = (counts: object) => Object.entries(counts).map(([key, row]) => `    ${JSON.stringify(key)}: ${JSON.stringify(row)}`);
+  const lines = (table: object) => Object.entries(table).map(([key, row]) => `    ${JSON.stringify(key)}: ${JSON.stringify(row)}`).join(",\n");
   return `{
   "source": ${JSON.stringify(source)},
   "digest": ${JSON.stringify(digest)},
   "priorPerSuffix": ${model.priorPerSuffix},
   "totals": ${JSON.stringify(model.totals)},
   "contexts": {
-${rows(model.contexts).join(",\n")}
+${lines(model.contexts)}
   },
   "never": {
-${rows(model.never!).join(",\n")}
+${lines(model.never ?? {})}
   }
 }
 `;
-}
-
-/** Every suffix total must match the generator's own frequency table. */
-export function readSuffixReference() {
-  const { source, digest, roots } = readMappedRoots();
-  const observations = collectSuffixes(roots);
-  for (const written of measured) {
-    const count = observations.filter(row => row.suffix === written).length;
-    if (count !== frequencies[written]) throw new Error(`Unexpected -${written} count: ${count}, not ${frequencies[written]}`);
-  }
-  return { source, digest, observations };
 }

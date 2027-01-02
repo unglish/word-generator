@@ -8,14 +8,10 @@ spelling. The score needs no generated sounds, so it isolates the writer.
 ## Run
 
 ```sh
-npm run score:writer-real-words -- \
-  --source "$CMU_SOURCE" --phase-one "$ROOT_JSON" --out /tmp/writer-score.md
+npm run score:writer-real-words -- --out /tmp/writer-score.md
 ```
 
-`CMU_SOURCE` is the pinned `cmudict.dict` and `ROOT_JSON` is the Phase 1 root
-ledger. Build the ledger as [the root reference](cmu-root-reference.md#reproduce)
-describes. Both are checked against their pins, and the mapped roots are checked
-against the audited root-pair census before any scoring. `--replicates N`
+You need the tag `archive/pr-568`, which holds the roots. `--replicates N`
 (odd, default 5) sets how many writer seeds each root gets. `--writer ID` scores
 another registered writer on the same English data; the default is the writer
 `englishConfig` names. The output file must not exist.
@@ -29,15 +25,14 @@ the repository; put the numbers in the PR description and archive tag
 - **Roots.** The 20,851 audited roots behind the
   [syllabified reference](cmu-syllabified-reference.md), one vote each, with
   their first CMU pronunciation.
-- **Syllables.** `audited-min3`, from `evaluation/corpus/syllabified-reference.ts`.
-- **Sounds.** The `cmu-legacy-english-v2` adapter with the E2 fitting identity
-  from `fitIdentity`: AH0 is /ə/, AH1 and AH2 are /ʌ/, every ER is /ɚ/, OW is
+- **Syllables.** `audited-min3`, from `evaluation/corpus/roots.ts`.
+- **Sounds.** As `readPhone` in `evaluation/corpus/roots.ts` maps them: AH0 is /ə/, AH1 and AH2 are /ʌ/, every ER is /ɚ/, OW is
   /əʊ/. CMU stress 1 and 2 become primary and secondary stress. A one-syllable
   root takes primary stress, as every generated monosyllable does.
 - **Reduced vowels.** An AH0 reaches the writer as an unstressed /ə/. The report
   splits roots with and without an /ə/ nucleus. What a writer should see for a
   reduced vowel is exploration WX3.
-- **Writer.** `createRootSpeller` in `evaluation/corpus/real-word-writer.ts` is
+- **Writer.** `createRootSpeller` in `evaluation/corpus/real-word-score.ts` is
   the tool's only call into the writer. It builds the writer the config names
   through the [writer seam](writer-seam.md) and spells a bare lexical root,
   without root selection, affixes or the root rime check. A writer call that

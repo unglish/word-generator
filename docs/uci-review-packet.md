@@ -212,7 +212,7 @@ stress. A missing flanking vowel is recorded as `null`. These slots require
 no decision about which syllable owns a medial consonant.
 
 Rebuild the Phase 1 ledger at its pinned revision and run the independent
-verifier. Then run this command from the current checkout. It verifies the
+verifier. Then run this command from a checkout of the tag `archive/pr-568`. It verifies the
 ledger identity, terminal-coda exclusions and projection, and writes raw
 integer counts without applying the fitted generator length weights.
 [Ledger inputs and instructions](cmu-root-reference.md#reproduce)

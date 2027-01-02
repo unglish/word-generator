@@ -23,6 +23,8 @@ This directory contains design notes, diagnostics workflows, and tuning docs.
 - [`stage-random-streams.md`](./stage-random-streams.md): how each generation
   stage gets its own random stream from a per-word key.
 - [`attested-codas.md`](./attested-codas.md): attested coda cluster references.
+- [`cmu-references.md`](./cmu-references.md): counts the pinned CMU dictionary by
+  length, phone, transition and score.
 - [`experiments.md`](./experiments.md): where PR evidence lives (PR descriptions
   and `archive/pr-<number>` tags, not `main`), and experiments closed without
   merging with their measured outcomes.
@@ -50,16 +52,12 @@ This directory contains design notes, diagnostics workflows, and tuning docs.
   American ones.
 - [British roots](british-roots.md) explains where the British tables come from,
   how to rebuild them, and what they get wrong.
-- [English inflections](english-inflections.md) explains how to try and rebuild
-  the experimental English table.
 - [Fitted suffixes](fitted-suffixes.md) explains how English chooses a suffix by
   the root it attaches to.
 - [Second suffixes](second-suffixes.md) explains how words like *painters* get two
   suffixes.
 - [Fitted inflections](fitted-inflections.md) shows how to choose among a few
   suffixes with a custom table and read its trace.
-- [Inflection reference](inflection-reference.md) explains how to measure suffix
-  choice by root ending and stress in the audited dictionary.
 - [`sound-sequences.md`](./sound-sequences.md): ranks the sound sequences the
   generator's roots hold far more often than the dictionary's roots.
 - [`e2-vowel-neighbor-fitting.md`](./e2-vowel-neighbor-fitting.md): E2 fitting tool,

@@ -55,12 +55,12 @@ has no `fittedStress`.
 ## Regenerate the table
 
 ```sh
-npm run fit:stress-table -- --source "$CMU_SOURCE" --phase-one "$ROOT_JSON"
+npm run fit:stress-table
 ```
 
-The inputs are the ones the [writer alignment](cmu-writer-alignment.md) takes.
-The command runs the aligner once and overwrites
-`src/config/data/american/fitted-stress-v1.json` (`--out` writes it elsewhere). Two runs
+You need the tag `archive/pr-568`, which holds the roots. The command runs the
+[aligner](cmu-writer-alignment.md) once and overwrites
+`src/config/data/american/fitted-stress-v1.json` (`--out-dir` writes it elsewhere). Two runs
 on the same commit give byte-identical files. Rerun it whenever the aligner or
 a rule that leaves roots out changes.
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { fitStressTable, NO_PRIMARY_RULE, ONE_SYLLABLE_RULE, SEVERAL_PRIMARIES_RULE } from "../corpus/stress-fit.js";
-import type { AlignedPair, AlignedRoot, AlignedSound } from "../corpus/writer-alignment-corpus.js";
+import type { AlignedPair, AlignedRoot, AlignedSound } from "../corpus/aligned-corpus.js";
 import { LEFT_OUT_RULE } from "../corpus/writer-fit.js";
 
 const LEVELS = { P: "primary", S: "secondary", U: "unstressed" } as const;

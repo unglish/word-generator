@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
-  PSEUDOCOUNT, formatRanking, matchSyllableCounts, onsetInventory, rankSequences, resyllabify, rootFromAligned, sequencesOf, type SoundRoot, type SoundSyllable,
+  PSEUDOCOUNT, formatRanking, matchSyllableCounts, rankSequences, resyllabify, rootFromCorpus, sequencesOf, type SoundRoot, type SoundSyllable,
 } from "../corpus/sound-sequences.js";
-import type { AlignedRoot } from "../corpus/writer-alignment-corpus.js";
+import { onsetInventory } from "../corpus/roots.js";
+import { corpusRoots } from "./corpus-fixtures.js";
 
 // Made-up phoneme ids: the module knows no sound by name.
 const sounds = (text: string) => text.split(" ").filter(Boolean);
@@ -29,15 +30,13 @@ describe("sequencesOf", () => {
 
   it("counts a sequence once per root", () => {
     const ranking = rankSequences([], [root("tata", syllable("t", "a", ""), syllable("t", "a", ""))], 1);
-    expect(ranking.rows.find((row) => row.sequence === "t a")?.generated.roots).toBe(1);
+    expect(ranking.rows.find((row) => row.sequence === "t a")?.generated).toHaveLength(1);
   });
 });
 
 describe("resyllabify", () => {
-  const starts = (onset: string, count: number) => Array.from({ length: count }, (_, i) => root(`${onset}${i}`, syllable(onset, "a", "")));
-
   it("admits an onset that starts enough roots, and always the empty onset", () => {
-    const onsets = onsetInventory([...starts("s p", 3), ...starts("p", 2)], 3);
+    const onsets = onsetInventory(["s p", "p", "s p", "p", "s p"]);
     expect([...onsets].sort()).toEqual(["", "s p"]);
   });
 
@@ -52,17 +51,10 @@ describe("resyllabify", () => {
   });
 });
 
-describe("rootFromAligned", () => {
-  it("groups the corpus's sounds by syllable and slot, with each syllable's stress", () => {
-    const sound = (value: string, syllableIndex: number, slot: "onset" | "nucleus" | "coda", stress: "primary" | "unstressed") =>
-      ({ sound: value, token: value.toUpperCase(), syllable: syllableIndex, slot, stress, edge: syllableIndex ? "final" : "initial" } as const);
-    const record: AlignedRoot = { spelling: "taxi", fold: 0, pairs: [
-      { letters: "t", sounds: [sound("t", 0, "onset", "primary")] },
-      { letters: "a", sounds: [sound("a", 0, "nucleus", "primary")] },
-      { letters: "x", sounds: [sound("k", 0, "coda", "primary"), sound("s", 1, "onset", "unstressed")] },
-      { letters: "i", sounds: [sound("i", 1, "nucleus", "unstressed")] },
-    ] };
-    expect(rootFromAligned(record)).toEqual(root("taxi", syllable("t", "a", "k", true), syllable("s", "i", "")));
+describe("rootFromCorpus", () => {
+  it("keeps the corpus's syllables, and marks primary and secondary stress alike", () => {
+    const [taxi] = corpusRoots({ taxi: "T AE1 K S IY2" });
+    expect(rootFromCorpus(taxi)).toEqual(root("taxi", syllable("t", "æ", "k s", true), syllable("", "i:", "", true)));
   });
 });
 
@@ -81,13 +73,13 @@ describe("rankSequences", () => {
     const ratio = (generatedCount: number, dictionaryCount: number) =>
       ((generatedCount + PSEUDOCOUNT) / generated.length) / ((dictionaryCount + PSEUDOCOUNT) / dictionary.length);
     const ka = ranking.rows.find((row) => row.sequence === "# k a")!;
-    expect(ka.dictionary.roots).toBe(0);
+    expect(ka.dictionary).toEqual([]);
     expect(ka.ratio).toBeCloseTo(ratio(3, 0));
     expect(ranking.rows.find((row) => row.sequence === "# p a")!.ratio).toBeCloseTo(ratio(4, 2));
     expect(ranking.rows.map((row) => row.sequence)).toEqual([
       "# k", "# k a", "k a", "k a #", "# p", "# p a", "p a", "p a #", "a #", "# t", "# t a", "t a", "t a #",
     ]);
-    expect(ka.generated.examples).toEqual(["g-ka0", "g-ka1", "g-ka2"]);
+    expect(formatRanking(ranking, 2)[3]).toContain("| g-ka0; g-ka1; g-ka2 |  |");
   });
 
   it("compares with the dictionary at the sample's syllable counts", () => {
@@ -102,7 +94,7 @@ describe("rankSequences", () => {
     ]);
     const ranking = rankSequences(dictionary, generated, 1);
     const an = ranking.rows.find((row) => row.sequence === "a n")!;
-    expect(an.dictionary.roots).toBe(10);
+    expect(an.dictionary).toHaveLength(10);
     expect(an.matchedRoots).toBeCloseTo(30);
     expect(an.ratio).toBeCloseTo((60.5 / 80) / (30.5 / 40));
   });

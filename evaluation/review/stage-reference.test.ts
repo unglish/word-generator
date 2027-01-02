@@ -8,9 +8,8 @@ const root = resolve(import.meta.dirname, "../..");
 const readJson = (file: string) => JSON.parse(readFileSync(resolve(root, file), "utf8"));
 const pins: Record<string, string> = readJson("evaluation/corpus/stage-reference-pins.json");
 
-it("pins the builder, its coda, length and transition inputs, and both generated stage references", () => {
+it("pins the coda, length and transition inputs and both generated stage references", () => {
   expect(Object.keys(pins)).toEqual([
-    "evaluation/corpus/stage-reference.py",
     "evaluation/corpus/root-coda-exclusions.json",
     "data/cmu/ordinary/lengths.json",
     "evaluation/corpus/stage-transitions.json",

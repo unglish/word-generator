@@ -1,13 +1,12 @@
 import { readFile } from "node:fs/promises";
 import { describe, expect, it } from "vitest";
-import { spelledSounds, splitOf, toBritishRoots } from "../corpus/british-roots.js";
-import { dictionaryForm, learnSounds, lineUp } from "../corpus/british-sounds.js";
-import { BRITFONE, parseBritfone, parseVarcon, VARCON, type SpokenSound } from "../corpus/british-sources.js";
-import type { MappedRootRow } from "../corpus/fit-tables.js";
+import { spelledSounds, type AlignedRoot } from "../corpus/aligned-corpus.js";
+import { toBritishRoots } from "../corpus/british-roots.js";
+import { dictionaryForm, learnSounds, lineUp, type SpokenSound } from "../corpus/british-sounds.js";
+import { BRITFONE, parseBritfone, parseVarcon, VARCON } from "../corpus/british-sources.js";
 import { countRootShapes } from "../corpus/root-shapes.js";
-import { AUDITED_ROOT_PINS } from "../corpus/syllabified-population.js";
-import { mapCmuTokens } from "../corpus/variety-adapter.js";
-import type { AlignedRoot } from "../corpus/writer-alignment-corpus.js";
+import { ROOT_PINS, tokensOf } from "../corpus/roots.js";
+import { corpusRoots, unsplitRoot } from "./corpus-fixtures.js";
 
 const MARKS = ["", "ˈ", "ˌ"];
 const say = (sounds: readonly SpokenSound[]) => sounds.map(({ sound, stress }) => `${MARKS[stress]}${sound}`).join(" ");
@@ -169,37 +168,33 @@ describe("learning the sounds of words Britfone lacks", () => {
   });
 });
 
-/** An American root row, and the same root with its letters matched to its sounds. */
-function american(spelling: string, tokens: string, letters: string, forms: string[] = []) {
-  const row: MappedRootRow = {
-    source: { line: 1, label: spelling, spelling }, phones: mapCmuTokens(tokens.split(" ")),
-    surfaces: [spelling, ...forms].map((surface, line) => ({ line, spelling: surface, stem: spelling })),
-  };
+/** An American root, and the same root with its letters matched to its sounds. */
+function american(spelling: string, tokens: string, letters: string, ...forms: string[]) {
   const aligned: AlignedRoot = {
     spelling, fold: 0, pairs: letters.split(" ").map((group, at) =>
       ({ letters: group, sounds: [{ sound: "", token: tokens.split(" ")[at], syllable: 0, slot: "onset", stress: "primary", edge: "only" }] })),
   };
-  return { row, aligned };
+  return { root: unsplitRoot(spelling, tokens, ...forms), aligned };
 }
 
 describe("the British roots", () => {
   const words = [
-    american("color", "K AH1 L ER0", "c o l or", ["colors"]),
+    american("color", "K AH1 L ER0", "c o l or", "colors"),
     american("lot", "L AA1 T", "l o t"),
-    american("dot", "D AA1 T", "d o t", ["dots", "dotted"]),
+    american("dot", "D AA1 T", "d o t", "dots", "dotted"),
     american("the", "DH AH0", "th e"),
     american("did", "D IH1 D", "d i d"),
     american("aluminum", "AH0 L UW1 M AH0 N AH0 M", "a l u m i n u m"),
     american("just", "JH AH1 S T", "j u s t"),
   ];
-  const { roots, examples } = toBritishRoots(words.map(({ row }) => row), words.map(({ aligned }) => aligned), {
+  const { roots, examples } = toBritishRoots(words.map(({ root }) => root), words.map(({ aligned }) => aligned), {
     britfone: parseBritfone([
       "COLOR, k ˈɐ l ə", "COLOUR, k ˈɐ l ə", "LOT, l ˈɒ t", "THE(1), ð ə", "DID(1), d ɪ d", "DID(2), d ˈɪ d",
       "ALUMINUM, ə l ˈuː m ɪ n ə m", "ALUMINIUM, ˌæ l j ʊ m ˈɪ n ɪə m", "JUST(1), dʒ ə s t", "JUST(2), dʒ ˈɐ s t",
     ].join("\n")),
     spellings: new Map([["color", "colour"], ["aluminum", "aluminium"]]),
   });
-  const phones = (at: number) => roots[at].row.phones.map(({ raw }) => raw).join(" ");
+  const phones = (at: number) => tokensOf(roots[at].root).join(" ");
 
   it("spells and says each root the British way, from Britfone or from what it teaches", () => {
     expect(roots.map(({ spelling, from }) => [spelling, from])).toEqual([
@@ -223,28 +218,26 @@ describe("the British roots", () => {
     expect(say(examples[4].counterparts.flat())).toBe("ə l ˈu m ɪ n ə m");
   });
 
-  it("keeps the American row's name and forms, and splits its British sounds into syllables", () => {
-    expect(roots[0].row.source.spelling).toBe("color");
-    expect(roots[0].row.surfaces.map(({ spelling }) => spelling)).toEqual(["color", "colors"]);
-    expect(splitOf(roots[2].row)).toEqual([{ onset: [0], nucleus: [1], coda: [2] }]);
-    const [input] = spelledSounds("dot", roots[2].row);
-    expect(input).toMatchObject({ letters: "dot", syllableCount: 1 });
-    expect(input.sounds.map(({ sound, slot, stress }) => `${sound} ${slot} ${stress}`))
+  it("keeps the American root's name and forms, and splits its British sounds into syllables", () => {
+    expect(roots[0].root).toMatchObject({ spelling: "color", surfaces: ["color", "colors"] });
+    const { letters, sounds } = spelledSounds(roots[2].root);
+    expect(letters).toBe("dot");
+    expect(sounds.map(({ sound, slot, stress }) => `${sound} ${slot} ${stress}`))
       .toEqual(["d onset primary", "ɒ nucleus primary", "t coda primary"]);
     // The aligner takes the only syllable of a word as its primary one, even in "the".
-    expect(spelledSounds("the", roots[3].row)[0].sounds.map(({ stress }) => stress)).toEqual(["primary", "primary"]);
+    expect(spelledSounds(roots[3].root).sounds.map(({ stress }) => stress)).toEqual(["primary", "primary"]);
   });
 
   it("counts root shapes by word form, with the syllable shares it is given", () => {
-    const rows = [...roots.slice(0, 5).map(({ row }) => row), american("idea", "AY0 D IY1 AH0", "i d e a").row];
-    const shapes = countRootShapes(rows, { rootLengths: { 1: { 1: 30 }, 2: { 1: 30, 2: 20 }, 4: { 3: 20 } } });
+    const counted = [...roots.slice(0, 5).map(({ root }) => root), ...corpusRoots({ idea: "AY0 D IY1 AH0" })];
+    const shapes = countRootShapes(counted, { rootLengths: { 1: { 1: 30 }, 2: { 1: 30, 2: 20 }, 4: { 3: 20 } } });
     // Six one-syllable forms: "the" has two sounds, and "lot", "did" and the three forms of "dot" have three.
     expect(shapes.rootLengths).toEqual({ 2: { 1: 10 }, 3: { 1: 50 }, 4: { 3: 20 }, 5: { 2: 20 } });
     expect(shapes.finalCodaCounts).toEqual({ r: 2, t: 4, d: 1 });
     expect(shapes.finalCodaLengths).toEqual({ 1: { 2: [[0, 1]], 3: [[1, 5]] }, 2: { 5: [[1, 2]] }, 3: { 4: [[0, 1]] } });
     expect(shapes.initialOnsetLengths).toEqual({ 2: { 5: { 1: [[1, 2]] } }, 3: { 4: { 0: [[0, 1]] } } });
     expect(shapes.vowelPairs).toEqual({ 2: { 1: { "": 2 } }, 3: { 1: { 2: 1 } } });
-    expect(() => countRootShapes(rows, { rootLengths: { 3: { 1: 1, 3: 1 } } })).toThrow("No solved share for roots of 2 syllables.");
+    expect(() => countRootShapes(counted, { rootLengths: { 3: { 1: 1, 3: 1 } } })).toThrow("No solved share for roots of 2 syllables.");
   });
 });
 
@@ -256,6 +249,6 @@ it("ships tables fitted from the pinned sources and from one set of roots", asyn
   expect(suffixes.digest).toBe(engine.source.mappedRootsDigest);
   const { alignedDigest } = spelled[0].source;
   for (const { source } of spelled) {
-    expect(source).toMatchObject({ ...AUDITED_ROOT_PINS, britfone: BRITFONE.sha256, varcon: VARCON.sha256, alignedDigest });
+    expect(source).toMatchObject({ ...ROOT_PINS, britfone: BRITFONE.sha256, varcon: VARCON.sha256, alignedDigest });
   }
 });

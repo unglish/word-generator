@@ -152,6 +152,11 @@ different denominators.
 
 ## Rebuild
 
+Run this from a checkout of the tag `archive/pr-568`, which holds the tools and
+the roots they produced. The tables in `src/config/data` are fitted from those
+roots, `evaluation/experiments/x5-syllabified-root-reference/run/mapped-roots.jsonl.gz`.
+`evaluation/corpus/roots.ts` reads and splits them.
+
 ```sh
 node --import tsx evaluation/corpus/syllabified-reference-cli.ts \
   --source /tmp/cmudict.dict --phase-one /tmp/root.json \

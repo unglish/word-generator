@@ -298,7 +298,6 @@ A typical tuning session:
 |--------|---------|
 | `scripts/analyze-cmu-phonemes.mjs` | Canonical 2M phoneme analysis and report generation |
 | `scripts/phoneme-length-dist.ts` | Manual acceptance check for top-down phoneme-length targeting |
-| `scripts/build-cmu-phoneme-baseline.mjs` | Create a new versioned phone reference from explicit pinned source/policy/units; see [builder contract](docs/cmu-phoneme-builder.md) |
 | `scripts/analyze-cmu-trigrams.mjs` | Trigram monitoring report (non-blocking for phoneme-first cycle) |
 | `scripts/sync-demo-cmu-baselines.mjs` | Sync/check `demo/cmuBaselines.js` against `memory` baselines |
 | `src/core/phoneme-quality.test.ts` | Phoneme guardrail test gates |
@@ -311,10 +310,7 @@ should rely on committed baselines and config, not on `data/cmudict-0.7b.txt`.
 | Script | Classification | Notes |
 |--------|----------------|-------|
 | `scripts/phoneme-length-dist.ts` | keep and repair | Normal verification; now compares generated output to committed top-down targets. |
-| `scripts/build-cmu-phoneme-baseline.mjs` | explicit source-regeneration | Requires pinned raw source and a fresh output path; no fallback or overwrite. Existing analyzer/demo baselines are not migrated. |
-| `scripts/build-cmu-baseline.ts` | explicit source-regeneration | Creates a fresh versioned length reference from pinned source/policy/entry units; see [builder contract](docs/cmu-length-builder.md). Existing analyzer inputs are not migrated. |
-| `scripts/generate-bigram-table.ts` | explicit reference construction | Requires pinned CMU source, policy, units and a fresh output path; creates a versioned native/base phone-transition artifact. Does not download or replace the active scorer table. See `docs/cmu-transition-builder.md`. |
-| `scripts/generate-baseline.ts` | explicit score-reference construction | Requires pinned source, policy, base projection, historical scorer profile and fresh output; preserves the active score baseline and gates. See `docs/cmu-score-reference.md`. Not required for normal verification. |
+| `evaluation/corpus/cmu-references.ts` | explicit reference construction | Counts the pinned CMU dictionary by length, phone, transition or score into a new file. Replaces no analyzer, scorer or gate input. See [CMU references](docs/cmu-references.md). |
 | `scripts/full-cmu-baseline.ts` | remove | Stale duplicate of the phonotactic baseline flow with no active references. |
 
 ## Phoneme Guardrail Ratchet

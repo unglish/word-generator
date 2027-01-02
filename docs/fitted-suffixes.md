@@ -36,7 +36,7 @@ suffix, the rows used, and the planned suffix's share before and after.
 
 With the tag `archive/pr-568` available locally, `npm run fit:suffixes` rebuilds
 [the table](../src/config/data/american/fitted-suffixes-v1.json) from the 20,778
-suffixed forms behind the [inflection reference](inflection-reference.md). Every
+suffixed forms of the [audited roots](cmu-root-reference.md). Every
 suffix count must match the
 [lexicon reference](../src/config/data/american/lexicon-reference.ts).
 

@@ -1,13 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { englishConfig } from "../../src/config/english.js";
-import { foldOf, rootSyllables } from "../corpus/real-word-score.js";
-import { inferSyllables, onsetInventories } from "../corpus/syllabified-reference.js";
-import { mapCmuTokens } from "../corpus/variety-adapter.js";
-import { ALIGNMENT_LIMITS, fitAligner, swapMayStart } from "../corpus/writer-alignment.js";
-import {
-  alignRoots, edgeOf, formatAlignedCorpus, formatAlignmentReport, hasAlignment, rootSounds, showRoot, type AlignedRoot,
-} from "../corpus/writer-alignment-corpus.js";
-import type { WriterRoot } from "../corpus/writer-roots.js";
+import { formatAlignmentReport } from "../corpus/align-report.js";
+import { alignRoots, formatAlignedCorpus, spelledSounds, type AlignedRoot } from "../corpus/aligned-corpus.js";
+import { foldOf } from "../corpus/folds.js";
+import { soundKey } from "../corpus/roots.js";
+import { swapMayStart } from "../corpus/writer-alignment.js";
+import { corpusRoots } from "./corpus-fixtures.js";
 
 // Plain one-letter spellings are common and each doubled consonant follows several vowels,
 // so the data says the extra letter belongs to the consonant. `al` spells /ɔ/ in talk, but `a` and
@@ -26,24 +23,12 @@ const FIXTURE: Record<string, string> = {
   all: "AO1 L", ball: "B AO1 L", call: "K AO1 L", tall: "T AO1 L", talk: "T AO1 K",
   x: "EH1 K S",
 };
-const tokens = Object.fromEntries(Object.entries(FIXTURE).map(([spelling, text]) => [spelling, text.split(" ")]));
-const inventories = onsetInventories([], Object.values(tokens).map(mapCmuTokens), () => false);
-const phonemes = new Map(englishConfig.phonology.phonemes.map(phoneme => [phoneme.sound, phoneme]));
-
-function writerRoot(spelling: string): WriterRoot {
-  const phones = mapCmuTokens(tokens[spelling]);
-  const analysis = inferSyllables(phones, "audited-min3", inventories);
-  if (analysis.status !== "inferred") throw new Error(`${spelling} does not syllabify`);
-  const input = rootSyllables(phones, analysis, sound => phonemes.get(sound));
-  if (input.status !== "mapped") throw new Error(`${spelling} does not map`);
-  return { spelling, phones, indices: analysis.syllables, syllables: input.syllables };
-}
-
-const inputs = Object.keys(FIXTURE).map(spelling => rootSounds(writerRoot(spelling)));
-const model = fitAligner(inputs);
-const { aligned, unaligned } = alignRoots(inputs, model);
+const roots = corpusRoots(FIXTURE);
+const inputs = roots.map(spelledSounds);
+const alignment = alignRoots(roots);
+const { aligner, aligned, unaligned } = alignment;
 const recordOf = (spelling: string) => aligned.find(root => root.spelling === spelling)!;
-const short = (root: AlignedRoot) => root.pairs.map(pair => `${pair.letters}=${pair.sounds.map(({ sound }) => sound).join(" ")}`).join(" ");
+const short = (root: AlignedRoot) => root.pairs.map(pair => `${pair.letters}=${soundKey(pair.sounds)}`).join(" ");
 
 describe("writer alignment", () => {
   it("attaches silent letters to a group, lets one letter spell two sounds and reads -le as /ə l/", () => {
@@ -61,35 +46,34 @@ describe("writer alignment", () => {
     expect(short(recordOf("ball"))).toBe("b=b a=ɔ ll=l");
     expect(short(recordOf("call"))).toBe("c=k a=ɔ ll=l");
     expect(short(recordOf("cotton"))).toBe("c=k o=ɑ tt=t o=ə n=n");
-    expect(model.boundaryProbability.get("ll")).toBeLessThan(0.01);
+    expect(aligner.letterBoundary("ll")).toBeLessThan(0.01);
   });
 
   it("learns which adjacent sounds one letter spells together", () => {
     // /k s/ is `x` in box, fox, ox and taxi; /ɑ t/ never shares a letter, so `o` and `t` stay apart.
-    expect(model.spanProbability.get("k s")).toBeGreaterThan(0.99);
-    expect(model.spanProbability.get("ɑ t")).toBeLessThan(1e-6);
+    expect(aligner.sharedLetter("k s")).toBeGreaterThan(0.99);
+    expect(aligner.sharedLetter("ɑ t")).toBeLessThan(1e-6);
   });
 
   it("covers every letter and every sound, in order, each sound with its own place in the root", () => {
     for (const root of aligned) {
       const input = inputs.find(row => row.letters === root.spelling)!;
       expect(root.pairs.map(pair => pair.letters).join("")).toBe(root.spelling);
-      expect(root.pairs.flatMap(pair => pair.sounds))
-        .toEqual(input.sounds.map(sound => ({ ...sound, edge: edgeOf(sound.syllable, input.syllableCount) })));
+      expect(root.pairs.flatMap(pair => pair.sounds)).toEqual(input.sounds);
       expect(root.pairs.every(pair => pair.letters.length > 0 && pair.sounds.length > 0)).toBe(true);
     }
   });
 
-  it("lists a root it cannot align, with the reason", () => {
+  it("lists a root it cannot align", () => {
     // One letter for three sounds is beyond the limits.
-    expect(unaligned).toEqual([{ spelling: "x", reason: "no alignment within 4 letters per sound and 2 sounds per letter" }]);
+    expect(unaligned).toEqual(["x"]);
     expect(aligned).toHaveLength(inputs.length - 1);
   });
 
   it("gives byte-identical output on a second fit", () => {
-    const again = fitAligner(inputs);
-    expect(again.trace).toEqual(model.trace);
-    expect(formatAlignedCorpus(alignRoots(inputs, again).aligned)).toBe(formatAlignedCorpus(aligned));
+    const again = alignRoots(roots);
+    expect(again.aligner.trace).toEqual(aligner.trace);
+    expect(formatAlignedCorpus(again.aligned)).toBe(formatAlignedCorpus(aligned));
   });
 
   it("records what a fit can condition on", () => {
@@ -103,7 +87,6 @@ describe("writer alignment", () => {
       ],
     });
     expect(bottle.pairs[0].sounds).toEqual([{ sound: "b", token: "B", syllable: 0, slot: "onset", stress: "primary", edge: "initial" }]);
-    expect(showRoot(bottle)).toBe("`bottle`: b=b · o=ɑ · tt=t · le=ə l");
   });
 
   it("records each sound's own syllable when a pair's sounds sit in two syllables", () => {
@@ -119,41 +102,28 @@ describe("writer alignment", () => {
   });
 });
 
-describe("alignment limits", () => {
-  const bottle = inputs.find(input => input.letters === "bottle")!;
-
-  it("allows a swap only from an unstressed nucleus into a coda of its syllable", () => {
-    expect(bottle.sounds.map(sound => sound.sound)).toEqual(["b", "ɑ", "t", "ə", "l"]);
-    expect([0, 1, 2, 3, 4].map(j => swapMayStart(bottle.sounds, j))).toEqual([false, false, false, true, false]);
-  });
-
-  it("finds whether any alignment exists", () => {
-    const box = inputs.find(input => input.letters === "box")!;
-    expect(hasAlignment(box, ALIGNMENT_LIMITS)).toBe(true);
-    expect(hasAlignment(box, { maxLetters: 4, maxSounds: 1 })).toBe(false);
-    expect(hasAlignment(bottle, { maxLetters: 1, maxSounds: 1 })).toBe(false);
-    expect(hasAlignment(bottle, { maxLetters: 2, maxSounds: 1 })).toBe(true);
-  });
+it("allows a swap only from an unstressed nucleus into a coda of its syllable", () => {
+  const { sounds } = inputs.find(input => input.letters === "bottle")!;
+  expect(soundKey(sounds)).toBe("b ɑ t ə l");
+  expect([0, 1, 2, 3, 4].map(j => swapMayStart(sounds, j))).toEqual([false, false, false, true, false]);
 });
 
-describe("alignment report", () => {
-  it("states coverage and the checks, the same way twice", () => {
-    const input = {
-      preamble: ["- preamble"], model, population: inputs.length, aligned, unaligned,
-      tighterLimits: { maxLetters: [], maxSounds: ["box", "fox", "ox"] },
-    };
-    const report = formatAlignmentReport(input);
-    expect(formatAlignmentReport(input)).toBe(report);
-    expect(report.match(/^### .+$/gm)).toEqual([
-      "### The 30 most frequent letter groups for 10 sounds",
-      "### Every 500th aligned root",
-      "### The 30 rarest pairs that occur at least twice",
-      "### Pairs that cover two sounds",
-    ]);
-    expect(report).toContain(`${aligned.length} of ${inputs.length} audited roots aligned`);
-    expect(report).toContain("- `x`: no alignment within 4 letters per sound and 2 sounds per letter.");
-    expect(report).toContain("| `le`=/ə l/ | swap | 4 | 4 | bottle, little, battle |");
-    expect(report).toContain("/k s/ 1.000, /g z/ –");
-    expect(report).toContain("With 1 sound per letter, 3 more roots would have no alignment at all (box, fox, ox).");
-  });
+it("cannot spell a sound with letters the fit never saw for it", () => {
+  const [that, tax] = corpusRoots({ that: "DH AE1 T", tax: "T AE1 K S" }).map(spelledSounds);
+  expect(aligner.align(that)).toBeNull();
+  expect(aligner.align(tax)?.map(({ letters }) => letters)).toEqual(["t", "a", "x"]);
+});
+
+it("reports coverage and the checks", () => {
+  const report = formatAlignmentReport(alignment, ["- preamble"]);
+  expect(report.match(/^### .+$/gm)).toEqual([
+    "### The 30 most frequent letter groups for 10 sounds",
+    "### Every 500th aligned root",
+    "### The 30 rarest pairs that occur at least twice",
+    "### Pairs that cover two sounds",
+  ]);
+  expect(report).toContain(`${aligned.length} of ${roots.length} roots aligned. 1 did not: \`x\`.`);
+  expect(report).toContain("| `le`=/ə l/ | swap | 4 | 4 | bottle, little, battle |");
+  expect(report).toContain("/k s/ 1.000, /g z/ –");
+  expect(report).toContain("0. `it`: i=ɪ · t=t");
 });

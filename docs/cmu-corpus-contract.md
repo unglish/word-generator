@@ -44,8 +44,9 @@ counting and semantic comparisons are independent. Its corruption checks cover
 truncated source, changed entry identity/units/exclusions, changed model counts,
 reordered score rows and a forged score digest.
 
-Run the audit and reproduction commands in
-[wordlikeness evaluation](wordlikeness-evaluation.md). Shared parser fixtures
+Run the reproduction commands in
+[wordlikeness evaluation](wordlikeness-evaluation.md). The audit tools are at the
+tag `archive/evidence-pre-cleanup`. Shared parser fixtures
 run with `npm run test:review`; strict checking uses `npm run review:typecheck`.
 The frozen score artifact the tests read stays in
 `evaluation/experiments/cmu-shared-parser/`; the compact source/audit/model proof

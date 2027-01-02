@@ -68,38 +68,9 @@ npm test      # run all tests including phonotactic gates
 
 ## Constructing reference data
 
-The manual phone-transition builder requires an explicit pinned source, selection
-policy, units and fresh output path:
-
-```bash
-node --import tsx scripts/generate-bigram-table.ts \
-  --source /absolute/path/to/cmudict.dict \
-  --policy cmu-ascii-first-v1 \
-  --units integer-phone-transition-occurrences \
-  --out /absolute/path/to/new-transition-reference.json
-```
-
-It creates a separately versioned native/base transition reference and leaves
-`src/phonotactic/arpabet-bigrams.ts`, this scorer, and its gates unchanged. See
-[the construction contract](cmu-transition-builder.md). Adopting its population
-in a scorer requires a separate same-output comparison and calibration review.
-
-The separate score-reference builder also requires explicit inputs:
-
-```sh
-node --import tsx scripts/generate-baseline.ts \
-  --source /absolute/path/to/pinned-cmudict.dict \
-  --policy cmu-ascii-first-v1 \
-  --projection cmu-arpabet-base-v1 \
-  --scorer legacy-arpabet-add-one-log2-v1 \
-  --out /absolute/path/to/new-english-score-reference.json
-```
-
-It scores the shared selected population using the unchanged historical scorer
-and table, retains every finite ordered row, and writes a new versioned artifact.
-It does not read the new transition table, replace `english-baseline.json`, or
-invent a generated gap. See [the score-reference contract](cmu-score-reference.md)
-for population, exact aggregate semantics, provenance and validation. Normal
-verification still uses the historical inputs; neither construction command is
-required. Any consumer, model or gate adoption needs a separate frozen sensitivity
+`npm test` needs no reference data beyond what the repository holds. To count
+the dictionary's phone transitions, or to score every dictionary word with this
+scorer, see [Building the CMU references](cmu-references.md). Neither replaces
+`src/phonotactic/arpabet-bigrams.ts` or `english-baseline.json`. Adopting one in
+the scorer or a gate needs its own comparison on the same words, in a frozen
 study.

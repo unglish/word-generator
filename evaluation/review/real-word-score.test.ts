@@ -1,19 +1,22 @@
 import { describe, expect, it } from "vitest";
 import { englishConfig } from "../../src/config/english.js";
-import type { Syllable } from "../../src/types.js";
 import { createSeededRng } from "../../src/utils/random.js";
+import { foldOf } from "../corpus/folds.js";
 import {
-  foldOf, formatRate, formatReport, hasReducedVowel, isRare, rates, rootSyllables, scoreRealWords, trigramReference, trigrams,
-  writerSeed, type ScoringTarget,
+  createRootSpeller, formatRate, formatReport, isRare, rates, scoreRealWords, trigramReference, trigrams, writerInput, writerSeed,
+  type ScoringTarget,
 } from "../corpus/real-word-score.js";
-import { createRootSpeller } from "../corpus/real-word-writer.js";
-import { inferSyllables, onsetInventories } from "../corpus/syllabified-reference.js";
-import { mapCmuTokens } from "../corpus/variety-adapter.js";
+import { corpusRoots } from "./corpus-fixtures.js";
 
 // Folds: cat 8, scat 9, bat 1, cab 0, dog 1, dot 3, log 6.
 const reference = trigramReference(["cat", "scat", "bat", "cab", "dog", "dot", "log"]);
-const target = (spelling: string, syllableCount: number, reducedVowel: boolean): ScoringTarget => ({ spelling, syllableCount, reducedVowel });
-const targets = [target("cat", 1, false), target("dog", 1, false), target("log", 1, false), target("scat", 2, true), target("dot", 5, true)];
+const [STRONG, WEAK] = corpusRoots({ strong: "M AA1", weak: "M AH0 M AH0" }).map(writerInput);
+/** A target of this many syllables, all with the same vowel. */
+const target = (spelling: string, syllableCount: number, [syllable]: ScoringTarget["syllables"]): ScoringTarget =>
+  ({ spelling, syllables: Array.from({ length: syllableCount }, () => syllable) });
+const targets = [
+  target("cat", 1, STRONG), target("dog", 1, STRONG), target("log", 1, STRONG), target("scat", 2, WEAK), target("dot", 5, WEAK),
+];
 const outputs: Record<string, string | null> = { cat: "cat", dog: "dot", log: "lgo", scat: "dot", dot: null };
 const spellOnce = ({ spelling }: ScoringTarget) => {
   const output = outputs[spelling];
@@ -46,99 +49,85 @@ describe("trigram reference", () => {
 describe("scoreRealWords", () => {
   const result = scoreRealWords(targets, reference, spellOnce, 1);
 
-  it("counts each measure over the roots the writer spelled", () => {
-    expect(result.cells.all.all).toEqual({
-      targets: 5, spelled: [4],
-      counts: { exact: [1], writerRare: [1], dictionaryRare: [4], realWord: [2], duplicate: [2] },
-    });
-    expect(result.cells.all["1"]).toEqual({
-      targets: 3, spelled: [3],
-      counts: { exact: [1], writerRare: [1], dictionaryRare: [2], realWord: [1], duplicate: [1] },
-    });
-    expect(result.cells.all["3"].targets).toBe(0);
-    expect(result.cells.all["4+"]).toMatchObject({ targets: 1, spelled: [0] });
-    expect(result.errors).toEqual([{ spelling: "dot", replicate: 0, message: "writer failure" }]);
+  it("judges each spelling against its root and the dictionary", () => {
+    const spelled = (exact: boolean, writerRare: boolean, realWord: boolean, duplicate: boolean) =>
+      [{ status: "spelled", exact, writerRare, realWord, duplicate }];
+    expect(result.map(({ target: { spelling }, dictionaryRare, outcomes }) => [spelling, dictionaryRare, outcomes])).toEqual([
+      ["cat", false, spelled(true, false, false, false)],
+      ["dog", true, spelled(false, false, true, true)],
+      ["log", true, spelled(false, true, false, false)],
+      ["scat", true, spelled(false, false, true, true)],
+      ["dot", true, [{ status: "failed", message: "writer failure" }]],
+    ]);
   });
 
-  it("splits roots by reduced vowel", () => {
-    expect(result.cells.withoutReduced.all).toEqual(result.cells.all["1"]);
-    expect(result.cells.withReduced.all).toEqual({
-      targets: 2, spelled: [1],
-      counts: { exact: [0], writerRare: [0], dictionaryRare: [2], realWord: [1], duplicate: [1] },
-    });
-  });
-
-  it("reports rates as a median with the replicate range", () => {
-    expect(formatRate(rates(result.cells.all.all, "realWord"))).toBe("50.0%");
-    expect(formatRate(rates(result.cells.all.all, "dictionaryRare"))).toBe("80.0%");
-    expect(formatRate(rates(result.cells.all["4+"], "exact"))).toBe("–");
-    const byReplicate = ["cat", "kat", "cat"];
-    const replicateOf = (seed: number) => [0, 1, 2].find(replicate => writerSeed("cat", replicate) === seed)!;
-    const varied = scoreRealWords([target("cat", 1, false)], reference, (_, seed) => byReplicate[replicateOf(seed)], 3);
-    expect(formatRate(rates(varied.cells.all.all, "exact"))).toBe("100.0% (0.0–100.0)");
+  it("reports rates as a median with the replicate range, over the roots the writer spelled", () => {
+    expect(formatRate(rates(result, "realWord"))).toBe("50.0%");
+    expect(formatRate(rates(result.slice(4), "exact"))).toBe("–");
+    expect(formatRate([])).toBe("–");
+    let replicate = 0;
+    const varied = scoreRealWords([targets[0]], reference, () => ["cat", "kat", "cat"][replicate++], 3);
+    expect(formatRate(rates(varied, "exact"))).toBe("100.0% (0.0–100.0)");
   });
 
   it("seeds each root from its spelling alone", () => {
-    const seedsFor = (population: ScoringTarget[]) => {
+    const drawsFor = (population: ScoringTarget[]) => {
       const seen: number[] = [];
-      scoreRealWords(population, reference, (root, seed) => {
-        if (root.spelling === "cat") seen.push(seed);
+      scoreRealWords(population, reference, (root, rand) => {
+        if (root.spelling === "cat") seen.push(rand());
         return root.spelling;
       }, 3);
       return seen;
     };
-    const expected = [0, 1, 2].map(replicate => writerSeed("cat", replicate));
-    expect(seedsFor([target("cat", 1, false)])).toEqual(expected);
-    expect(seedsFor([target("dog", 1, false), target("cat", 1, false)])).toEqual(expected);
+    const expected = [0, 1, 2].map(replicate => createSeededRng(writerSeed("cat", replicate))());
+    expect(drawsFor([targets[0]])).toEqual(expected);
+    expect(drawsFor([targets[1], targets[0]])).toEqual(expected);
   });
 
   it("requires an odd replicate count", () => {
     expect(() => scoreRealWords(targets, reference, spellOnce, 2)).toThrow(/odd/);
   });
 
-  it("formats the same report twice and states that read-back is not measured", () => {
+  it("reports roots by length and by reduced vowel, and states that read-back is not measured", () => {
     const report = formatReport(result, ["- preamble"]);
-    expect(formatReport(scoreRealWords(targets, reference, spellOnce, 1), ["- preamble"])).toBe(report);
+    const [all, without, withReduced] = report.split(/\n## .*reduced vowel.*\n/i).map(section => section.match(/^\| (\d|All).*$/gm));
+    expect(all).toEqual([
+      "| 1 | 3 | 33.3% | 33.3% | 66.7% | 33.3% | 33.3% |", "| 2 | 1 | 0.0% | 0.0% | 100.0% | 100.0% | 100.0% |",
+      "| 3 | 0 | – | – | – | – | – |", "| 4 or more | 1 | – | – | 100.0% | – | – |", "| All | 5 | 25.0% | 25.0% | 80.0% | 50.0% | 50.0% |",
+    ]);
+    expect(without?.at(-1)).toBe("| All | 3 | 33.3% | 33.3% | 66.7% | 33.3% | 33.3% |");
+    expect(withReduced?.at(-1)).toBe("| All | 2 | 0.0% | 0.0% | 100.0% | 100.0% | 100.0% |");
+    expect(report).toContain("- preamble");
     expect(report).toContain("**Read-back.** Not measured.");
-    expect(report).toContain("| All | 5 | 25.0% | 25.0% | 80.0% | 50.0% | 50.0% |");
-    expect(report).toContain("1 of 5 calls threw.");
+    expect(report).toContain("1 of 5 calls threw.\n- `dot`, replicate 0: writer failure\n");
   });
 });
 
 describe("writer input", () => {
-  const inventories = onsetInventories([], [["M", "AA1"], ["M", "IH1"], ["M", "IY1"]].map(mapCmuTokens), () => false);
-  const phonemes = new Map(englishConfig.phonology.phonemes.map(phoneme => [phoneme.sound, phoneme]));
-  const input = (tokens: string[], phonemeOf = (sound: string) => phonemes.get(sound)) => {
-    const phones = mapCmuTokens(tokens);
-    return rootSyllables(phones, inferSyllables(phones, "audited-min3", inventories), phonemeOf);
-  };
-  const shape = (syllables: Syllable[]) => syllables.map(({ onset, nucleus, coda, stress }) =>
-    ({ sounds: [onset, nucleus, coda].map(slot => slot.map(phoneme => phoneme.sound).join(" ")), stress }));
+  // Three roots start with /m/, so "barman" splits before it.
+  const [,,, barman, the, bird, bat] = corpusRoots({
+    ma: "M AA1", my: "M AY1", me: "M IY1", barman: "B AA1 R M AH0 N", the: "DH AH0", bird: "B ER1 D", bat: "B AE1 T",
+  });
+  const shape = (root: typeof barman) => writerInput(root).map(({ onset, nucleus, coda, stress }) =>
+    [[onset, nucleus, coda].map(slot => slot.map(({ sound }) => sound).join(" ")).join("|"), stress]);
 
-  it("uses the audited-min3 split, CMU stress and the E2 sound identities", () => {
-    const barman = input(["B", "AA1", "R", "M", "AH0", "N"]);
-    expect(barman.status).toBe("mapped");
-    const syllables = barman.status === "mapped" ? barman.syllables : [];
-    expect(shape(syllables)).toEqual([{ sounds: ["b", "ɑ", "r"], stress: "ˈ" }, { sounds: ["m", "ə", "n"], stress: undefined }]);
-    expect(hasReducedVowel(syllables)).toBe(true);
+  it("keeps the corpus's syllables and stress, in the generator's phonemes", () => {
+    expect(shape(barman)).toEqual([["b|ɑ|r", "ˈ"], ["m|ə|n", undefined]]);
+    expect(shape(bird)).toEqual([["b|ɚ|d", "ˈ"]]);
   });
 
-  it("gives a one-syllable root primary stress and maps ER to /ɚ/", () => {
-    const the = input(["DH", "AH0"]);
-    const bird = input(["B", "ER1", "D"]);
-    expect(the.status === "mapped" && shape(the.syllables)).toEqual([{ sounds: ["ð", "ə", ""], stress: "ˈ" }]);
-    expect(bird.status === "mapped" && shape(bird.syllables)).toEqual([{ sounds: ["b", "ɚ", "d"], stress: "ˈ" }]);
+  it("gives a one-syllable root primary stress", () => {
+    expect(shape(the)).toEqual([["ð|ə|", "ˈ"]]);
   });
 
-  it("reports sounds the writer's inventory lacks", () => {
-    expect(input(["B", "AH0", "T"], sound => sound === "ə" ? undefined : phonemes.get(sound)))
-      .toEqual({ status: "unmapped", sounds: ["AH0"] });
+  it("reports a sound the generator lacks", () => {
+    const odd = structuredClone(bat);
+    odd.syllables[0].nucleus.sound = "y";
+    expect(() => writerInput(odd)).toThrow("The generator has no /y/, which bat needs.");
   });
 
-  it("spells through the adapter deterministically without changing its input", () => {
-    const bat = input(["B", "AE1", "T"]);
-    const syllables = bat.status === "mapped" ? bat.syllables : [];
-    const before = structuredClone(syllables);
+  it("spells deterministically without changing its input", () => {
+    const syllables = writerInput(bat), before = structuredClone(syllables);
     const spell = createRootSpeller(englishConfig);
     const first = spell(syllables, createSeededRng(7));
     expect(first).toMatch(/^[a-z]+$/);

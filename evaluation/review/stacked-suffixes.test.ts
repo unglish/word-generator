@@ -1,13 +1,8 @@
 import { expect, it } from "vitest";
-import type { MappedRootRow } from "../corpus/fit-tables.js";
+import { syllabify } from "../corpus/roots.js";
 import { basesOf, countStackedSuffixes } from "../corpus/stacked-suffixes.js";
-import { mapCmuTokens } from "../corpus/variety-adapter.js";
+import { unsplitRoot as root } from "./corpus-fixtures.js";
 
-const root = (spelling: string, tokens: string, ...forms: string[]): MappedRootRow => ({
-  source: { line: 1, spelling, label: spelling },
-  phones: mapCmuTokens(tokens.split(" ")),
-  surfaces: [spelling, ...forms].map((surface, line) => ({ spelling: surface, line, stem: spelling })),
-});
 const FREQUENCIES = { ed: 4000, er: 1200, ful: 100, ity: 140, ize: 80, ly: 770, s: 9000, tion: 14 };
 
 it.each([
@@ -22,10 +17,10 @@ it("does not take -s off a word in -ss", () => {
 });
 
 it("counts left-out words by both suffixes and by the root's length", () => {
-  const roots = [
+  const roots = syllabify([
     root("paint", "P EY1 N T", "painter"), root("farm", "F AA1 R M", "farmer"), root("garden", "G AA1 R D AH0 N", "gardener"),
     root("lap", "L AE1 P", "laps"), root("we", "W IY1", "weed"), root("na", "N EY1", "nation"), root("hope", "HH OW1 P", "hopeful"),
-  ];
+  ]);
   const words = ["painters", "farmers", "gardeners",
     // Already counted, not a suffix on a suffix, or too few to trust.
     "painter", "lapsed", "weeds", "nations", "hopefully", "paints"];
